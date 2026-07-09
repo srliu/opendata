@@ -1,0 +1,231 @@
+<!DOCTYPE html>
+<html lang="zh-TW">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>大宗商品價格數據儀表板</title>
+    <!-- 引入 Tailwind CSS -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <!-- 引入 Chart.js 用於繪製圖表 -->
+    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+    <!-- 引入 PapaParse 用於解析 CSV -->
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/PapaParse/5.4.1/papaparse.min.js"></script>
+</head>
+<body class="bg-gray-900 text-gray-100 min-h-screen font-sans">
+
+    <!-- 導覽列 -->
+    <nav class="bg-gray-800 border-b border-gray-700 px-6 py-4">
+        <div class="container mx-auto flex justify-between items-center">
+            <h1 class="text-xl font-bold text-emerald-400 tracking-wide flex items-center gap-2">
+                📊 Commodity Price Dashboard
+            </h1>
+            <span class="text-xs bg-gray-700 text-gray-300 px-3 py-1 rounded-full border border-gray-600">
+                Data Source: CommodityPriceData.csv
+            </span>
+        </div>
+    </nav>
+
+    <!-- 主要內容區 -->
+    <main class="container mx-auto px-4 py-8">
+        
+        <!-- 頂部數據卡片欄 -->
+        <div class="grid grid-cols-1 md:grid-cols-3 gap-6 mb-8">
+            <!-- 卡片 1 -->
+            <div class="bg-gray-800 p-6 rounded-xl border border-gray-700 shadow-lg">
+                <p class="text-sm text-gray-400 font-medium uppercase tracking-wider">資料總筆數</p>
+                <p id="total-rows" class="text-3xl font-bold text-white mt-2">讀取中...</p>
+            </div>
+            <!-- 卡片 2 -->
+            <div class="bg-gray-800 p-6 rounded-xl border border-gray-700 shadow-lg">
+                <p class="text-sm text-gray-400 font-medium uppercase tracking-wider">最近更新日期</p>
+                <p id="latest-date" class="text-3xl font-bold text-emerald-400 mt-2">讀取中...</p>
+            </div>
+            <!-- 卡片 3 -->
+            <div class="bg-gray-800 p-6 rounded-xl border border-gray-700 shadow-lg">
+                <p class="text-sm text-gray-400 font-medium uppercase tracking-wider">監測商品數量</p>
+                <p id="total-commodities" class="text-3xl font-bold text-blue-400 mt-2">讀取中...</p>
+            </div>
+        </div>
+
+        <!-- 主要圖表與區塊 -->
+        <div class="grid grid-cols-1 lg:grid-cols-3 gap-8">
+            <!-- 圖表區塊 (佔 2 欄) -->
+            <div class="lg:col-span-2 bg-gray-800 p-6 rounded-xl border border-gray-700 shadow-lg">
+                <div class="flex justify-between items-center mb-6">
+                    <h2 class="text-lg font-semibold text-white">價格走勢分析趨勢圖</h2>
+                    <select id="commodity-selector" class="bg-gray-700 border border-gray-600 text-white text-sm rounded-lg focus:ring-emerald-500 focus:border-emerald-500 p-2">
+                        <!-- 動態載入商品選項 -->
+                    </select>
+                </div>
+                <div class="relative h-96">
+                    <canvas id="priceChart"></canvas>
+                </div>
+            </div>
+
+            <!-- 數據預覽表格區塊 (佔 1 欄) -->
+            <div class="bg-gray-800 p-6 rounded-xl border border-gray-700 shadow-lg flex flex-col h-[450px]">
+                <h2 class="text-lg font-semibold text-white mb-4">最新數據快照</h2>
+                <div class="overflow-y-auto flex-1 pr-1">
+                    <table class="w-full text-sm text-left text-gray-300">
+                        <thead class="text-xs uppercase bg-gray-700 text-gray-400 sticky top-0">
+                            <tr>
+                                <th class="px-4 py-2">日期</th>
+                                <th class="px-4 py-2">商品</th>
+                                <th class="px-4 py-2 text-right">價格</th>
+                            </tr>
+                        </thead>
+                        <tbody id="data-table-body">
+                            <!-- 動態載入表格數據 -->
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+        </div>
+    </main>
+
+    <!-- 頁尾 -->
+    <footer class="mt-12 py-6 border-t border-gray-800 text-center text-sm text-gray-500">
+        © 2026 Opendata Project Dashboard. Built with Tailwind CSS & Chart.js.
+    </footer>
+
+    <!-- 數據處理指令碼 -->
+    <script>
+        // 設定 CSV 檔案路徑（與 index.html 放在同個 GitHub 專案目錄下）
+        const csvFilePath = 'CommodityPriceData.csv';
+        let chartInstance = null;
+        let globalData = [];
+
+        // 頁面載入後自動讀取並解析 CSV
+        document.addEventListener('DOMContentLoaded', () => {
+            Papa.parse(csvFilePath, {
+                download: true,
+                header: true,
+                dynamicTyping: true,
+                skipEmptyLines: true,
+                complete: function(results) {
+                    globalData = results.data;
+                    initDashboard(globalData);
+                },
+                error: function(err) {
+                    console.error("CSV 讀取失敗:", err);
+                    alert("無法載入 CSV 資料，請確認 CommodityPriceData.csv 檔案是否存在於同目錄中。");
+                }
+            });
+        });
+
+        function initDashboard(data) {
+            if (data.length === 0) return;
+
+            // 1. 動態偵測欄位名稱 (假設通常欄位為: Date, Commodity, Price 或類似名稱)
+            // 這裡會自動抓取前三個欄位作為 鍵值，若欄位名不同可在此修正
+            const keys = Object.keys(data[0]);
+            const dateKey = keys.find(k => k.toLowerCase().includes('date')) || keys[0];
+            const nameKey = keys.find(k => k.toLowerCase().includes('commodity') || k.toLowerCase().includes('name') || k.toLowerCase().includes('item')) || keys[1];
+            const priceKey = keys.find(k => k.toLowerCase().includes('price') || k.toLowerCase().includes('value')) || keys[2];
+
+            // 2. 更新頂部卡片資訊
+            document.getElementById('total-rows').innerText = data.length.toLocaleString();
+            
+            // 取得所有不重複的商品名稱
+            const commodities = [...new Set(data.map(item => item[nameKey]))].filter(Boolean);
+            document.getElementById('total-commodities').innerText = commodities.length;
+
+            // 取得最新日期 (假設資料已按時間排序，或抓最後一筆)
+            const latestDate = data[data.length - 1][dateKey] || 'N/A';
+            document.getElementById('latest-date').innerText = latestDate;
+
+            // 3. 渲染下拉選單
+            const selector = document.getElementById('commodity-selector');
+            commodities.forEach((commodity, index) => {
+                const opt = document.createElement('option');
+                opt.value = commodity;
+                opt.innerText = commodity;
+                if(index === 0) opt.selected = true;
+                selector.appendChild(opt);
+            });
+
+            // 4. 渲染最新數據表格 (呈現最後 15 筆做範例)
+            const tableBody = document.getElementById('data-table-body');
+            const previewData = [...data].reverse().slice(0, 15); // 倒序抓最新
+            previewData.forEach(item => {
+                const row = document.createElement('tr');
+                row.className = "border-b border-gray-700 hover:bg-gray-750";
+                row.innerHTML = `
+                    <td class="px-4 py-3 font-mono">${item[dateKey] || ''}</td>
+                    <td class="px-4 py-3">${item[nameKey] || ''}</td>
+                    <td class="px-4 py-3 text-right text-emerald-400 font-bold">${item[priceKey] !== undefined ? item[priceKey].toFixed(2) : ''}</td>
+                `;
+                tableBody.appendChild(row);
+            });
+
+            // 5. 初始化圖表繪製
+            updateChart(selector.value, dateKey, nameKey, priceKey);
+
+            // 當下拉選單切換時變更圖表
+            selector.addEventListener('change', (e) => {
+                updateChart(e.target.value, dateKey, nameKey, priceKey);
+            });
+        }
+
+        function updateChart(selectedCommodity, dateKey, nameKey, priceKey) {
+            // 過濾出選定商品的歷史數據
+            const filteredData = globalData.filter(item => item[nameKey] === selectedCommodity);
+            
+            // 依日期排序（確保圖表走勢正確）
+            filteredData.sort((a, b) => new Date(a[dateKey]) - new Date(b[dateKey]));
+
+            const labels = filteredData.map(item => item[dateKey]);
+            const prices = filteredData.map(item => item[priceKey]);
+
+            const ctx = document.getElementById('priceChart').getContext('2d');
+
+            // 如果已有圖表實例則銷毀重畫
+            if (chartInstance) {
+                chartInstance.destroy();
+            }
+
+            chartInstance = new Chart(ctx, {
+                type: 'line',
+                data: {
+                    labels: labels,
+                    datasets: [{
+                        label: `${selectedCommodity} 價格`,
+                        data: prices,
+                        borderColor: '#10b981', // Tailwind emerald-500
+                        backgroundColor: 'rgba(16, 185, 129, 0.1)',
+                        borderWidth: 2,
+                        pointRadius: labels.length > 50 ? 0 : 3, // 點太多時隱藏小圓點優化視覺
+                        pointHoverRadius: 6,
+                        fill: true,
+                        tension: 0.2
+                    }]
+                },
+                options: {
+                    responsive: true,
+                    maintainAspectRatio: false,
+                    plugins: {
+                        legend: {
+                            display: true,
+                            labels: { color: '#9ca3af' }
+                        },
+                        tooltip: {
+                            mode: 'index',
+                            intersect: false,
+                        }
+                    },
+                    scales: {
+                        x: {
+                            grid: { color: 'rgba(75, 85, 99, 0.2)' },
+                            ticks: { color: '#9ca3af' }
+                        },
+                        y: {
+                            grid: { color: 'rgba(75, 85, 99, 0.2)' },
+                            ticks: { color: '#9ca3af' }
+                        }
+                    }
+                }
+            });
+        }
+    </script>
+</body>
+</html>
