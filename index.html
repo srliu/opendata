@@ -78,7 +78,7 @@
                 </div>
                 <div>
                     <span class="font-black text-lg tracking-tight bg-clip-text text-transparent bg-gradient-to-r from-orange-500 to-amber-600 dark:from-orange-400 dark:to-amber-400">Colab Data Studio</span>
-                    <span class="hidden md:inline-block text-xs bg-slate-100 dark:bg-zinc-800 px-2 py-0.5 rounded-full font-medium ml-2 text-slate-500 dark:text-zinc-400">v2.0 強大開發者版</span>
+                    <span class="hidden md:inline-block text-xs bg-slate-100 dark:bg-zinc-800 px-2 py-0.5 rounded-full font-medium ml-2 text-slate-500 dark:text-zinc-400">v2.1 Plotly 版</span>
                 </div>
             </div>
 
@@ -134,9 +134,9 @@
                 <div class="absolute -right-12 -bottom-12 opacity-15 text-[220px] pointer-events-none font-bold">🛠️</div>
                 <div class="relative z-10 max-w-4xl">
                     <span class="bg-white/20 backdrop-blur-sm text-xs font-bold px-3 py-1.5 rounded-full uppercase tracking-wider mb-4 inline-block border border-white/10">低程式碼（Low-Code）快速工具</span>
-                    <h1 class="text-3xl sm:text-4xl font-extrabold tracking-tight mb-2">🚀 Colab 互動式數據流管道生成器</h1>
+                    <h1 class="text-3xl sm:text-4xl font-extrabold tracking-tight mb-2">🚀 Colab 互動式數據流管道生成器 (Plotly 版)</h1>
                     <p class="text-orange-50 text-base leading-relaxed max-w-3xl">
-                        請在下方勾選你的分析策略，網頁將會**動態生成 Python 代碼**。你更能直接**下載客製化的 .ipynb (Jupyter Notebook) 檔案**，直接拖曳到 Colab 平台立即進行數據採礦！
+                        請在下方勾選你的分析策略，網頁將會**動態生成 Python 代碼（全面使用 Plotly Express 進行繪圖）**。你更能直接**下載客製化的 .ipynb 檔案**，拖曳到 Colab 平台立即享受精緻的互動圖表！
                     </p>
                 </div>
             </div>
@@ -215,11 +215,11 @@
                             </label>
                             <label class="flex items-center space-x-3 p-2.5 rounded-xl hover:bg-slate-50 dark:hover:bg-zinc-800/30 cursor-pointer transition-colors">
                                 <input type="radio" name="pipeline-viz" value="line" checked onchange="generatePipelineCode()" class="w-4.5 h-4.5 border-slate-300 text-orange-600 focus:ring-orange-500">
-                                <span class="text-sm font-semibold">折線圖 (風力與太陽能發電趨勢)</span>
+                                <span class="text-sm font-semibold">Plotly 折線圖 (風力與太陽能發電趨勢)</span>
                             </label>
                             <label class="flex items-center space-x-3 p-2.5 rounded-xl hover:bg-slate-50 dark:hover:bg-zinc-800/30 cursor-pointer transition-colors">
                                 <input type="radio" name="pipeline-viz" value="bar" onchange="generatePipelineCode()" class="w-4.5 h-4.5 border-slate-300 text-orange-600 focus:ring-orange-500">
-                                <span class="text-sm font-semibold">長條圖 (綠能與傳統能源對比)</span>
+                                <span class="text-sm font-semibold">Plotly 長條圖 (綠能與傳統能源對比)</span>
                             </label>
                         </div>
                     </div>
@@ -266,7 +266,7 @@
                             <span class="text-orange-500"><i class="fa-solid fa-chart-area"></i></span>
                             <span>歷史綠色能源變遷沙盒</span>
                         </h2>
-                        <p class="text-sm text-slate-500 dark:text-zinc-400 mt-1">互動點選指標，下方的 Python 程式碼會同步演算並產出完全一致的重現碼！</p>
+                        <p class="text-sm text-slate-500 dark:text-zinc-400 mt-1">互動點選指標，下方的 Python 程式碼會同步演算並產出 **Plotly Express 互動繪圖重現碼**！</p>
                     </div>
                     
                     <!-- Sandbox Filters -->
@@ -301,14 +301,14 @@
                             <div class="bg-amber-50 dark:bg-amber-950/20 border border-amber-200 dark:border-amber-900/40 p-4 rounded-2xl text-xs leading-relaxed text-slate-700 dark:text-zinc-300">
                                 <div class="font-bold text-amber-800 dark:text-amber-400 mb-1 flex items-center space-x-1.5">
                                     <i class="fa-solid fa-wand-magic-sparkles"></i>
-                                    <span>智慧同步機制</span>
+                                    <span>Plotly 智慧同步機制</span>
                                 </div>
-                                <p>當你調整上方沙盒的「國家」或「綠能變數」時，右側的 Python 程式碼會即時生成相應的 Pandas 讀取與篩選語法。將右側代碼貼入 Colab，就能百分之百在雲端畫出這張精美圖表！</p>
+                                <p>當你調整上方沙盒的「國家」或「綠能變數」時，右側的 Python 程式碼會即時生成相應的 Pandas 讀取與 Plotly Express 篩選語法。將右側代碼貼入 Colab，就能百分之百在雲端畫出**一模一樣且能動態縮放懸停的互動圖表**！</p>
                             </div>
 
                             <div class="rounded-2xl overflow-hidden border border-slate-800 bg-slate-900 text-slate-100">
                                 <div class="flex items-center justify-between px-4 py-2.5 bg-slate-950 text-xs text-slate-400">
-                                    <span class="font-mono">reproduce_chart.py</span>
+                                    <span class="font-mono">reproduce_plotly.py</span>
                                     <button onclick="copySandboxCode()" class="hover:text-white flex items-center space-x-1 transition-all">
                                         <i class="fa-regular fa-copy"></i>
                                         <span>複製重現碼</span>
@@ -932,9 +932,7 @@ df_gz = pd.read_csv(<span class="text-emerald-400">"owid-energy-data.csv.gz"</sp
             code += `# -----------------------------------------\n`;
             code += `import pandas as pd\n`;
             if (vizStyle !== 'none') {
-                code += `import matplotlib.pyplot as plt\n`;
-                code += `import seaborn as sns\n`;
-                code += `sns.set_theme(style="whitegrid") # 設定繪圖質感主題\n`;
+                code += `import plotly.express as px  # 使用互動性極強的 Plotly Express\n`;
             }
             if (methodId === '7') {
                 code += `import requests\n`;
@@ -1019,7 +1017,7 @@ df_gz = pd.read_csv(<span class="text-emerald-400">"owid-energy-data.csv.gz"</sp
             // Step 4: Visualization Output
             if (vizStyle !== 'none') {
                 code += `# -----------------------------------------\n`;
-                code += `# 4. 數據探索與自動化視覺化呈現\n`;
+                code += `# 4. 數據探索與 Plotly 視覺化呈現\n`;
                 code += `# -----------------------------------------\n`;
                 
                 if (taiwanOnly) {
@@ -1032,37 +1030,36 @@ df_gz = pd.read_csv(<span class="text-emerald-400">"owid-energy-data.csv.gz"</sp
                 }
 
                 if (vizStyle === 'line') {
-                    code += `plt.figure(figsize=(10, 6))\n`;
                     if (taiwanOnly) {
-                        code += `plt.plot(df_plot['year'], df_plot['solar_electricity'], label='太陽能發電 (TWh)', marker='o', color='orange')\n`;
-                        code += `plt.plot(df_plot['year'], df_plot['wind_electricity'], label='風力發電 (TWh)', marker='s', color='skyblue')\n`;
-                        code += `plt.title('台灣 2010 年後太陽能與風力發電成長趨勢圖')\n`;
+                        code += `fig = px.line(df_plot, x='year', y=['solar_electricity', 'wind_electricity'], \n`;
+                        code += `              title='台灣 2010 年後太陽能與風力發電成長趨勢圖', \n`;
+                        code += `              labels={'value': '發電量 (TWh)', 'variable': '能源類型'}, markers=True)\n`;
+                        code += `fig.show()\n`;
                     } else {
-                        code += `sns.lineplot(data=df_plot, x='year', y='solar_electricity', hue='country', marker='o')\n`;
-                        code += `plt.title('主要國家 2010 年後太陽能發電 (TWh) 成長對比圖')\n`;
+                        code += `fig = px.line(df_plot, x='year', y='solar_electricity', color='country', \n`;
+                        code += `              title='主要國家 2010 年後太陽能發電 (TWh) 成長對比圖', markers=True)\n`;
+                        code += `fig.show()\n`;
                     }
-                    code += `plt.xlabel('年份')\n`;
-                    code += `plt.ylabel('發電量 (TWh)')\n`;
-                    code += `plt.legend()\n`;
-                    code += `plt.tight_layout()\n`;
-                    code += `plt.show()\n`;
                 } else if (vizStyle === 'bar') {
-                    code += `plt.figure(figsize=(10, 6))\n`;
                     if (taiwanOnly) {
                         code += `df_recent = df_plot[df_plot['year'] == df_plot['year'].max()]\n`;
-                        code += `energy_types = ['太陽能', '風能', '石化燃料']\n`;
-                        code += `values = [df_recent['solar_electricity'].values[0], df_recent['wind_electricity'].values[0], df_recent['fossil_electricity'].values[0]]\n`;
-                        code += `plt.bar(energy_types, values, color=['orange', 'skyblue', 'gray'])\n`;
-                        code += `plt.title(f"台灣 {df_plot['year'].max()} 年核心能源發電量對比 (TWh)")\n`;
+                        code += `df_melted = pd.DataFrame({\n`;
+                        code += `    '能源類型': ['太陽能', '風能', '石化燃料'],\n`;
+                        code += `    '發電量 (TWh)': [\n`;
+                        code += `        df_recent['solar_electricity'].values[0],\n`;
+                        code += `        df_recent['wind_electricity'].values[0],\n`;
+                        code += `        df_recent['fossil_electricity'].values[0]\n`;
+                        code += `    ]\n`;
+                        code += `})\n`;
+                        code += `fig = px.bar(df_melted, x='能源類型', y='發電量 (TWh)', color='能源類型',\n`;
+                        code += `             title=f"台灣 {df_plot['year'].max()} 年核心能源發電量對比 (TWh)")\n`;
+                        code += `fig.show()\n`;
                     } else {
-                        code += `# 對比最近一年各國再生能源總和\n`;
                         code += `df_recent = df_plot[df_plot['year'] == df_plot['year'].max()]\n`;
-                        code += `sns.barplot(data=df_recent, x='country', y='renewables_electricity', palette='viridis')\n`;
-                        code += `plt.title(f"主要國家最新年度總再生能源發電量 (TWh) 對比圖")\n`;
+                        code += `fig = px.bar(df_recent, x='country', y='renewables_electricity', color='country',\n`;
+                        code += `             title=f"主要國家最新年度總再生能源發電量 (TWh) 對比圖")\n`;
+                        code += `fig.show()\n`;
                     }
-                    code += `plt.ylabel('發電量 (TWh)')\n`;
-                    code += `plt.tight_layout()\n`;
-                    code += `plt.show()\n`;
                 }
             } else {
                 code += `# -----------------------------------------\n`;
@@ -1093,8 +1090,8 @@ df_gz = pd.read_csv(<span class="text-emerald-400">"owid-energy-data.csv.gz"</sp
                         cell_type: "markdown",
                         metadata: {},
                         source: [
-                            "# 🚀 Google Colab 客製化 OWID Energy 數據管道\n",
-                            "本檔案由 *Colab Data Studio* 自動編組生成。你可以將本 .ipynb 直接拖曳載入至 Google Colab，開始分析之旅！"
+                            "# 🚀 Google Colab 客製化 OWID Energy 數據管道 (Plotly 版)\n",
+                            "本檔案由 *Colab Data Studio* 自動編組生成。您可以將本 .ipynb 直接拖曳載入至 Google Colab，開始您的互動式分析之旅！"
                         ]
                     },
                     {
@@ -1240,15 +1237,15 @@ df_gz = pd.read_csv(<span class="text-emerald-400">"owid-energy-data.csv.gz"</sp
             
             window.mySandboxChart.update();
 
-            // Sync Python Code Box below
-            const colabCode = `import pandas as pd\nimport matplotlib.pyplot as plt\n\n# 1. 讀取數據集\ndf = pd.read_csv("https://raw.githubusercontent.com/owid/energy-data/master/owid-energy-data.csv")\n\n# 2. 篩選國家：${country}\ndf_subset = df[df['country'] == '${country === 'USA' ? 'United States' : country}']\n\n# 3. 聚焦近幾年並提取指標：${metric}\nyears = ${JSON.stringify(years)}\ndf_filtered = df_subset[df_subset['year'].isin(years)]\n\n# 4. 進行數據視覺化\nplt.figure(figsize=(8, 4.5))\nplt.plot(df_filtered['year'], df_filtered['${metric === 'all_renewables' ? 'renewables_share_elec' : metric + '_electricity'}'], marker='o', color='${metricColors[metric].border}')\nplt.title("${country} - ${metricLabels[metric]}")\nplt.xlabel("年份")\nplt.ylabel("數據值")\nplt.grid(True)\nplt.show()`;
+            // Sync Python Code Box below - CHANGED to Plotly Express (px)
+            const colabCode = `import pandas as pd\nimport plotly.express as px  # 載入強大的 Plotly 庫\n\n# 1. 讀取數據集\ndf = pd.read_csv("https://raw.githubusercontent.com/owid/energy-data/master/owid-energy-data.csv")\n\n# 2. 篩選國家：${country}\ndf_subset = df[df['country'] == '${country === 'USA' ? 'United States' : country}']\n\n# 3. 聚焦近幾年並提取指標：${metric}\nyears = ${JSON.stringify(years)}\ndf_filtered = df_subset[df_subset['year'].isin(years)]\n\n# 4. 進行數據視覺化 (Plotly 互動式圖表)\nfig = px.line(\n    df_filtered, \n    x='year', \n    y='${metric === 'all_renewables' ? 'renewables_share_elec' : metric + '_electricity'}', \n    title="${country} - ${metricLabels[metric]}",\n    markers=True\n)\n\n# 優化 X 軸與 Y 軸標題\nfig.update_layout(\n    xaxis_title="年份", \n    yaxis_title="${metricLabels[metric]}",\n    template="plotly_white"\n)\nfig.show()`;
             
             sandboxReproduceCodeBlock.textContent = colabCode;
         }
 
         function copySandboxCode() {
             navigator.clipboard.writeText(sandboxReproduceCodeBlock.textContent).then(() => {
-                showToast("數據重現碼複製成功！");
+                showToast("Plotly 數據重現碼複製成功！");
             });
         }
 
