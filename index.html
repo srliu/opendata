@@ -3,15 +3,17 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Google Colab 讀取 OWID Energy Data 各種方法教學</title>
+    <title>Google Colab x OWID 數據開發者工作坊</title>
     <!-- Tailwind CSS -->
     <script src="https://cdn.tailwindcss.com"></script>
     <!-- FontAwesome Icons -->
     <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <!-- Chart.js CDN (用於數據沙盒互動圖表) -->
+    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
     <!-- Google Fonts -->
     <link rel="preconnect" href="https://fonts.googleapis.com">
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-    <link href="https://fonts.googleapis.com/css2?family=Fira+Code:wght@400;500&family=Noto+Sans+TC:wght@300;400;500;700;900&display=swap" rel="stylesheet">
+    <link href="https://fonts.googleapis.com/css2?family=Fira+Code:wght@400;500;600&family=Noto+Sans+TC:wght@300;400;500;700;900&display=swap" rel="stylesheet">
     
     <script>
         tailwind.config = {
@@ -42,7 +44,7 @@
         .code-block {
             font-family: 'Fira Code', monospace;
         }
-        /* Custom Scrollbar */
+        /* Custom scrollbar */
         ::-webkit-scrollbar {
             width: 8px;
             height: 8px;
@@ -51,14 +53,14 @@
             background: transparent;
         }
         .dark ::-webkit-scrollbar-track {
-            background: #1e1e1e;
+            background: #18181b;
         }
         ::-webkit-scrollbar-thumb {
             background: #cbd5e1;
             border-radius: 4px;
         }
         .dark ::-webkit-scrollbar-thumb {
-            background: #475569;
+            background: #3f3f46;
         }
         ::-webkit-scrollbar-thumb:hover {
             background: #94a3b8;
@@ -67,467 +69,507 @@
 </head>
 <body class="bg-slate-50 text-slate-800 dark:bg-zinc-950 dark:text-zinc-100 min-h-screen flex flex-col antialiased">
 
-    <!-- Header Section -->
-    <header class="sticky top-0 z-40 w-full backdrop-blur-md bg-white/80 dark:bg-zinc-900/80 border-b border-slate-200 dark:border-zinc-800 transition-colors">
+    <!-- Top Header Navigation -->
+    <header class="sticky top-0 z-40 w-full backdrop-blur-md bg-white/90 dark:bg-zinc-900/90 border-b border-slate-200 dark:border-zinc-800 transition-all shadow-sm">
         <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 h-16 flex items-center justify-between">
             <div class="flex items-center space-x-3">
-                <div class="p-2 bg-gradient-to-tr from-amber-500 to-yellow-500 rounded-xl text-white shadow-md shadow-amber-500/20">
-                    <i class="fa-solid fa-graduation-cap text-xl"></i>
+                <div class="p-2.5 bg-gradient-to-tr from-orange-500 to-amber-500 rounded-xl text-white shadow-md shadow-orange-500/20">
+                    <i class="fa-solid fa-square-poll-vertical text-xl"></i>
                 </div>
                 <div>
-                    <span class="font-extrabold text-lg tracking-tight bg-clip-text text-transparent bg-gradient-to-r from-amber-500 to-yellow-600 dark:from-amber-400 dark:to-yellow-500">Colab Data Guide</span>
-                    <span class="hidden sm:inline-block text-xs text-slate-400 dark:text-zinc-500 ml-2">OWID Energy Data 教學</span>
+                    <span class="font-black text-lg tracking-tight bg-clip-text text-transparent bg-gradient-to-r from-orange-500 to-amber-600 dark:from-orange-400 dark:to-amber-400">Colab Data Studio</span>
+                    <span class="hidden md:inline-block text-xs bg-slate-100 dark:bg-zinc-800 px-2 py-0.5 rounded-full font-medium ml-2 text-slate-500 dark:text-zinc-400">v2.0 強大開發者版</span>
                 </div>
             </div>
 
-            <div class="flex items-center space-x-4">
-                <a href="#helper-wizard" class="hidden md:flex items-center space-x-1.5 text-sm font-medium text-amber-600 dark:text-amber-400 bg-amber-50 dark:bg-amber-950/40 px-3 py-1.5 rounded-full hover:bg-amber-100 transition-colors">
-                    <i class="fa-solid fa-wand-magic-sparkles"></i>
-                    <span>方法推薦器</span>
-                </a>
-                
+            <!-- Dashboard Navigation Tabs -->
+            <nav class="hidden lg:flex items-center space-x-1 text-sm font-semibold text-slate-600 dark:text-zinc-300">
+                <button onclick="switchTab('generator')" class="tab-nav-btn active px-4 py-2 rounded-xl text-orange-600 dark:text-orange-400 bg-orange-50 dark:bg-orange-950/30 transition-all" id="tab-btn-generator">
+                    <i class="fa-solid fa-cubes-stacked mr-1.5"></i> 管道生成與下載
+                </button>
+                <button onclick="switchTab('sandbox')" class="tab-nav-btn px-4 py-2 rounded-xl hover:bg-slate-100 dark:hover:bg-zinc-800/50 transition-all" id="tab-btn-sandbox">
+                    <i class="fa-solid fa-chart-line mr-1.5"></i> 能量數據沙盒
+                </button>
+                <button onclick="switchTab('guide')" class="tab-nav-btn px-4 py-2 rounded-xl hover:bg-slate-100 dark:hover:bg-zinc-800/50 transition-all" id="tab-btn-guide">
+                    <i class="fa-solid fa-book-open mr-1.5"></i> 9大載入法文檔
+                </button>
+                <button onclick="switchTab('shortcuts')" class="tab-nav-btn px-4 py-2 rounded-xl hover:bg-slate-100 dark:hover:bg-zinc-800/50 transition-all" id="tab-btn-shortcuts">
+                    <i class="fa-solid fa-bolt mr-1.5"></i> Colab 快捷手冊
+                </button>
+            </nav>
+
+            <div class="flex items-center space-x-3">
                 <!-- Theme Toggle Button -->
                 <button id="theme-toggle" class="p-2.5 rounded-xl bg-slate-100 hover:bg-slate-200 dark:bg-zinc-800 dark:hover:bg-zinc-700 transition-colors" title="切換深淺色模式">
                     <i id="theme-toggle-dark-icon" class="hidden fa-solid fa-moon text-lg text-amber-400"></i>
-                    <i id="theme-toggle-light-icon" class="hidden fa-solid fa-sun text-lg text-amber-500"></i>
+                    <i id="theme-toggle-light-icon" class="hidden fa-solid fa-sun text-lg text-orange-500"></i>
                 </button>
             </div>
         </div>
     </header>
 
-    <main class="flex-grow max-w-7xl w-full mx-auto px-4 sm:px-6 lg:px-8 py-8">
-        
-        <!-- Hero Title Banner -->
-        <div class="relative overflow-hidden bg-gradient-to-br from-amber-500 to-amber-600 rounded-3xl text-white shadow-xl shadow-amber-500/10 mb-10 p-8 sm:p-12">
-            <div class="absolute -right-10 -bottom-10 opacity-10 text-[180px] pointer-events-none font-bold">
-                Colab
-            </div>
-            <div class="relative z-10 max-w-3xl">
-                <div class="inline-flex items-center space-x-2 bg-white/20 backdrop-blur-sm px-3 py-1.5 rounded-full text-xs font-semibold uppercase tracking-wider mb-4 border border-white/10">
-                    <span class="flex h-2 w-2 rounded-full bg-emerald-400 animate-pulse"></span>
-                    <span>Google Colab 特輯教學</span>
-                </div>
-                <h1 class="text-3xl sm:text-4xl md:text-5xl font-extrabold tracking-tight mb-4 leading-tight">
-                    🏫 Google Colab 讀取 OWID Energy Data 各種方法教學
-                </h1>
-                <p class="text-amber-50 text-base sm:text-lg leading-relaxed max-w-2xl">
-                    這份教學為你彙整了在 Google Colab 環境中讀取 <code class="bg-black/20 px-1.5 py-0.5 rounded font-mono text-sm border border-white/10">owid-energy-data.csv</code> 的各種常見方法與情境，利用 Emoji 與動態卡片標註重點，讓你輕鬆找到最適合目前的資料串接管道！
-                </p>
-            </div>
-        </div>
+    <!-- Mobile Tab Selector Bar -->
+    <div class="lg:hidden sticky top-16 z-30 bg-white/95 dark:bg-zinc-900/95 border-b border-slate-200 dark:border-zinc-800 p-2 overflow-x-auto whitespace-nowrap flex space-x-1.5 shadow-sm scrollbar-none">
+        <button onclick="switchTab('generator')" class="mobile-tab-btn active px-3.5 py-1.5 text-xs font-bold rounded-lg bg-orange-500 text-white" id="m-tab-btn-generator">
+            生成器
+        </button>
+        <button onclick="switchTab('sandbox')" class="mobile-tab-btn px-3.5 py-1.5 text-xs font-bold rounded-lg bg-slate-100 dark:bg-zinc-800" id="m-tab-btn-sandbox">
+            數據沙盒
+        </button>
+        <button onclick="switchTab('guide')" class="mobile-tab-btn px-3.5 py-1.5 text-xs font-bold rounded-lg bg-slate-100 dark:bg-zinc-800" id="m-tab-btn-guide">
+            9大方法
+        </button>
+        <button onclick="switchTab('shortcuts')" class="mobile-tab-btn px-3.5 py-1.5 text-xs font-bold rounded-lg bg-slate-100 dark:bg-zinc-800" id="m-tab-btn-shortcuts">
+            快捷鍵
+        </button>
+    </div>
 
-        <!-- 互動小幫手精選 (Wizard) -->
-        <section id="helper-wizard" class="bg-white dark:bg-zinc-900 rounded-3xl border border-slate-200 dark:border-zinc-800 shadow-sm p-6 sm:p-8 mb-12 transition-colors">
-            <div class="flex items-center space-x-3 mb-6">
-                <div class="p-2.5 bg-amber-50 dark:bg-zinc-800 rounded-xl text-amber-500">
-                    <i class="fa-solid fa-wand-magic-sparkles text-xl"></i>
-                </div>
-                <div>
-                    <h2 class="text-xl font-bold">方法推薦小幫手</h2>
-                    <p class="text-sm text-slate-500 dark:text-zinc-400">回答三個簡單問題，立即找到為你量身打造的讀取程式碼！</p>
-                </div>
-            </div>
+    <!-- Main Container -->
+    <main class="flex-grow max-w-7xl w-full mx-auto px-4 sm:px-6 lg:px-8 py-6">
 
-            <!-- Question Forms -->
-            <div class="grid grid-cols-1 md:grid-cols-3 gap-6 mb-8">
-                <!-- Q1 -->
-                <div class="space-y-3">
-                    <label class="block text-sm font-semibold text-slate-700 dark:text-zinc-300">
-                        1. 你的資料目前儲存在哪裡？
-                    </label>
-                    <select id="wizard-storage" class="w-full rounded-xl border border-slate-300 dark:border-zinc-700 bg-white dark:bg-zinc-800 px-4 py-3 text-sm focus:border-amber-500 focus:ring-amber-500 focus:outline-none dark:text-zinc-100">
-                        <option value="web">網路上的 URL 連結 (GitHub / 外部來源)</option>
-                        <option value="local">我的本機電腦硬碟 (.csv 或 壓縮檔)</option>
-                        <option value="gdrive">我的 Google Drive 雲端硬碟</option>
-                    </select>
-                </div>
-                <!-- Q2 -->
-                <div class="space-y-3">
-                    <label class="block text-sm font-semibold text-slate-700 dark:text-zinc-300">
-                        2. 你的分析情境與檔案重複性？
-                    </label>
-                    <select id="wizard-usecase" class="w-full rounded-xl border border-slate-300 dark:border-zinc-700 bg-white dark:bg-zinc-800 px-4 py-3 text-sm focus:border-amber-500 focus:ring-amber-500 focus:outline-none dark:text-zinc-100">
-                        <option value="quick">臨時快速分析，不需要在 Colab 留存檔案</option>
-                        <option value="multiple">需要重複分析，希望在 Colab 留下實體檔案</option>
-                        <option value="collab">需要與團隊共享、或是資料量非常大</option>
-                    </select>
-                </div>
-                <!-- Q3 -->
-                <div class="space-y-3">
-                    <label class="block text-sm font-semibold text-slate-700 dark:text-zinc-300">
-                        3. 你偏好哪種操作方式？
-                    </label>
-                    <select id="wizard-prefer" class="w-full rounded-xl border border-slate-300 dark:border-zinc-700 bg-white dark:bg-zinc-800 px-4 py-3 text-sm focus:border-amber-500 focus:ring-amber-500 focus:outline-none dark:text-zinc-100">
-                        <option value="pure">最單純的 Python 語法 (簡潔)</option>
-                        <option value="cmd">強大的 Linux 指令 (如 wget/curl)</option>
-                        <option value="custom">進階自訂 (如 API 請求或資料串流)</option>
-                    </select>
+        <!-- Tab 1: Pipeline & Jupyter Exporter Generator -->
+        <section id="tab-generator" class="tab-content transition-all duration-300">
+            <!-- Hero Panel -->
+            <div class="bg-gradient-to-br from-orange-500 to-amber-500 text-white p-8 rounded-3xl shadow-xl shadow-orange-500/10 mb-8 relative overflow-hidden">
+                <div class="absolute -right-12 -bottom-12 opacity-15 text-[220px] pointer-events-none font-bold">🛠️</div>
+                <div class="relative z-10 max-w-4xl">
+                    <span class="bg-white/20 backdrop-blur-sm text-xs font-bold px-3 py-1.5 rounded-full uppercase tracking-wider mb-4 inline-block border border-white/10">低程式碼（Low-Code）快速工具</span>
+                    <h1 class="text-3xl sm:text-4xl font-extrabold tracking-tight mb-2">🚀 Colab 互動式數據流管道生成器</h1>
+                    <p class="text-orange-50 text-base leading-relaxed max-w-3xl">
+                        請在下方勾選你的分析策略，網頁將會**動態生成 Python 代碼**。你更能直接**下載客製化的 .ipynb (Jupyter Notebook) 檔案**，直接拖曳到 Colab 平台立即進行數據採礦！
+                    </p>
                 </div>
             </div>
 
-            <!-- Recommendation Result -->
-            <div id="wizard-result" class="p-5 rounded-2xl bg-amber-50 dark:bg-amber-950/20 border border-amber-200 dark:border-amber-900/40">
-                <div class="flex items-start space-x-4">
-                    <div class="p-2.5 bg-amber-500 text-white rounded-lg mt-0.5">
-                        <i id="result-icon" class="fa-solid fa-lightbulb text-lg"></i>
+            <!-- Configurator Grid -->
+            <div class="grid grid-cols-1 lg:grid-cols-12 gap-8">
+                <!-- Configurator Panel -->
+                <div class="lg:col-span-5 space-y-6">
+                    <div class="bg-white dark:bg-zinc-900 rounded-3xl border border-slate-200 dark:border-zinc-800 p-6 shadow-sm transition-colors">
+                        <h2 class="text-lg font-bold mb-5 flex items-center space-x-2 border-b border-slate-100 dark:border-zinc-800 pb-3">
+                            <span class="flex items-center justify-center w-6 h-6 bg-orange-100 dark:bg-orange-950/50 text-orange-600 dark:text-orange-400 rounded-full text-xs">1</span>
+                            <span>第一步：設定資料載入來源</span>
+                        </h2>
+                        
+                        <div class="space-y-4">
+                            <div>
+                                <label class="block text-sm font-semibold mb-2">讀取方式</label>
+                                <select id="pipeline-load-method" onchange="generatePipelineCode()" class="w-full rounded-xl border border-slate-300 dark:border-zinc-700 bg-white dark:bg-zinc-800 px-4 py-3 text-sm focus:border-orange-500 focus:ring-orange-500 focus:outline-none dark:text-zinc-100 transition-all">
+                                    <option value="1">方法 1：Pandas 網路連結 (最方便免下載)</option>
+                                    <option value="2">方法 2：wget 指令下載至本地實體讀取</option>
+                                    <option value="3">方法 3：curl 指令下載至本地實體讀取</option>
+                                    <option value="4">方法 4：利用 Colab 上傳本機檔案交互界面</option>
+                                    <option value="5">方法 5：掛載 Google Drive 雲端讀取</option>
+                                    <option value="6">方法 6：Requests 原生 API 下載</option>
+                                    <option value="7">方法 7：StringIO 記憶體無留痕處理</option>
+                                    <option value="8">方法 8：gdown 工具下載雲端分享 ID</option>
+                                    <option value="9">方法 9：直接讀取壓縮包 (.zip / .gz)</option>
+                                </select>
+                            </div>
+                        </div>
                     </div>
-                    <div class="flex-grow">
-                        <div class="text-xs font-bold text-amber-600 dark:text-amber-400 uppercase tracking-wider">小幫手為您推薦</div>
-                        <h3 id="result-title" class="text-lg font-bold text-slate-900 dark:text-zinc-100 mt-0.5">正在分析你的選擇...</h3>
-                        <p id="result-desc" class="text-sm text-slate-600 dark:text-zinc-300 mt-1">
-                            根據你的篩選器，這個方法是最容易上手且最有效率的方案！
-                        </p>
-                        <div class="mt-4 flex flex-wrap gap-2">
-                            <button id="btn-go-to-method" class="inline-flex items-center space-x-2 text-sm font-semibold bg-amber-500 hover:bg-amber-600 active:bg-amber-700 text-white px-5 py-2.5 rounded-xl shadow-md shadow-amber-500/10 transition-colors">
-                                <span>立即前往看教學步驟</span>
-                                <i class="fa-solid fa-arrow-right"></i>
-                            </button>
-                            <button id="btn-show-code-preview" class="inline-flex items-center space-x-2 text-sm font-semibold bg-white dark:bg-zinc-800 hover:bg-slate-100 dark:hover:bg-zinc-700 text-slate-700 dark:text-zinc-200 border border-slate-200 dark:border-zinc-700 px-4 py-2.5 rounded-xl transition-colors">
-                                <i class="fa-solid fa-code"></i>
-                                <span>快速複製推薦碼</span>
-                            </button>
+
+                    <div class="bg-white dark:bg-zinc-900 rounded-3xl border border-slate-200 dark:border-zinc-800 p-6 shadow-sm transition-colors">
+                        <h2 class="text-lg font-bold mb-5 flex items-center space-x-2 border-b border-slate-100 dark:border-zinc-800 pb-3">
+                            <span class="flex items-center justify-center w-6 h-6 bg-orange-100 dark:bg-orange-950/50 text-orange-600 dark:text-orange-400 rounded-full text-xs">2</span>
+                            <span>第二步：資料清洗與前處理</span>
+                        </h2>
+                        
+                        <div class="space-y-3.5">
+                            <label class="flex items-start space-x-3 p-2.5 rounded-xl hover:bg-slate-50 dark:hover:bg-zinc-800/30 cursor-pointer transition-colors">
+                                <input type="checkbox" id="pipeline-clean-na" checked onchange="generatePipelineCode()" class="mt-1 w-4.5 h-4.5 rounded border-slate-300 text-orange-600 focus:ring-orange-500">
+                                <div>
+                                    <span class="text-sm font-semibold">剔除缺失值 (dropna)</span>
+                                    <p class="text-xs text-slate-400 dark:text-zinc-500">自動將國家/年份代碼為空值的髒數據排除</p>
+                                </div>
+                            </label>
+                            
+                            <label class="flex items-start space-x-3 p-2.5 rounded-xl hover:bg-slate-50 dark:hover:bg-zinc-800/30 cursor-pointer transition-colors">
+                                <input type="checkbox" id="pipeline-filter-cols" checked onchange="generatePipelineCode()" class="mt-1 w-4.5 h-4.5 rounded border-slate-300 text-orange-600 focus:ring-orange-500">
+                                <div>
+                                    <span class="text-sm font-semibold">僅保留核心指標 (Select Columns)</span>
+                                    <p class="text-xs text-slate-400 dark:text-zinc-500">保留 country, year, solar_consumption 等十多項重要變數</p>
+                                </div>
+                            </label>
+
+                            <label class="flex items-start space-x-3 p-2.5 rounded-xl hover:bg-slate-50 dark:hover:bg-zinc-800/30 cursor-pointer transition-colors">
+                                <input type="checkbox" id="pipeline-taiwan-only" onchange="generatePipelineCode()" class="mt-1 w-4.5 h-4.5 rounded border-slate-300 text-orange-600 focus:ring-orange-500">
+                                <div>
+                                    <span class="text-sm font-semibold">特定區域聚焦 (台灣 Taiwan)</span>
+                                    <p class="text-xs text-slate-400 dark:text-zinc-500">加上過濾條件，聚焦觀察台灣地區之指標趨勢</p>
+                                </div>
+                            </label>
+                        </div>
+                    </div>
+
+                    <div class="bg-white dark:bg-zinc-900 rounded-3xl border border-slate-200 dark:border-zinc-800 p-6 shadow-sm transition-colors">
+                        <h2 class="text-lg font-bold mb-5 flex items-center space-x-2 border-b border-slate-100 dark:border-zinc-800 pb-3">
+                            <span class="flex items-center justify-center w-6 h-6 bg-orange-100 dark:bg-orange-950/50 text-orange-600 dark:text-orange-400 rounded-full text-xs">3</span>
+                            <span>第三步：一鍵視覺化圖形產出</span>
+                        </h2>
+                        
+                        <div class="space-y-3.5">
+                            <label class="flex items-center space-x-3 p-2.5 rounded-xl hover:bg-slate-50 dark:hover:bg-zinc-800/30 cursor-pointer transition-colors">
+                                <input type="radio" name="pipeline-viz" value="none" onchange="generatePipelineCode()" class="w-4.5 h-4.5 border-slate-300 text-orange-600 focus:ring-orange-500">
+                                <span class="text-sm font-semibold">不生成圖表（僅做數據載入檢視）</span>
+                            </label>
+                            <label class="flex items-center space-x-3 p-2.5 rounded-xl hover:bg-slate-50 dark:hover:bg-zinc-800/30 cursor-pointer transition-colors">
+                                <input type="radio" name="pipeline-viz" value="line" checked onchange="generatePipelineCode()" class="w-4.5 h-4.5 border-slate-300 text-orange-600 focus:ring-orange-500">
+                                <span class="text-sm font-semibold">折線圖 (風力與太陽能發電趨勢)</span>
+                            </label>
+                            <label class="flex items-center space-x-3 p-2.5 rounded-xl hover:bg-slate-50 dark:hover:bg-zinc-800/30 cursor-pointer transition-colors">
+                                <input type="radio" name="pipeline-viz" value="bar" onchange="generatePipelineCode()" class="w-4.5 h-4.5 border-slate-300 text-orange-600 focus:ring-orange-500">
+                                <span class="text-sm font-semibold">長條圖 (綠能與傳統能源對比)</span>
+                            </label>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Live Code Preview Area -->
+                <div class="lg:col-span-7 flex flex-col h-full">
+                    <div class="bg-slate-900 border border-slate-800 rounded-3xl overflow-hidden shadow-lg flex flex-col flex-grow">
+                        <!-- Top Toolbar -->
+                        <div class="px-6 py-4 bg-slate-950/70 border-b border-slate-800 flex items-center justify-between flex-shrink-0">
+                            <div class="flex items-center space-x-2">
+                                <span class="w-3.5 h-3.5 rounded-full bg-red-500"></span>
+                                <span class="w-3.5 h-3.5 rounded-full bg-yellow-500"></span>
+                                <span class="w-3.5 h-3.5 rounded-full bg-green-500"></span>
+                                <span class="text-xs text-slate-400 font-mono pl-2">generated_colab_pipeline.py</span>
+                            </div>
+                            <div class="flex items-center space-x-2.5">
+                                <button onclick="copyGeneratedCode()" class="text-xs text-slate-300 hover:text-white bg-slate-800 hover:bg-slate-700 font-bold px-3 py-1.5 rounded-lg transition-all flex items-center space-x-1.5">
+                                    <i class="fa-regular fa-copy"></i>
+                                    <span>複製代碼</span>
+                                </button>
+                                <button onclick="downloadJupyterNotebook()" class="text-xs text-white bg-orange-500 hover:bg-orange-600 font-bold px-3.5 py-1.5 rounded-lg transition-all flex items-center space-x-1.5 shadow-md shadow-orange-500/20">
+                                    <i class="fa-solid fa-download"></i>
+                                    <span>下載 .ipynb</span>
+                                </button>
+                            </div>
+                        </div>
+                        
+                        <!-- Real-time code body -->
+                        <div class="p-6 overflow-y-auto max-h-[500px] lg:max-h-none flex-grow scrollbar-thin scrollbar-thumb-zinc-800">
+                            <pre class="text-sm code-block leading-relaxed text-zinc-100 whitespace-pre-wrap" id="live-pipeline-preview"></pre>
                         </div>
                     </div>
                 </div>
             </div>
         </section>
 
-        <!-- 快捷篩選工具與搜尋 -->
-        <div class="flex flex-col md:flex-row md:items-center justify-between gap-4 mb-8">
-            <!-- Search Bar -->
-            <div class="relative flex-grow max-w-lg">
-                <span class="absolute inset-y-0 left-0 flex items-center pl-4 pointer-events-none text-slate-400 dark:text-zinc-500">
-                    <i class="fa-solid fa-magnifying-glass"></i>
-                </span>
-                <input type="text" id="method-search" placeholder="搜尋關鍵字、標籤、例如：gdown、wget、本地..." class="w-full rounded-2xl border border-slate-200 dark:border-zinc-800 bg-white dark:bg-zinc-900 pl-11 pr-4 py-3.5 text-sm focus:border-amber-500 focus:ring-amber-500 focus:outline-none dark:text-zinc-100 shadow-sm transition-all" />
-            </div>
-
-            <!-- Tags Filter -->
-            <div class="flex flex-wrap items-center gap-1.5 text-xs sm:text-sm">
-                <span class="text-slate-400 dark:text-zinc-500 font-medium mr-1.5"><i class="fa-solid fa-tags"></i> 分類：</span>
-                <button class="tag-btn active px-3.5 py-2 rounded-full border border-amber-500/20 bg-amber-50 dark:bg-amber-950/40 text-amber-600 dark:text-amber-400 font-semibold" data-filter="all">
-                    全部 (9)
-                </button>
-                <button class="tag-btn px-3.5 py-2 rounded-full border border-slate-200 dark:border-zinc-800 bg-white dark:bg-zinc-900 text-slate-600 dark:text-zinc-400 hover:bg-slate-50 transition-colors" data-filter="online">
-                    ☁️ 網路免留檔
-                </button>
-                <button class="tag-btn px-3.5 py-2 rounded-full border border-slate-200 dark:border-zinc-800 bg-white dark:bg-zinc-900 text-slate-600 dark:text-zinc-400 hover:bg-slate-50 transition-colors" data-filter="download">
-                    📥 需下載存檔
-                </button>
-                <button class="tag-btn px-3.5 py-2 rounded-full border border-slate-200 dark:border-zinc-800 bg-white dark:bg-zinc-900 text-slate-600 dark:text-zinc-400 hover:bg-slate-50 transition-colors" data-filter="drive">
-                    💾 雲端與硬碟
-                </button>
-            </div>
-        </div>
-
-        <!-- 9種讀取方法卡片列表 -->
-        <div id="methods-container" class="space-y-8">
-            
-            <!-- Method 1 -->
-            <div class="method-card bg-white dark:bg-zinc-900 rounded-3xl border border-slate-200 dark:border-zinc-800 shadow-sm overflow-hidden transition-all duration-300 hover:shadow-md" data-categories="online" data-id="1" data-keywords="pandas 網路 連結 url read_csv 最快 免下載">
-                <!-- Header -->
-                <div class="px-6 py-5 border-b border-slate-100 dark:border-zinc-800 flex flex-col sm:flex-row sm:items-center justify-between gap-3 bg-slate-50/50 dark:bg-zinc-900/50">
-                    <div class="flex items-center space-x-3">
-                        <span class="flex-shrink-0 flex items-center justify-center w-9 h-9 rounded-full bg-emerald-100 dark:bg-emerald-950 text-emerald-600 dark:text-emerald-400 font-bold">1</span>
-                        <div>
-                            <h3 class="text-lg font-bold text-slate-900 dark:text-zinc-100">直接用 pandas + 網路連結讀取</h3>
-                            <p class="text-xs text-slate-500 dark:text-zinc-400 mt-0.5">最快速、最不佔空間，臨時分析之選</p>
-                        </div>
+        <!-- Tab 2: OWID Energy Data Sandbox & Realtime Visualizer -->
+        <section id="tab-sandbox" class="tab-content hidden transition-all duration-300">
+            <div class="bg-white dark:bg-zinc-900 rounded-3xl border border-slate-200 dark:border-zinc-800 p-6 sm:p-8 shadow-sm transition-all">
+                <div class="flex flex-col md:flex-row md:items-center justify-between gap-4 border-b border-slate-100 dark:border-zinc-800 pb-5 mb-6">
+                    <div>
+                        <h2 class="text-xl font-bold flex items-center space-x-2">
+                            <span class="text-orange-500"><i class="fa-solid fa-chart-area"></i></span>
+                            <span>歷史綠色能源變遷沙盒</span>
+                        </h2>
+                        <p class="text-sm text-slate-500 dark:text-zinc-400 mt-1">互動點選指標，下方的 Python 程式碼會同步演算並產出完全一致的重現碼！</p>
                     </div>
-                    <div class="flex items-center gap-2">
-                        <span class="px-2.5 py-1 rounded-md text-xs font-semibold bg-emerald-50 dark:bg-emerald-950/40 text-emerald-600 dark:text-emerald-400 border border-emerald-500/10">最推薦</span>
-                        <span class="px-2.5 py-1 rounded-md text-xs font-semibold bg-sky-50 dark:bg-sky-950/40 text-sky-600 dark:text-sky-400 border border-sky-500/10">網路免留檔</span>
+                    
+                    <!-- Sandbox Filters -->
+                    <div class="flex flex-wrap items-center gap-3">
+                        <div>
+                            <select id="sandbox-country" onchange="updateSandbox()" class="rounded-xl border border-slate-300 dark:border-zinc-700 bg-white dark:bg-zinc-800 px-3.5 py-2 text-xs font-semibold focus:outline-none focus:ring-1 focus:ring-orange-500">
+                                <option value="Taiwan">🇹🇼 台灣 (Taiwan)</option>
+                                <option value="USA">🇺🇸 美國 (United States)</option>
+                                <option value="Germany">🇩🇪 德國 (Germany)</option>
+                                <option value="Japan">🇯🇵 日本 (Japan)</option>
+                            </select>
+                        </div>
+                        <div>
+                            <select id="sandbox-metric" onchange="updateSandbox()" class="rounded-xl border border-slate-300 dark:border-zinc-700 bg-white dark:bg-zinc-800 px-3.5 py-2 text-xs font-semibold focus:outline-none focus:ring-1 focus:ring-orange-500">
+                                <option value="all_renewables">♻️ 所有再生能源占比 (%)</option>
+                                <option value="solar">☀️ 太陽能發電量 (TWh)</option>
+                                <option value="wind">💨 風能發電量 (TWh)</option>
+                            </select>
+                        </div>
                     </div>
                 </div>
-                <!-- Content -->
-                <div class="p-6">
-                    <p class="text-sm text-slate-600 dark:text-zinc-300 mb-4">這是最常見、最乾淨的做法。如果你只是想快速測試、繪製圖表，不需要在 Google Colab 的虛擬機上保留該檔案，此做法是第一首選！</p>
-                    
-                    <!-- Code Block -->
-                    <div class="relative rounded-2xl overflow-hidden bg-slate-900 text-slate-100 border border-slate-800 mb-5">
-                        <div class="flex items-center justify-between px-4 py-2.5 bg-slate-950 text-xs text-slate-400 border-b border-slate-800">
-                            <span>python</span>
-                            <button class="copy-btn hover:text-white flex items-center space-x-1 transition-colors" data-code="import pandas as pd&#10;&#10;url = &quot;https://raw.githubusercontent.com/owid/energy-data/e93768587041dbaa2f0ea0b66af616b48c7e7364/owid-energy-data.csv&quot;&#10;df = pd.read_csv(url)">
-                                <i class="fa-regular fa-copy"></i>
-                                <span>複製</span>
-                            </button>
+
+                <!-- Sandbox Chart Canvas -->
+                <div class="grid grid-cols-1 lg:grid-cols-12 gap-8 items-stretch">
+                    <div class="lg:col-span-7 bg-slate-50 dark:bg-zinc-950/40 p-4 rounded-2xl border border-slate-200/50 dark:border-zinc-800/80 flex flex-col justify-center min-h-[300px] lg:min-h-[380px]">
+                        <canvas id="sandboxChart" class="w-full h-full max-h-[340px]"></canvas>
+                    </div>
+
+                    <!-- Sandbox Sync Code -->
+                    <div class="lg:col-span-5 flex flex-col justify-between">
+                        <div class="space-y-4">
+                            <div class="bg-amber-50 dark:bg-amber-950/20 border border-amber-200 dark:border-amber-900/40 p-4 rounded-2xl text-xs leading-relaxed text-slate-700 dark:text-zinc-300">
+                                <div class="font-bold text-amber-800 dark:text-amber-400 mb-1 flex items-center space-x-1.5">
+                                    <i class="fa-solid fa-wand-magic-sparkles"></i>
+                                    <span>智慧同步機制</span>
+                                </div>
+                                <p>當你調整上方沙盒的「國家」或「綠能變數」時，右側的 Python 程式碼會即時生成相應的 Pandas 讀取與篩選語法。將右側代碼貼入 Colab，就能百分之百在雲端畫出這張精美圖表！</p>
+                            </div>
+
+                            <div class="rounded-2xl overflow-hidden border border-slate-800 bg-slate-900 text-slate-100">
+                                <div class="flex items-center justify-between px-4 py-2.5 bg-slate-950 text-xs text-slate-400">
+                                    <span class="font-mono">reproduce_chart.py</span>
+                                    <button onclick="copySandboxCode()" class="hover:text-white flex items-center space-x-1 transition-all">
+                                        <i class="fa-regular fa-copy"></i>
+                                        <span>複製重現碼</span>
+                                    </button>
+                                </div>
+                                <pre class="p-4 text-xs overflow-x-auto code-block leading-relaxed max-h-[220px]" id="sandbox-reproduce-code-block"></pre>
+                            </div>
                         </div>
-                        <pre class="p-4 overflow-x-auto text-sm code-block leading-relaxed"><span class="text-violet-400">import</span> pandas <span class="text-violet-400">as</span> pd
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <!-- Tab 3: Detailed 9 Methods Doc Center -->
+        <section id="tab-guide" class="tab-content hidden transition-all duration-300">
+            <!-- Reuse original list with search and filtering for high compatibility -->
+            <div class="flex flex-col md:flex-row md:items-center justify-between gap-4 mb-8">
+                <!-- Search Bar -->
+                <div class="relative flex-grow max-w-lg">
+                    <span class="absolute inset-y-0 left-0 flex items-center pl-4 pointer-events-none text-slate-400 dark:text-zinc-500">
+                        <i class="fa-solid fa-magnifying-glass"></i>
+                    </span>
+                    <input type="text" id="method-search" placeholder="搜尋關鍵字、標籤、例如：gdown、wget、本地..." class="w-full rounded-2xl border border-slate-200 dark:border-zinc-800 bg-white dark:bg-zinc-900 pl-11 pr-4 py-3.5 text-sm focus:border-orange-500 focus:ring-orange-500 focus:outline-none dark:text-zinc-100 shadow-sm transition-all" />
+                </div>
+
+                <!-- Tags Filter -->
+                <div class="flex flex-wrap items-center gap-1.5 text-xs sm:text-sm">
+                    <span class="text-slate-400 dark:text-zinc-500 font-medium mr-1.5"><i class="fa-solid fa-tags"></i> 分類：</span>
+                    <button class="tag-btn active px-3.5 py-2 rounded-full border border-orange-500/20 bg-orange-50 dark:bg-orange-950/40 text-orange-600 dark:text-orange-400 font-semibold" data-filter="all">
+                        全部 (9)
+                    </button>
+                    <button class="tag-btn px-3.5 py-2 rounded-full border border-slate-200 dark:border-zinc-800 bg-white dark:bg-zinc-900 text-slate-600 dark:text-zinc-400 hover:bg-slate-50 transition-colors" data-filter="online">
+                        ☁️ 網路免留檔
+                    </button>
+                    <button class="tag-btn px-3.5 py-2 rounded-full border border-slate-200 dark:border-zinc-800 bg-white dark:bg-zinc-900 text-slate-600 dark:text-zinc-400 hover:bg-slate-50 transition-colors" data-filter="download">
+                        📥 需下載存檔
+                    </button>
+                    <button class="tag-btn px-3.5 py-2 rounded-full border border-slate-200 dark:border-zinc-800 bg-white dark:bg-zinc-900 text-slate-600 dark:text-zinc-400 hover:bg-slate-50 transition-colors" data-filter="drive">
+                        💾 雲端與硬碟
+                    </button>
+                </div>
+            </div>
+
+            <div id="methods-container" class="space-y-8">
+                <!-- Detailed methods go here (loaded dynamically/statically) -->
+                <!-- Method 1 -->
+                <div class="method-card bg-white dark:bg-zinc-900 rounded-3xl border border-slate-200 dark:border-zinc-800 shadow-sm overflow-hidden transition-all duration-300 hover:shadow-md" data-categories="online" data-id="1" data-keywords="pandas 網路 連結 url read_csv 最快 免下載">
+                    <div class="px-6 py-5 border-b border-slate-100 dark:border-zinc-800 flex flex-col sm:flex-row sm:items-center justify-between gap-3 bg-slate-50/50 dark:bg-zinc-900/50">
+                        <div class="flex items-center space-x-3">
+                            <span class="flex-shrink-0 flex items-center justify-center w-9 h-9 rounded-full bg-emerald-100 dark:bg-emerald-950 text-emerald-600 dark:text-emerald-400 font-bold">1</span>
+                            <div>
+                                <h3 class="text-lg font-bold text-slate-900 dark:text-zinc-100">直接用 pandas + 網路連結讀取</h3>
+                                <p class="text-xs text-slate-500 dark:text-zinc-400 mt-0.5">最快速、最不佔空間，臨時分析之選</p>
+                            </div>
+                        </div>
+                        <div class="flex items-center gap-2">
+                            <span class="px-2.5 py-1 rounded-md text-xs font-semibold bg-emerald-50 dark:bg-emerald-950/40 text-emerald-600 dark:text-emerald-400 border border-emerald-500/10">最推薦</span>
+                            <span class="px-2.5 py-1 rounded-md text-xs font-semibold bg-sky-50 dark:bg-sky-950/40 text-sky-600 dark:text-sky-400 border border-sky-500/10">網路免留檔</span>
+                        </div>
+                    </div>
+                    <div class="p-6">
+                        <p class="text-sm text-slate-600 dark:text-zinc-300 mb-4">這是最常見、最乾淨的做法。如果你只是想快速測試、繪製圖表，不需要在 Google Colab 的虛擬機上保留該檔案，此做法是第一首選！在 README.md 中也有相關重點提示。</p>
+                        <div class="relative rounded-2xl overflow-hidden bg-slate-900 text-slate-100 border border-slate-800 mb-5">
+                            <div class="flex items-center justify-between px-4 py-2.5 bg-slate-950 text-xs text-slate-400 border-b border-slate-800">
+                                <span>python</span>
+                                <button class="copy-btn hover:text-white flex items-center space-x-1 transition-colors" data-code="import pandas as pd&#10;&#10;url = &quot;https://raw.githubusercontent.com/owid/energy-data/e93768587041dbaa2f0ea0b66af616b48c7e7364/owid-energy-data.csv&quot;&#10;df = pd.read_csv(url)">
+                                    <i class="fa-regular fa-copy"></i>
+                                    <span>複製</span>
+                                </button>
+                            </div>
+                            <pre class="p-4 overflow-x-auto text-sm code-block leading-relaxed"><span class="text-violet-400">import</span> pandas <span class="text-violet-400">as</span> pd
 
 url = <span class="text-emerald-400">"https://raw.githubusercontent.com/owid/energy-data/e93768587041dbaa2f0ea0b66af616b48c7e7364/owid-energy-data.csv"</span>
 df = pd.read_csv(url)</pre>
-                    </div>
-
-                    <!-- Highlights Info -->
-                    <div class="grid grid-cols-1 sm:grid-cols-2 gap-3.5">
-                        <div class="flex items-start space-x-3 p-3.5 bg-emerald-50/50 dark:bg-emerald-950/10 rounded-xl border border-emerald-500/10">
-                            <span class="text-emerald-500 text-lg">🌟</span>
-                            <div>
-                                <h4 class="text-xs font-bold text-emerald-800 dark:text-emerald-400 uppercase">優點</h4>
-                                <p class="text-xs text-emerald-700 dark:text-emerald-300 mt-0.5">完全不用下載，不需要煩惱路徑，直接轉換成 DataFrame 就能分析。</p>
-                            </div>
                         </div>
-                        <div class="flex items-start space-x-3 p-3.5 bg-amber-50/50 dark:bg-amber-950/10 rounded-xl border border-amber-500/10">
-                            <span class="text-amber-500 text-lg">⚠️</span>
-                            <div>
-                                <h4 class="text-xs font-bold text-amber-800 dark:text-amber-400 uppercase">注意</h4>
-                                <p class="text-xs text-amber-700 dark:text-amber-300 mt-0.5">每次重新執行都會重新下載檔案，如果對方網路斷線或網址失效，程式就會報錯。</p>
+                        <div class="grid grid-cols-1 sm:grid-cols-2 gap-3.5">
+                            <div class="flex items-start space-x-3 p-3.5 bg-emerald-50/50 dark:bg-emerald-950/10 rounded-xl border border-emerald-500/10">
+                                <span class="text-emerald-500 text-lg">🌟</span>
+                                <div>
+                                    <h4 class="text-xs font-bold text-emerald-800 dark:text-emerald-400 uppercase">優點</h4>
+                                    <p class="text-xs text-emerald-700 dark:text-emerald-300 mt-0.5">完全不用下載，不需要煩惱路徑，直接轉換成 DataFrame 就能分析。</p>
+                                </div>
+                            </div>
+                            <div class="flex items-start space-x-3 p-3.5 bg-amber-50/50 dark:bg-amber-950/10 rounded-xl border border-amber-500/10">
+                                <span class="text-amber-500 text-lg">⚠️</span>
+                                <div>
+                                    <h4 class="text-xs font-bold text-amber-800 dark:text-amber-400 uppercase">注意</h4>
+                                    <p class="text-xs text-amber-700 dark:text-amber-300 mt-0.5">每次重新執行都會重新下載檔案，如果對方網路斷線或網址失效，程式就會報錯。</p>
+                                </div>
                             </div>
                         </div>
                     </div>
                 </div>
-            </div>
 
-            <!-- Method 2 -->
-            <div class="method-card bg-white dark:bg-zinc-900 rounded-3xl border border-slate-200 dark:border-zinc-800 shadow-sm overflow-hidden transition-all duration-300 hover:shadow-md" data-categories="download" data-id="2" data-keywords="wget 下載 pandas local 實體 儲存 重複分析">
-                <!-- Header -->
-                <div class="px-6 py-5 border-b border-slate-100 dark:border-zinc-800 flex flex-col sm:flex-row sm:items-center justify-between gap-3 bg-slate-50/50 dark:bg-zinc-900/50">
-                    <div class="flex items-center space-x-3">
-                        <span class="flex-shrink-0 flex items-center justify-center w-9 h-9 rounded-full bg-slate-100 dark:bg-zinc-800 text-slate-600 dark:text-zinc-400 font-bold">2</span>
-                        <div>
-                            <h3 class="text-lg font-bold text-slate-900 dark:text-zinc-100">用 wget 下載，再用 pandas 讀取</h3>
-                            <p class="text-xs text-slate-500 dark:text-zinc-400 mt-0.5">下載為虛擬機實體檔案，利於反覆調研</p>
+                <!-- Method 2 -->
+                <div class="method-card bg-white dark:bg-zinc-900 rounded-3xl border border-slate-200 dark:border-zinc-800 shadow-sm overflow-hidden transition-all duration-300 hover:shadow-md" data-categories="download" data-id="2" data-keywords="wget 下載 pandas local 實體 儲存 重複分析">
+                    <div class="px-6 py-5 border-b border-slate-100 dark:border-zinc-800 flex flex-col sm:flex-row sm:items-center justify-between gap-3 bg-slate-50/50 dark:bg-zinc-900/50">
+                        <div class="flex items-center space-x-3">
+                            <span class="flex-shrink-0 flex items-center justify-center w-9 h-9 rounded-full bg-slate-100 dark:bg-zinc-800 text-slate-600 dark:text-zinc-400 font-bold">2</span>
+                            <div>
+                                <h3 class="text-lg font-bold text-slate-900 dark:text-zinc-100">用 wget 下載，再用 pandas 讀取</h3>
+                                <p class="text-xs text-slate-500 dark:text-zinc-400 mt-0.5">下載為虛擬機實體檔案，利於反覆調研</p>
+                            </div>
+                        </div>
+                        <div class="flex items-center gap-2">
+                            <span class="px-2.5 py-1 rounded-md text-xs font-semibold bg-amber-50 dark:bg-amber-950/40 text-amber-600 dark:text-amber-400 border border-amber-500/10">推薦</span>
+                            <span class="px-2.5 py-1 rounded-md text-xs font-semibold bg-purple-50 dark:bg-purple-950/40 text-purple-600 dark:text-purple-400 border border-purple-500/10">需下載存檔</span>
                         </div>
                     </div>
-                    <div class="flex items-center gap-2">
-                        <span class="px-2.5 py-1 rounded-md text-xs font-semibold bg-amber-50 dark:bg-amber-950/40 text-amber-600 dark:text-amber-400 border border-amber-500/10">推薦</span>
-                        <span class="px-2.5 py-1 rounded-md text-xs font-semibold bg-purple-50 dark:bg-purple-950/40 text-purple-600 dark:text-purple-400 border border-purple-500/10">需下載存檔</span>
-                    </div>
-                </div>
-                <!-- Content -->
-                <div class="p-6">
-                    <p class="text-sm text-slate-600 dark:text-zinc-300 mb-4">適合你需要重複利用該資料進行多階段清洗、模型訓練等，先用內建的 wget 指令將檔案「抓進 Colab 當前的硬碟空間」，就不怕頻繁讀取網路造成的延遲。</p>
-                    
-                    <!-- Code Block -->
-                    <div class="relative rounded-2xl overflow-hidden bg-slate-900 text-slate-100 border border-slate-800 mb-5">
-                        <div class="flex items-center justify-between px-4 py-2.5 bg-slate-950 text-xs text-slate-400 border-b border-slate-800">
-                            <span>python</span>
-                            <button class="copy-btn hover:text-white flex items-center space-x-1 transition-colors" data-code="!wget https://raw.githubusercontent.com/owid/energy-data/e93768587041dbaa2f0ea0b66af616b48c7e7364/owid-energy-data.csv&#10;&#10;import pandas as pd&#10;df = pd.read_csv(&quot;owid-energy-data.csv&quot;)">
-                                <i class="fa-regular fa-copy"></i>
-                                <span>複製</span>
-                            </button>
-                        </div>
-                        <pre class="p-4 overflow-x-auto text-sm code-block leading-relaxed"><span class="text-amber-400">!wget</span> https://raw.githubusercontent.com/owid/energy-data/e93768587041dbaa2f0ea0b66af616b48c7e7364/owid-energy-data.csv
+                    <div class="p-6">
+                        <p class="text-sm text-slate-600 dark:text-zinc-300 mb-4">先將檔案抓進 Colab 當前的硬碟空間，這樣後續進行多階段清洗、模型訓練等，就不怕頻繁讀取網路造成的延遲。</p>
+                        <div class="relative rounded-2xl overflow-hidden bg-slate-900 text-slate-100 border border-slate-800 mb-5">
+                            <div class="flex items-center justify-between px-4 py-2.5 bg-slate-950 text-xs text-slate-400 border-b border-slate-800">
+                                <span>python</span>
+                                <button class="copy-btn hover:text-white flex items-center space-x-1 transition-colors" data-code="!wget https://raw.githubusercontent.com/owid/energy-data/e93768587041dbaa2f0ea0b66af616b48c7e7364/owid-energy-data.csv&#10;&#10;import pandas as pd&#10;df = pd.read_csv(&quot;owid-energy-data.csv&quot;)">
+                                    <i class="fa-regular fa-copy"></i>
+                                    <span>複製</span>
+                                </button>
+                            </div>
+                            <pre class="p-4 overflow-x-auto text-sm code-block leading-relaxed"><span class="text-amber-400">!wget</span> https://raw.githubusercontent.com/owid/energy-data/e93768587041dbaa2f0ea0b66af616b48c7e7364/owid-energy-data.csv
 
 <span class="text-violet-400">import</span> pandas <span class="text-violet-400">as</span> pd
 df = pd.read_csv(<span class="text-emerald-400">"owid-energy-data.csv"</span>)</pre>
-                    </div>
-
-                    <!-- Highlights Info -->
-                    <div class="grid grid-cols-1 sm:grid-cols-2 gap-3.5">
-                        <div class="flex items-start space-x-3 p-3.5 bg-indigo-50/50 dark:bg-indigo-950/10 rounded-xl border border-indigo-500/10">
-                            <span class="text-indigo-500 text-lg">💾</span>
-                            <div>
-                                <h4 class="text-xs font-bold text-indigo-800 dark:text-indigo-400 uppercase">優點</h4>
-                                <p class="text-xs text-indigo-700 dark:text-indigo-300 mt-0.5">檔案會被實際儲存到硬碟，之後每次執行 `pd.read_csv()` 都極速完成，適合重複使用。</p>
-                            </div>
                         </div>
-                        <div class="flex items-start space-x-3 p-3.5 bg-indigo-50/50 dark:bg-indigo-950/10 rounded-xl border border-indigo-500/10">
-                            <span class="text-indigo-500 text-lg">👀</span>
-                            <div>
-                                <h4 class="text-xs font-bold text-indigo-800 dark:text-indigo-400 uppercase">適合</h4>
-                                <p class="text-xs text-indigo-700 dark:text-indigo-300 mt-0.5">預計要反覆執行程式、調整模型，或對 CSV 檔案進行前處理、拆分。備受開發者喜愛！</p>
+                        <div class="grid grid-cols-1 sm:grid-cols-2 gap-3.5">
+                            <div class="flex items-start space-x-3 p-3.5 bg-indigo-50/50 dark:bg-indigo-950/10 rounded-xl border border-indigo-500/10">
+                                <span class="text-indigo-500 text-lg">💾</span>
+                                <div>
+                                    <h4 class="text-xs font-bold text-indigo-800 dark:text-indigo-400 uppercase">優點</h4>
+                                    <p class="text-xs text-indigo-700 dark:text-indigo-300 mt-0.5">檔案會被實際儲存到硬碟，之後每次執行都極速完成，適合重複使用。</p>
+                                </div>
                             </div>
                         </div>
                     </div>
                 </div>
-            </div>
 
-            <!-- Method 3 -->
-            <div class="method-card bg-white dark:bg-zinc-900 rounded-3xl border border-slate-200 dark:border-zinc-800 shadow-sm overflow-hidden transition-all duration-300 hover:shadow-md" data-categories="download" data-id="3" data-keywords="curl 下載 pandas local 實體 wget 替代">
-                <!-- Header -->
-                <div class="px-6 py-5 border-b border-slate-100 dark:border-zinc-800 flex flex-col sm:flex-row sm:items-center justify-between gap-3 bg-slate-50/50 dark:bg-zinc-900/50">
-                    <div class="flex items-center space-x-3">
-                        <span class="flex-shrink-0 flex items-center justify-center w-9 h-9 rounded-full bg-slate-100 dark:bg-zinc-800 text-slate-600 dark:text-zinc-400 font-bold">3</span>
-                        <div>
-                            <h3 class="text-lg font-bold text-slate-900 dark:text-zinc-100">用 curl 下載，再用 pandas 讀取</h3>
-                            <p class="text-xs text-slate-500 dark:text-zinc-400 mt-0.5">Linux 內建通用的傳統下載指令</p>
+                <!-- Method 3 -->
+                <div class="method-card bg-white dark:bg-zinc-900 rounded-3xl border border-slate-200 dark:border-zinc-800 shadow-sm overflow-hidden transition-all duration-300 hover:shadow-md" data-categories="download" data-id="3" data-keywords="curl 下載 pandas local 實體 wget 替代">
+                    <div class="px-6 py-5 border-b border-slate-100 dark:border-zinc-800 flex flex-col sm:flex-row sm:items-center justify-between gap-3 bg-slate-50/50 dark:bg-zinc-900/50">
+                        <div class="flex items-center space-x-3">
+                            <span class="flex-shrink-0 flex items-center justify-center w-9 h-9 rounded-full bg-slate-100 dark:bg-zinc-800 text-slate-600 dark:text-zinc-400 font-bold">3</span>
+                            <div>
+                                <h3 class="text-lg font-bold text-slate-900 dark:text-zinc-100">用 curl 下載，再用 pandas 讀取</h3>
+                                <p class="text-xs text-slate-500 dark:text-zinc-400 mt-0.5">Linux 內建通用的傳統下載指令</p>
+                            </div>
+                        </div>
+                        <div class="flex items-center gap-2">
+                            <span class="px-2.5 py-1 rounded-md text-xs font-semibold bg-purple-50 dark:bg-purple-950/40 text-purple-600 dark:text-purple-400 border border-purple-500/10">需下載存檔</span>
                         </div>
                     </div>
-                    <div class="flex items-center gap-2">
-                        <span class="px-2.5 py-1 rounded-md text-xs font-semibold bg-purple-50 dark:bg-purple-950/40 text-purple-600 dark:text-purple-400 border border-purple-500/10">需下載存檔</span>
-                    </div>
-                </div>
-                <!-- Content -->
-                <div class="p-6">
-                    <p class="text-sm text-slate-600 dark:text-zinc-300 mb-4">類似於 wget 的思路，但在一些對下載權限驗證更嚴格、或是只支援 curl 的目標主機上，`curl` 往往是更強大且標準的備用指令。</p>
-                    
-                    <!-- Code Block -->
-                    <div class="relative rounded-2xl overflow-hidden bg-slate-900 text-slate-100 border border-slate-800 mb-5">
-                        <div class="flex items-center justify-between px-4 py-2.5 bg-slate-950 text-xs text-slate-400 border-b border-slate-800">
-                            <span>python</span>
-                            <button class="copy-btn hover:text-white flex items-center space-x-1 transition-colors" data-code="!curl -O https://raw.githubusercontent.com/owid/energy-data/e93768587041dbaa2f0ea0b66af616b48c7e7364/owid-energy-data.csv&#10;&#10;import pandas as pd&#10;df = pd.read_csv(&quot;owid-energy-data.csv&quot;)">
-                                <i class="fa-regular fa-copy"></i>
-                                <span>複製</span>
-                            </button>
-                        </div>
-                        <pre class="p-4 overflow-x-auto text-sm code-block leading-relaxed"><span class="text-amber-400">!curl -O</span> https://raw.githubusercontent.com/owid/energy-data/e93768587041dbaa2f0ea0b66af616b48c7e7364/owid-energy-data.csv
+                    <div class="p-6">
+                        <p class="text-sm text-slate-600 dark:text-zinc-300 mb-4">類似於 wget 的思路，但在一些對下載權限驗證更嚴格、或是只支援 curl 的目標主機上，`curl` 往往是更強大且標準的備用指令。</p>
+                        <div class="relative rounded-2xl overflow-hidden bg-slate-900 text-slate-100 border border-slate-800 mb-5">
+                            <div class="flex items-center justify-between px-4 py-2.5 bg-slate-950 text-xs text-slate-400 border-b border-slate-800">
+                                <span>python</span>
+                                <button class="copy-btn hover:text-white flex items-center space-x-1 transition-colors" data-code="!curl -O https://raw.githubusercontent.com/owid/energy-data/e93768587041dbaa2f0ea0b66af616b48c7e7364/owid-energy-data.csv&#10;&#10;import pandas as pd&#10;df = pd.read_csv(&quot;owid-energy-data.csv&quot;)">
+                                    <i class="fa-regular fa-copy"></i>
+                                    <span>複製</span>
+                                </button>
+                            </div>
+                            <pre class="p-4 overflow-x-auto text-sm code-block leading-relaxed"><span class="text-amber-400">!curl -O</span> https://raw.githubusercontent.com/owid/energy-data/e93768587041dbaa2f0ea0b66af616b48c7e7364/owid-energy-data.csv
 
 <span class="text-violet-400">import</span> pandas <span class="text-violet-400">as</span> pd
 df = pd.read_csv(<span class="text-emerald-400">"owid-energy-data.csv"</span>)</pre>
-                    </div>
-
-                    <!-- Highlights Info -->
-                    <div class="grid grid-cols-1 sm:grid-cols-2 gap-3.5">
-                        <div class="flex items-start space-x-3 p-3.5 bg-slate-50 dark:bg-zinc-800/40 rounded-xl border border-slate-200 dark:border-zinc-800">
-                            <span class="text-slate-500 text-lg">🔁</span>
-                            <div>
-                                <h4 class="text-xs font-bold text-slate-800 dark:text-zinc-300 uppercase">完美備案</h4>
-                                <p class="text-xs text-slate-600 dark:text-zinc-400 mt-0.5">當遠端服務器因為防爬蟲限制拒絕 wget 時，使用 curl 是最佳的替代路徑。</p>
-                            </div>
-                        </div>
-                        <div class="flex items-start space-x-3 p-3.5 bg-slate-50 dark:bg-zinc-800/40 rounded-xl border border-slate-200 dark:border-zinc-800">
-                            <span class="text-slate-500 text-lg">💡</span>
-                            <div>
-                                <h4 class="text-xs font-bold text-slate-800 dark:text-zinc-300 uppercase">備註說明</h4>
-                                <p class="text-xs text-slate-600 dark:text-zinc-400 mt-0.5">大寫的 `-O` 參數代表保留遠端檔名直接存檔，檔名不可遺漏。</p>
-                            </div>
                         </div>
                     </div>
                 </div>
-            </div>
 
-            <!-- Method 4 -->
-            <div class="method-card bg-white dark:bg-zinc-900 rounded-3xl border border-slate-200 dark:border-zinc-800 shadow-sm overflow-hidden transition-all duration-300 hover:shadow-md" data-categories="drive" data-id="4" data-keywords="upload files 上傳 本機 電腦 匯入 檔案">
-                <!-- Header -->
-                <div class="px-6 py-5 border-b border-slate-100 dark:border-zinc-800 flex flex-col sm:flex-row sm:items-center justify-between gap-3 bg-slate-50/50 dark:bg-zinc-900/50">
-                    <div class="flex items-center space-x-3">
-                        <span class="flex-shrink-0 flex items-center justify-center w-9 h-9 rounded-full bg-slate-100 dark:bg-zinc-800 text-slate-600 dark:text-zinc-400 font-bold">4</span>
-                        <div>
-                            <h3 class="text-lg font-bold text-slate-900 dark:text-zinc-100">上傳本機檔案到 Colab</h3>
-                            <p class="text-xs text-slate-500 dark:text-zinc-400 mt-0.5">將你個人電腦中儲存的 CSV 檔直接匯入</p>
+                <!-- Method 4 -->
+                <div class="method-card bg-white dark:bg-zinc-900 rounded-3xl border border-slate-200 dark:border-zinc-800 shadow-sm overflow-hidden transition-all duration-300 hover:shadow-md" data-categories="drive" data-id="4" data-keywords="upload files 上傳 本機 電腦 匯入 檔案">
+                    <div class="px-6 py-5 border-b border-slate-100 dark:border-zinc-800 flex flex-col sm:flex-row sm:items-center justify-between gap-3 bg-slate-50/50 dark:bg-zinc-900/50">
+                        <div class="flex items-center space-x-3">
+                            <span class="flex-shrink-0 flex items-center justify-center w-9 h-9 rounded-full bg-slate-100 dark:bg-zinc-800 text-slate-600 dark:text-zinc-400 font-bold">4</span>
+                            <div>
+                                <h3 class="text-lg font-bold text-slate-900 dark:text-zinc-100">上傳本機檔案到 Colab</h3>
+                                <p class="text-xs text-slate-500 dark:text-zinc-400 mt-0.5">將你個人電腦中儲存的 CSV 檔直接匯入</p>
+                            </div>
+                        </div>
+                        <div class="flex items-center gap-2">
+                            <span class="px-2.5 py-1 rounded-md text-xs font-semibold bg-teal-50 dark:bg-teal-950/40 text-teal-600 dark:text-teal-400 border border-teal-500/10">本機/雲端</span>
                         </div>
                     </div>
-                    <div class="flex items-center gap-2">
-                        <span class="px-2.5 py-1 rounded-md text-xs font-semibold bg-teal-50 dark:bg-teal-950/40 text-teal-600 dark:text-teal-400 border border-teal-500/10">本機/雲端</span>
-                    </div>
-                </div>
-                <!-- Content -->
-                <div class="p-6">
-                    <p class="text-sm text-slate-600 dark:text-zinc-300 mb-4">當你先前已下載好 <code class="bg-slate-100 dark:bg-zinc-800 px-1.5 py-0.5 rounded font-mono text-xs">owid-energy-data.csv</code> 到你電腦的硬碟（桌面、下載夾），可以使用 Colab 獨特的 `files.upload()` 交互選單進行手動上傳。</p>
-                    
-                    <!-- Code Block -->
-                    <div class="relative rounded-2xl overflow-hidden bg-slate-900 text-slate-100 border border-slate-800 mb-5">
-                        <div class="flex items-center justify-between px-4 py-2.5 bg-slate-950 text-xs text-slate-400 border-b border-slate-800">
-                            <span>python</span>
-                            <button class="copy-btn hover:text-white flex items-center space-x-1 transition-colors" data-code="from google.colab import files&#10;uploaded = files.upload()&#10;&#10;import pandas as pd&#10;df = pd.read_csv(&quot;owid-energy-data.csv&quot;)  # 根據你上傳的檔名">
-                                <i class="fa-regular fa-copy"></i>
-                                <span>複製</span>
-                            </button>
-                        </div>
-                        <pre class="p-4 overflow-x-auto text-sm code-block leading-relaxed"><span class="text-violet-400">from</span> google.colab <span class="text-violet-400">import</span> files
+                    <div class="p-6">
+                        <p class="text-sm text-slate-600 dark:text-zinc-300 mb-4">當你先前已下載好資料到你的本機硬碟時，可以使用 Colab 獨特的 `files.upload()` 互動選單進行手動上傳。</p>
+                        <div class="relative rounded-2xl overflow-hidden bg-slate-900 text-slate-100 border border-slate-800 mb-5">
+                            <div class="flex items-center justify-between px-4 py-2.5 bg-slate-950 text-xs text-slate-400 border-b border-slate-800">
+                                <span>python</span>
+                                <button class="copy-btn hover:text-white flex items-center space-x-1 transition-colors" data-code="from google.colab import files&#10;uploaded = files.upload()&#10;&#10;import pandas as pd&#10;df = pd.read_csv(&quot;owid-energy-data.csv&quot;)  # 根據你上傳的檔名">
+                                    <i class="fa-regular fa-copy"></i>
+                                    <span>複製</span>
+                                </button>
+                            </div>
+                            <pre class="p-4 overflow-x-auto text-sm code-block leading-relaxed"><span class="text-violet-400">from</span> google.colab <span class="text-violet-400">import</span> files
 uploaded = files.upload()
 
 <span class="text-violet-400">import</span> pandas <span class="text-violet-400">as</span> pd
 df = pd.read_csv(<span class="text-emerald-400">"owid-energy-data.csv"</span>)  <span class="text-slate-500"># 根據你實際選取並上傳的檔名</span></pre>
-                    </div>
-
-                    <!-- Highlights Info -->
-                    <div class="grid grid-cols-1 sm:grid-cols-2 gap-3.5">
-                        <div class="flex items-start space-x-3 p-3.5 bg-teal-50/50 dark:bg-teal-950/10 rounded-xl border border-teal-500/10">
-                            <span class="text-teal-500 text-lg">🖱️</span>
-                            <div>
-                                <h4 class="text-xs font-bold text-teal-800 dark:text-teal-400 uppercase">優點</h4>
-                                <p class="text-xs text-teal-700 dark:text-teal-300 mt-0.5">可以直接彈出 Windows/macOS 的選檔視窗，超級直覺，無需輸入任何網址或路徑。</p>
-                            </div>
-                        </div>
-                        <div class="flex items-start space-x-3 p-3.5 bg-amber-50/50 dark:bg-amber-950/10 rounded-xl border border-amber-500/10">
-                            <span class="text-amber-500 text-lg">⚠️</span>
-                            <div>
-                                <h4 class="text-xs font-bold text-amber-800 dark:text-amber-400 uppercase">重置風險</h4>
-                                <p class="text-xs text-amber-700 dark:text-amber-300 mt-0.5">當 Colab 筆記本閒置斷線、或手動更換執行階段（Runtime）時，上傳的檔案會消失，需要重新上傳。</p>
-                            </div>
                         </div>
                     </div>
                 </div>
-            </div>
 
-            <!-- Method 5 -->
-            <div class="method-card bg-white dark:bg-zinc-900 rounded-3xl border border-slate-200 dark:border-zinc-800 shadow-sm overflow-hidden transition-all duration-300 hover:shadow-md" data-categories="drive" data-id="5" data-keywords="gdrive drive 雲端硬碟 掛載 mount 協作 大檔案">
-                <!-- Header -->
-                <div class="px-6 py-5 border-b border-slate-100 dark:border-zinc-800 flex flex-col sm:flex-row sm:items-center justify-between gap-3 bg-slate-50/50 dark:bg-zinc-900/50">
-                    <div class="flex items-center space-x-3">
-                        <span class="flex-shrink-0 flex items-center justify-center w-9 h-9 rounded-full bg-slate-100 dark:bg-zinc-800 text-slate-600 dark:text-zinc-400 font-bold">5</span>
-                        <div>
-                            <h3 class="text-lg font-bold text-slate-900 dark:text-zinc-100">從 Google Drive 雲端硬碟讀取</h3>
-                            <p class="text-xs text-slate-500 dark:text-zinc-400 mt-0.5">最安全、適合海量數據或多人專案</p>
+                <!-- Method 5 -->
+                <div class="method-card bg-white dark:bg-zinc-900 rounded-3xl border border-slate-200 dark:border-zinc-800 shadow-sm overflow-hidden transition-all duration-300 hover:shadow-md" data-categories="drive" data-id="5" data-keywords="gdrive drive 雲端硬碟 掛載 mount 協作 大檔案">
+                    <div class="px-6 py-5 border-b border-slate-100 dark:border-zinc-800 flex flex-col sm:flex-row sm:items-center justify-between gap-3 bg-slate-50/50 dark:bg-zinc-900/50">
+                        <div class="flex items-center space-x-3">
+                            <span class="flex-shrink-0 flex items-center justify-center w-9 h-9 rounded-full bg-slate-100 dark:bg-zinc-800 text-slate-600 dark:text-zinc-400 font-bold">5</span>
+                            <div>
+                                <h3 class="text-lg font-bold text-slate-900 dark:text-zinc-100">從 Google Drive 雲端硬碟讀取</h3>
+                                <p class="text-xs text-slate-500 dark:text-zinc-400 mt-0.5">最安全、適合海量數據或多人專案</p>
+                            </div>
+                        </div>
+                        <div class="flex items-center gap-2">
+                            <span class="px-2.5 py-1 rounded-md text-xs font-semibold bg-amber-50 dark:bg-amber-950/40 text-amber-600 dark:text-amber-400 border border-amber-500/10">推薦</span>
+                            <span class="px-2.5 py-1 rounded-md text-xs font-semibold bg-teal-50 dark:bg-teal-950/40 text-teal-600 dark:text-teal-400 border border-teal-500/10">本機/雲端</span>
                         </div>
                     </div>
-                    <div class="flex items-center gap-2">
-                        <span class="px-2.5 py-1 rounded-md text-xs font-semibold bg-amber-50 dark:bg-amber-950/40 text-amber-600 dark:text-amber-400 border border-amber-500/10">推薦</span>
-                        <span class="px-2.5 py-1 rounded-md text-xs font-semibold bg-teal-50 dark:bg-teal-950/40 text-teal-600 dark:text-teal-400 border border-teal-500/10">本機/雲端</span>
-                    </div>
-                </div>
-                <!-- Content -->
-                <div class="p-6">
-                    <p class="text-sm text-slate-600 dark:text-zinc-300 mb-4">如果你正與團隊成員共用同一個資料夾，或你的 CSV 體積非常大（例如 100MB+ 檔案），先將檔案存於 Google 雲端硬碟，再以掛載（Mount）方式讀取是最佳王道。</p>
-                    
-                    <!-- Code Block -->
-                    <div class="relative rounded-2xl overflow-hidden bg-slate-900 text-slate-100 border border-slate-800 mb-5">
-                        <div class="flex items-center justify-between px-4 py-2.5 bg-slate-950 text-xs text-slate-400 border-b border-slate-800">
-                            <span>python</span>
-                            <button class="copy-btn hover:text-white flex items-center space-x-1 transition-colors" data-code="from google.colab import drive&#10;drive.mount('/content/drive')&#10;&#10;import pandas as pd&#10;df = pd.read_csv('/content/drive/MyDrive/你的資料夾/owid-energy-data.csv')">
-                                <i class="fa-regular fa-copy"></i>
-                                <span>複製</span>
-                            </button>
-                        </div>
-                        <pre class="p-4 overflow-x-auto text-sm code-block leading-relaxed"><span class="text-violet-400">from</span> google.colab <span class="text-violet-400">import</span> drive
+                    <div class="p-6">
+                        <p class="text-sm text-slate-600 dark:text-zinc-300 mb-4">如果你正與團隊成員共用資料夾，或你的 CSV 體積非常大（例如 100MB+），掛載整個 Google 雲端硬碟進行直接讀取是最佳王道。</p>
+                        <div class="relative rounded-2xl overflow-hidden bg-slate-900 text-slate-100 border border-slate-800 mb-5">
+                            <div class="flex items-center justify-between px-4 py-2.5 bg-slate-950 text-xs text-slate-400 border-b border-slate-800">
+                                <span>python</span>
+                                <button class="copy-btn hover:text-white flex items-center space-x-1 transition-colors" data-code="from google.colab import drive&#10;drive.mount('/content/drive')&#10;&#10;import pandas as pd&#10;df = pd.read_csv('/content/drive/MyDrive/你的資料夾/owid-energy-data.csv')">
+                                    <i class="fa-regular fa-copy"></i>
+                                    <span>複製</span>
+                                </button>
+                            </div>
+                            <pre class="p-4 overflow-x-auto text-sm code-block leading-relaxed"><span class="text-violet-400">from</span> google.colab <span class="text-violet-400">import</span> drive
 drive.mount(<span class="text-emerald-400">'/content/drive'</span>)
 
 <span class="text-violet-400">import</span> pandas <span class="text-violet-400">as</span> pd
 df = pd.read_csv(<span class="text-emerald-400">'/content/drive/MyDrive/你的資料夾/owid-energy-data.csv'</span>)</pre>
-                    </div>
-
-                    <!-- Highlights Info -->
-                    <div class="grid grid-cols-1 sm:grid-cols-2 gap-3.5">
-                        <div class="flex items-start space-x-3 p-3.5 bg-amber-50/50 dark:bg-amber-950/10 rounded-xl border border-amber-500/10">
-                            <span class="text-amber-500 text-lg">☁️</span>
-                            <div>
-                                <h4 class="text-xs font-bold text-amber-800 dark:text-amber-400 uppercase">優點</h4>
-                                <p class="text-xs text-amber-700 dark:text-amber-300 mt-0.5">跟雲端硬碟完美同步。斷線也不怕資料遺失，適合隨時重新連線進行深度挖掘。</p>
-                            </div>
-                        </div>
-                        <div class="flex items-start space-x-3 p-3.5 bg-amber-50/50 dark:bg-amber-950/10 rounded-xl border border-amber-500/10">
-                            <span class="text-amber-500 text-lg">👫</span>
-                            <div>
-                                <h4 class="text-xs font-bold text-amber-800 dark:text-amber-400 uppercase">適合</h4>
-                                <p class="text-xs text-amber-700 dark:text-amber-300 mt-0.5">多人協作專案、大檔案處理。只需調整路徑中的「你的資料夾」即可無縫對接。</p>
-                            </div>
                         </div>
                     </div>
                 </div>
-            </div>
 
-            <!-- Method 6 -->
-            <div class="method-card bg-white dark:bg-zinc-900 rounded-3xl border border-slate-200 dark:border-zinc-800 shadow-sm overflow-hidden transition-all duration-300 hover:shadow-md" data-categories="download" data-id="6" data-keywords="requests 下載 進階 請求 python 原生 自動化 text">
-                <!-- Header -->
-                <div class="px-6 py-5 border-b border-slate-100 dark:border-zinc-800 flex flex-col sm:flex-row sm:items-center justify-between gap-3 bg-slate-50/50 dark:bg-zinc-900/50">
-                    <div class="flex items-center space-x-3">
-                        <span class="flex-shrink-0 flex items-center justify-center w-9 h-9 rounded-full bg-slate-100 dark:bg-zinc-800 text-slate-600 dark:text-zinc-400 font-bold">6</span>
-                        <div>
-                            <h3 class="text-lg font-bold text-slate-900 dark:text-zinc-100">用 requests 下載（進階）</h3>
-                            <p class="text-xs text-slate-500 dark:text-zinc-400 mt-0.5">純 Python 的 HTTP 網絡請求下載方案</p>
+                <!-- Method 6 -->
+                <div class="method-card bg-white dark:bg-zinc-900 rounded-3xl border border-slate-200 dark:border-zinc-800 shadow-sm overflow-hidden transition-all duration-300 hover:shadow-md" data-categories="download" data-id="6" data-keywords="requests 下載 進階 請求 python 原生 自動化 text">
+                    <div class="px-6 py-5 border-b border-slate-100 dark:border-zinc-800 flex flex-col sm:flex-row sm:items-center justify-between gap-3 bg-slate-50/50 dark:bg-zinc-900/50">
+                        <div class="flex items-center space-x-3">
+                            <span class="flex-shrink-0 flex items-center justify-center w-9 h-9 rounded-full bg-slate-100 dark:bg-zinc-800 text-slate-600 dark:text-zinc-400 font-bold">6</span>
+                            <div>
+                                <h3 class="text-lg font-bold text-slate-900 dark:text-zinc-100">用 requests 下載（進階）</h3>
+                                <p class="text-xs text-slate-500 dark:text-zinc-400 mt-0.5">純 Python 的 HTTP 網絡請求下載方案</p>
+                            </div>
+                        </div>
+                        <div class="flex items-center gap-2">
+                            <span class="px-2.5 py-1 rounded-md text-xs font-semibold bg-gray-50 dark:bg-zinc-800 text-gray-600 dark:text-zinc-400 border border-slate-200 dark:border-zinc-700">進階</span>
+                            <span class="px-2.5 py-1 rounded-md text-xs font-semibold bg-purple-50 dark:bg-purple-950/40 text-purple-600 dark:text-purple-400 border border-purple-500/10">需下載存檔</span>
                         </div>
                     </div>
-                    <div class="flex items-center gap-2">
-                        <span class="px-2.5 py-1 rounded-md text-xs font-semibold bg-gray-50 dark:bg-zinc-800 text-gray-600 dark:text-zinc-400 border border-slate-200 dark:border-zinc-700">進階</span>
-                        <span class="px-2.5 py-1 rounded-md text-xs font-semibold bg-purple-50 dark:bg-purple-950/40 text-purple-600 dark:text-purple-400 border border-purple-500/10">需下載存檔</span>
-                    </div>
-                </div>
-                <!-- Content -->
-                <div class="p-6">
-                    <p class="text-sm text-slate-600 dark:text-zinc-300 mb-4">當你不希望利用外部 Linux 命令系統（!wget 或 !curl），而更崇尚百分之百寫在原生 Python 控制流裡，或是下載需要附帶自訂 Headers (User-Agent) 或 Auth 金鑰時，可使用強大的 `requests`。</p>
-                    
-                    <!-- Code Block -->
-                    <div class="relative rounded-2xl overflow-hidden bg-slate-900 text-slate-100 border border-slate-800 mb-5">
-                        <div class="flex items-center justify-between px-4 py-2.5 bg-slate-950 text-xs text-slate-400 border-b border-slate-800">
-                            <span>python</span>
-                            <button class="copy-btn hover:text-white flex items-center space-x-1 transition-colors" data-code="import requests&#10;&#10;url = &quot;https://raw.githubusercontent.com/owid/energy-data/e93768587041dbaa2f0ea0b66af616b48c7e7364/owid-energy-data.csv&quot;&#10;r = requests.get(url)&#10;with open(&quot;owid-energy-data.csv&quot;, &quot;wb&quot;) as f:&#10;    f.write(r.content)&#10;&#10;import pandas as pd&#10;df = pd.read_csv(&quot;owid-energy-data.csv&quot;)">
-                                <i class="fa-regular fa-copy"></i>
-                                <span>複製</span>
-                            </button>
-                        </div>
-                        <pre class="p-4 overflow-x-auto text-sm code-block leading-relaxed"><span class="text-violet-400">import</span> requests
+                    <div class="p-6">
+                        <p class="text-sm text-slate-600 dark:text-zinc-300 mb-4">當你不希望利用任何外部 Linux 命令（如 !wget/!curl），而崇尚 100% 寫在原生 Python 控制流裡時，可以使用 `requests`。</p>
+                        <div class="relative rounded-2xl overflow-hidden bg-slate-900 text-slate-100 border border-slate-800 mb-5">
+                            <div class="flex items-center justify-between px-4 py-2.5 bg-slate-950 text-xs text-slate-400 border-b border-slate-800">
+                                <span>python</span>
+                                <button class="copy-btn hover:text-white flex items-center space-x-1 transition-colors" data-code="import requests&#10;&#10;url = &quot;https://raw.githubusercontent.com/owid/energy-data/e93768587041dbaa2f0ea0b66af616b48c7e7364/owid-energy-data.csv&quot;&#10;r = requests.get(url)&#10;with open(&quot;owid-energy-data.csv&quot;, &quot;wb&quot;) as f:&#10;    f.write(r.content)&#10;&#10;import pandas as pd&#10;df = pd.read_csv(&quot;owid-energy-data.csv&quot;)">
+                                    <i class="fa-regular fa-copy"></i>
+                                    <span>複製</span>
+                                </button>
+                            </div>
+                            <pre class="p-4 overflow-x-auto text-sm code-block leading-relaxed"><span class="text-violet-400">import</span> requests
 
 url = <span class="text-emerald-400">"https://raw.githubusercontent.com/owid/energy-data/e93768587041dbaa2f0ea0b66af616b48c7e7364/owid-energy-data.csv"</span>
 r = requests.get(url)
@@ -536,301 +578,233 @@ r = requests.get(url)
 
 <span class="text-violet-400">import</span> pandas <span class="text-violet-400">as</span> pd
 df = pd.read_csv(<span class="text-emerald-400">"owid-energy-data.csv"</span>)</pre>
-                    </div>
-
-                    <!-- Highlights Info -->
-                    <div class="grid grid-cols-1 sm:grid-cols-2 gap-3.5">
-                        <div class="flex items-start space-x-3 p-3.5 bg-slate-50 dark:bg-zinc-800/40 rounded-xl border border-slate-200 dark:border-zinc-800">
-                            <span class="text-indigo-500 text-lg">🤖</span>
-                            <div>
-                                <h4 class="text-xs font-bold text-slate-800 dark:text-zinc-300 uppercase">極佳彈性</h4>
-                                <p class="text-xs text-slate-600 dark:text-zinc-400 mt-0.5">極度適合寫成自動化腳本或 Pipeline。可以在請求中隨意加入驗證 Token 或自訂 Header 參數。</p>
-                            </div>
-                        </div>
-                        <div class="flex items-start space-x-3 p-3.5 bg-slate-50 dark:bg-zinc-800/40 rounded-xl border border-slate-200 dark:border-zinc-800">
-                            <span class="text-amber-500 text-lg">⚠️</span>
-                            <div>
-                                <h4 class="text-xs font-bold text-slate-800 dark:text-zinc-300 uppercase">資源釋放</h4>
-                                <p class="text-xs text-slate-600 dark:text-zinc-400 mt-0.5">寫入檔案時請記得使用 `with open`，這樣在下載完畢後能確保系統 IO 正確關閉釋放。</p>
-                            </div>
                         </div>
                     </div>
                 </div>
-            </div>
 
-            <!-- Method 7 -->
-            <div class="method-card bg-white dark:bg-zinc-900 rounded-3xl border border-slate-200 dark:border-zinc-800 shadow-sm overflow-hidden transition-all duration-300 hover:shadow-md" data-categories="online" data-id="7" data-keywords="StringIO requests 記憶體 網路免留檔 不留痕跡 pipeline">
-                <!-- Header -->
-                <div class="px-6 py-5 border-b border-slate-100 dark:border-zinc-800 flex flex-col sm:flex-row sm:items-center justify-between gap-3 bg-slate-50/50 dark:bg-zinc-900/50">
-                    <div class="flex items-center space-x-3">
-                        <span class="flex-shrink-0 flex items-center justify-center w-9 h-9 rounded-full bg-slate-100 dark:bg-zinc-800 text-slate-600 dark:text-zinc-400 font-bold">7</span>
-                        <div>
-                            <h3 class="text-lg font-bold text-slate-900 dark:text-zinc-100">StringIO + 網路內容直接讀取</h3>
-                            <p class="text-xs text-slate-500 dark:text-zinc-400 mt-0.5">全記憶體（In-Memory）傳輸，不留任何實體垃圾檔案</p>
+                <!-- Method 7 -->
+                <div class="method-card bg-white dark:bg-zinc-900 rounded-3xl border border-slate-200 dark:border-zinc-800 shadow-sm overflow-hidden transition-all duration-300 hover:shadow-md" data-categories="online" data-id="7" data-keywords="StringIO requests 記憶體 網路免留檔 不留痕跡 pipeline">
+                    <div class="px-6 py-5 border-b border-slate-100 dark:border-zinc-800 flex flex-col sm:flex-row sm:items-center justify-between gap-3 bg-slate-50/50 dark:bg-zinc-900/50">
+                        <div class="flex items-center space-x-3">
+                            <span class="flex-shrink-0 flex items-center justify-center w-9 h-9 rounded-full bg-slate-100 dark:bg-zinc-800 text-slate-600 dark:text-zinc-400 font-bold">7</span>
+                            <div>
+                                <h3 class="text-lg font-bold text-slate-900 dark:text-zinc-100">StringIO + 網路內容直接讀取</h3>
+                                <p class="text-xs text-slate-500 dark:text-zinc-400 mt-0.5">全記憶體（In-Memory）傳輸，不留任何實體垃圾檔案</p>
+                            </div>
+                        </div>
+                        <div class="flex items-center gap-2">
+                            <span class="px-2.5 py-1 rounded-md text-xs font-semibold bg-gray-50 dark:bg-zinc-800 text-gray-600 dark:text-zinc-400 border border-slate-200 dark:border-zinc-700">進階</span>
+                            <span class="px-2.5 py-1 rounded-md text-xs font-semibold bg-sky-50 dark:bg-sky-950/40 text-sky-600 dark:text-sky-400 border border-sky-500/10">網路免留檔</span>
                         </div>
                     </div>
-                    <div class="flex items-center gap-2">
-                        <span class="px-2.5 py-1 rounded-md text-xs font-semibold bg-gray-50 dark:bg-zinc-800 text-gray-600 dark:text-zinc-400 border border-slate-200 dark:border-zinc-700">進階</span>
-                        <span class="px-2.5 py-1 rounded-md text-xs font-semibold bg-sky-50 dark:bg-sky-950/40 text-sky-600 dark:text-sky-400 border border-sky-500/10">網路免留檔</span>
-                    </div>
-                </div>
-                <!-- Content -->
-                <div class="p-6">
-                    <p class="text-sm text-slate-600 dark:text-zinc-300 mb-4">利用 `io.StringIO`，可以將 `requests` 下載下來的純文字（Response Text）包裝成類似虛擬檔案物件。pandas 就以為自己在讀取本地檔案，實際上整個過程在記憶體中極速進行！</p>
-                    
-                    <!-- Code Block -->
-                    <div class="relative rounded-2xl overflow-hidden bg-slate-900 text-slate-100 border border-slate-800 mb-5">
-                        <div class="flex items-center justify-between px-4 py-2.5 bg-slate-950 text-xs text-slate-400 border-b border-slate-800">
-                            <span>python</span>
-                            <button class="copy-btn hover:text-white flex items-center space-x-1 transition-colors" data-code="import pandas as pd&#10;import requests&#10;from io import StringIO&#10;&#10;url = &quot;https://raw.githubusercontent.com/owid/energy-data/e93768587041dbaa2f0ea0b66af616b48c7e7364/owid-energy-data.csv&quot;&#10;response = requests.get(url)&#10;df = pd.read_csv(StringIO(response.text))">
-                                <i class="fa-regular fa-copy"></i>
-                                <span>複製</span>
-                            </button>
-                        </div>
-                        <pre class="p-4 overflow-x-auto text-sm code-block leading-relaxed"><span class="text-violet-400">import</span> pandas <span class="text-violet-400">as</span> pd
+                    <div class="p-6">
+                        <p class="text-sm text-slate-600 dark:text-zinc-300 mb-4">利用 `io.StringIO` 將純文字包裝成虛擬檔案物件。整個讀取過程完全不佔用虛擬主機的硬碟空間，快潔無痕。</p>
+                        <div class="relative rounded-2xl overflow-hidden bg-slate-900 text-slate-100 border border-slate-800 mb-5">
+                            <div class="flex items-center justify-between px-4 py-2.5 bg-slate-950 text-xs text-slate-400 border-b border-slate-800">
+                                <span>python</span>
+                                <button class="copy-btn hover:text-white flex items-center space-x-1 transition-colors" data-code="import pandas as pd&#10;import requests&#10;from io import StringIO&#10;&#10;url = &quot;https://raw.githubusercontent.com/owid/energy-data/e93768587041dbaa2f0ea0b66af616b48c7e7364/owid-energy-data.csv&quot;&#10;response = requests.get(url)&#10;df = pd.read_csv(StringIO(response.text))">
+                                    <i class="fa-regular fa-copy"></i>
+                                    <span>複製</span>
+                                </button>
+                            </div>
+                            <pre class="p-4 overflow-x-auto text-sm code-block leading-relaxed"><span class="text-violet-400">import</span> pandas <span class="text-violet-400">as</span> pd
 <span class="text-violet-400">import</span> requests
 <span class="text-violet-400">from</span> io <span class="text-violet-400">import</span> StringIO
 
 url = <span class="text-emerald-400">"https://raw.githubusercontent.com/owid/energy-data/e93768587041dbaa2f0ea0b66af616b48c7e7364/owid-energy-data.csv"</span>
 response = requests.get(url)
 df = pd.read_csv(StringIO(response.text))</pre>
-                    </div>
-
-                    <!-- Highlights Info -->
-                    <div class="grid grid-cols-1 sm:grid-cols-2 gap-3.5">
-                        <div class="flex items-start space-x-3 p-3.5 bg-sky-50/50 dark:bg-sky-950/10 rounded-xl border border-sky-500/10">
-                            <span class="text-sky-500 text-lg">⚡</span>
-                            <div>
-                                <h4 class="text-xs font-bold text-sky-800 dark:text-sky-400 uppercase">極致整潔</h4>
-                                <p class="text-xs text-sky-700 dark:text-sky-300 mt-0.5">硬碟目錄極度乾淨，不會留下任何過渡性臨時 .csv 檔，有效減少記憶體髒亂。</p>
-                            </div>
-                        </div>
-                        <div class="flex items-start space-x-3 p-3.5 bg-slate-50 dark:bg-zinc-800/40 rounded-xl border border-slate-200 dark:border-zinc-800">
-                            <span class="text-indigo-500 text-lg">🔬</span>
-                            <div>
-                                <h4 class="text-xs font-bold text-slate-800 dark:text-zinc-300 uppercase">適合</h4>
-                                <p class="text-xs text-slate-600 dark:text-zinc-400 mt-0.5">高頻自動化的資料分析工作流（Pipeline）、或是需實作動態下載的大型分析專案。</p>
-                            </div>
                         </div>
                     </div>
                 </div>
-            </div>
 
-            <!-- Method 8 -->
-            <div class="method-card bg-white dark:bg-zinc-900 rounded-3xl border border-slate-200 dark:border-zinc-800 shadow-sm overflow-hidden transition-all duration-300 hover:shadow-md" data-categories="drive" data-id="8" data-keywords="gdown drive 雲端硬碟 檔案ID 下載 大檔案 分享">
-                <!-- Header -->
-                <div class="px-6 py-5 border-b border-slate-100 dark:border-zinc-800 flex flex-col sm:flex-row sm:items-center justify-between gap-3 bg-slate-50/50 dark:bg-zinc-900/50">
-                    <div class="flex items-center space-x-3">
-                        <span class="flex-shrink-0 flex items-center justify-center w-9 h-9 rounded-full bg-slate-100 dark:bg-zinc-800 text-slate-600 dark:text-zinc-400 font-bold">8</span>
-                        <div>
-                            <h3 class="text-lg font-bold text-slate-900 dark:text-zinc-100">用 gdown 下載 Google Drive 上的檔案</h3>
-                            <p class="text-xs text-slate-500 dark:text-zinc-400 mt-0.5">最快抓取其他人開源分享的 Drive 雲端大檔案</p>
+                <!-- Method 8 -->
+                <div class="method-card bg-white dark:bg-zinc-900 rounded-3xl border border-slate-200 dark:border-zinc-800 shadow-sm overflow-hidden transition-all duration-300 hover:shadow-md" data-categories="drive" data-id="8" data-keywords="gdown drive 雲端硬碟 檔案ID 下載 大檔案 分享">
+                    <div class="px-6 py-5 border-b border-slate-100 dark:border-zinc-800 flex flex-col sm:flex-row sm:items-center justify-between gap-3 bg-slate-50/50 dark:bg-zinc-900/50">
+                        <div class="flex items-center space-x-3">
+                            <span class="flex-shrink-0 flex items-center justify-center w-9 h-9 rounded-full bg-slate-100 dark:bg-zinc-800 text-slate-600 dark:text-zinc-400 font-bold">8</span>
+                            <div>
+                                <h3 class="text-lg font-bold text-slate-900 dark:text-zinc-100">用 gdown 下載 Google Drive 上的檔案</h3>
+                                <p class="text-xs text-slate-500 dark:text-zinc-400 mt-0.5">最快抓取其他人開源分享的 Drive 雲端大檔案</p>
+                            </div>
+                        </div>
+                        <div class="flex items-center gap-2">
+                            <span class="px-2.5 py-1 rounded-md text-xs font-semibold bg-teal-50 dark:bg-teal-950/40 text-teal-600 dark:text-teal-400 border border-teal-500/10">本機/雲端</span>
                         </div>
                     </div>
-                    <div class="flex items-center gap-2">
-                        <span class="px-2.5 py-1 rounded-md text-xs font-semibold bg-teal-50 dark:bg-teal-950/40 text-teal-600 dark:text-teal-400 border border-teal-500/10">本機/雲端</span>
-                    </div>
-                </div>
-                <!-- Content -->
-                <div class="p-6">
-                    <p class="text-sm text-slate-600 dark:text-zinc-300 mb-4">當別人把超大數據集放到 Google Drive 並且「開啟了共享連結」，你不必傻傻地下載到本機再重新上傳，只需獲取該連結的**檔案 ID**，用 gdown 即可一秒拉入 Colab 虛擬機！</p>
-                    
-                    <!-- Code Block -->
-                    <div class="relative rounded-2xl overflow-hidden bg-slate-900 text-slate-100 border border-slate-800 mb-5">
-                        <div class="flex items-center justify-between px-4 py-2.5 bg-slate-950 text-xs text-slate-400 border-b border-slate-800">
-                            <span>python</span>
-                            <button class="copy-btn hover:text-white flex items-center space-x-1 transition-colors" data-code="!pip install gdown&#10;!gdown --id &lt;你的檔案ID&gt; -O owid-energy-data.csv&#10;&#10;import pandas as pd&#10;df = pd.read_csv(&quot;owid-energy-data.csv&quot;)">
-                                <i class="fa-regular fa-copy"></i>
-                                <span>複製</span>
-                            </button>
-                        </div>
-                        <pre class="p-4 overflow-x-auto text-sm code-block leading-relaxed"><span class="text-amber-400">!pip install gdown</span>
+                    <div class="p-6">
+                        <p class="text-sm text-slate-600 dark:text-zinc-300 mb-4">當他人將大型數據集放在 Google Drive 並且「開啟共享連結」，不需要掛載整顆硬碟，只需取得該分享連結的**檔案 ID**，用 gdown 即可高速拉入虛擬機。</p>
+                        <div class="relative rounded-2xl overflow-hidden bg-slate-900 text-slate-100 border border-slate-800 mb-5">
+                            <div class="flex items-center justify-between px-4 py-2.5 bg-slate-950 text-xs text-slate-400 border-b border-slate-800">
+                                <span>python</span>
+                                <button class="copy-btn hover:text-white flex items-center space-x-1 transition-colors" data-code="!pip install gdown&#10;!gdown --id &lt;你的檔案ID&gt; -O owid-energy-data.csv&#10;&#10;import pandas as pd&#10;df = pd.read_csv(&quot;owid-energy-data.csv&quot;)">
+                                    <i class="fa-regular fa-copy"></i>
+                                    <span>複製</span>
+                                </button>
+                            </div>
+                            <pre class="p-4 overflow-x-auto text-sm code-block leading-relaxed"><span class="text-amber-400">!pip install gdown</span>
 <span class="text-amber-400">!gdown --id</span> &lt;你的檔案ID&gt; -O owid-energy-data.csv
 
 <span class="text-violet-400">import</span> pandas <span class="text-violet-400">as</span> pd
 df = pd.read_csv(<span class="text-emerald-400">"owid-energy-data.csv"</span>)</pre>
-                    </div>
-
-                    <!-- Highlights Info -->
-                    <div class="grid grid-cols-1 sm:grid-cols-2 gap-3.5">
-                        <div class="flex items-start space-x-3 p-3.5 bg-teal-50/50 dark:bg-teal-950/10 rounded-xl border border-teal-500/10">
-                            <span class="text-teal-500 text-lg">📥</span>
-                            <div>
-                                <h4 class="text-xs font-bold text-teal-800 dark:text-teal-400 uppercase">適合場景</h4>
-                                <p class="text-xs text-teal-700 dark:text-teal-300 mt-0.5">下載網路上由其他學者、專案團隊提供的 Drive 公開大容量數據壓縮檔，免掛載整顆硬碟。</p>
-                            </div>
-                        </div>
-                        <div class="flex items-start space-x-3 p-3.5 bg-amber-50/50 dark:bg-amber-950/10 rounded-xl border border-amber-500/10">
-                            <span class="text-amber-500 text-lg">💡</span>
-                            <div>
-                                <h4 class="text-xs font-bold text-amber-800 dark:text-amber-400 uppercase">提取檔案 ID</h4>
-                                <p class="text-xs text-amber-700 dark:text-amber-300 mt-0.5">分享連結中 `https://drive.google.com/file/d/` <span class="underline font-bold text-emerald-600">這裡就是ID</span> `/view?usp=sharing`</p>
-                            </div>
                         </div>
                     </div>
                 </div>
-            </div>
 
-            <!-- Method 9 -->
-            <div class="method-card bg-white dark:bg-zinc-900 rounded-3xl border border-slate-200 dark:border-zinc-800 shadow-sm overflow-hidden transition-all duration-300 hover:shadow-md" data-categories="download" data-id="9" data-keywords="zip gz 壓縮檔 延伸 空間有限 pandas read_csv border border-slate-200">
-                <!-- Header -->
-                <div class="px-6 py-5 border-b border-slate-100 dark:border-zinc-800 flex flex-col sm:flex-row sm:items-center justify-between gap-3 bg-slate-50/50 dark:bg-zinc-900/50">
-                    <div class="flex items-center space-x-3">
-                        <span class="flex-shrink-0 flex items-center justify-center w-9 h-9 rounded-full bg-slate-100 dark:bg-zinc-800 text-slate-600 dark:text-zinc-400 font-bold">9</span>
-                        <div>
-                            <h3 class="text-lg font-bold text-slate-900 dark:text-zinc-100">讀取壓縮檔（如 zip/gz）【延伸用法】</h3>
-                            <p class="text-xs text-slate-500 dark:text-zinc-400 mt-0.5">無需事先解壓縮，極致節省虛擬機硬碟空間</p>
+                <!-- Method 9 -->
+                <div class="method-card bg-white dark:bg-zinc-900 rounded-3xl border border-slate-200 dark:border-zinc-800 shadow-sm overflow-hidden transition-all duration-300 hover:shadow-md" data-categories="download" data-id="9" data-keywords="zip gz 壓縮檔 延伸 空間有限 pandas read_csv border border-slate-200">
+                    <div class="px-6 py-5 border-b border-slate-100 dark:border-zinc-800 flex flex-col sm:flex-row sm:items-center justify-between gap-3 bg-slate-50/50 dark:bg-zinc-900/50">
+                        <div class="flex items-center space-x-3">
+                            <span class="flex-shrink-0 flex items-center justify-center w-9 h-9 rounded-full bg-slate-100 dark:bg-zinc-800 text-slate-600 dark:text-zinc-400 font-bold">9</span>
+                            <div>
+                                <h3 class="text-lg font-bold text-slate-900 dark:text-zinc-100">讀取壓縮檔（如 zip/gz）【延伸用法】</h3>
+                                <p class="text-xs text-slate-500 dark:text-zinc-400 mt-0.5">無需事先解壓縮，極致節省虛擬機硬碟空間</p>
+                            </div>
+                        </div>
+                        <div class="flex items-center gap-2">
+                            <span class="px-2.5 py-1 rounded-md text-xs font-semibold bg-gray-50 dark:bg-zinc-800 text-gray-600 dark:text-zinc-400 border border-slate-200 dark:border-zinc-700">延伸</span>
+                            <span class="px-2.5 py-1 rounded-md text-xs font-semibold bg-purple-50 dark:bg-purple-950/40 text-purple-600 dark:text-purple-400 border border-purple-500/10">需下載存檔</span>
                         </div>
                     </div>
-                    <div class="flex items-center gap-2">
-                        <span class="px-2.5 py-1 rounded-md text-xs font-semibold bg-gray-50 dark:bg-zinc-800 text-gray-600 dark:text-zinc-400 border border-slate-200 dark:border-zinc-700">延伸</span>
-                        <span class="px-2.5 py-1 rounded-md text-xs font-semibold bg-purple-50 dark:bg-purple-950/40 text-purple-600 dark:text-purple-400 border border-purple-500/10">需下載存檔</span>
-                    </div>
-                </div>
-                <!-- Content -->
-                <div class="p-6">
-                    <p class="text-sm text-slate-600 dark:text-zinc-300 mb-4">這是一個極度方便的 pandas 隱藏冷知識。如果你的 OWID Energy Data 被儲存為 `.zip` 或 `.gz` 壓縮包，**你完全不需執行解壓縮指令**。pandas 會在背景自動解壓並讀取！</p>
-                    
-                    <!-- Code Block -->
-                    <div class="relative rounded-2xl overflow-hidden bg-slate-900 text-slate-100 border border-slate-800 mb-5">
-                        <div class="flex items-center justify-between px-4 py-2.5 bg-slate-950 text-xs text-slate-400 border-b border-slate-800">
-                            <span>python</span>
-                            <button class="copy-btn hover:text-white flex items-center space-x-1 transition-colors" data-code="import pandas as pd&#10;&#10;# 直接讀取 .zip 壓縮檔&#10;df_zip = pd.read_csv(&quot;owid-energy-data.csv.zip&quot;)&#10;&#10;# 或是直接讀取 .gz 壓縮檔&#10;df_gz = pd.read_csv(&quot;owid-energy-data.csv.gz&quot;)">
-                                <i class="fa-regular fa-copy"></i>
-                                <span>複製</span>
-                            </button>
-                        </div>
-                        <pre class="p-4 overflow-x-auto text-sm code-block leading-relaxed"><span class="text-violet-400">import</span> pandas <span class="text-violet-400">as</span> pd
+                    <div class="p-6">
+                        <p class="text-sm text-slate-600 dark:text-zinc-300 mb-4">這是 Pandas 的隱藏冷知識。如果你的 OWID Energy Data 被儲存為 `.zip` 或 `.gz`，Pandas 可以在背景自動偵測並解壓縮載入！</p>
+                        <div class="relative rounded-2xl overflow-hidden bg-slate-900 text-slate-100 border border-slate-800 mb-5">
+                            <div class="flex items-center justify-between px-4 py-2.5 bg-slate-950 text-xs text-slate-400 border-b border-slate-800">
+                                <span>python</span>
+                                <button class="copy-btn hover:text-white flex items-center space-x-1 transition-colors" data-code="import pandas as pd&#10;&#10;# 直接讀取 .zip 壓縮檔&#10;df_zip = pd.read_csv(&quot;owid-energy-data.csv.zip&quot;)&#10;&#10;# 或是直接讀取 .gz 壓縮檔&#10;df_gz = pd.read_csv(&quot;owid-energy-data.csv.gz&quot;)">
+                                    <i class="fa-regular fa-copy"></i>
+                                    <span>複製</span>
+                                </button>
+                            </div>
+                            <pre class="p-4 overflow-x-auto text-sm code-block leading-relaxed"><span class="text-violet-400">import</span> pandas <span class="text-violet-400">as</span> pd
 
 <span class="text-slate-500"># 直接讀取 .zip 壓縮檔</span>
 df_zip = pd.read_csv(<span class="text-emerald-400">"owid-energy-data.csv.zip"</span>)
 
 <span class="text-slate-500"># 或是直接讀取 .gz 壓縮檔</span>
 df_gz = pd.read_csv(<span class="text-emerald-400">"owid-energy-data.csv.gz"</span>)</pre>
-                    </div>
-
-                    <!-- Highlights Info -->
-                    <div class="grid grid-cols-1 sm:grid-cols-2 gap-3.5">
-                        <div class="flex items-start space-x-3 p-3.5 bg-slate-50 dark:bg-zinc-800/40 rounded-xl border border-slate-200 dark:border-zinc-800">
-                            <span class="text-purple-500 text-lg">🗜️</span>
-                            <div>
-                                <h4 class="text-xs font-bold text-slate-800 dark:text-zinc-300 uppercase">空間省更多</h4>
-                                <p class="text-xs text-slate-600 dark:text-zinc-400 mt-0.5">大幅減少雲端虛擬硬碟的使用容量，上傳或下載也會因為體積縮小而大幅加速。</p>
-                            </div>
-                        </div>
-                        <div class="flex items-start space-x-3 p-3.5 bg-slate-50 dark:bg-zinc-800/40 rounded-xl border border-slate-200 dark:border-zinc-800">
-                            <span class="text-indigo-500 text-lg">💡</span>
-                            <div>
-                                <h4 class="text-xs font-bold text-slate-800 dark:text-zinc-300 uppercase">自動推斷</h4>
-                                <p class="text-xs text-slate-600 dark:text-zinc-400 mt-0.5">只要副檔名有正確對應，pandas 的 `compression` 參數預設為 `'infer'`，意即會自動完成所有解壓邏輯。</p>
-                            </div>
                         </div>
                     </div>
                 </div>
-            </div>
 
-            <!-- 無搜尋結果提示 -->
-            <div id="no-results" class="hidden text-center py-12 bg-white dark:bg-zinc-900 rounded-3xl border border-dashed border-slate-300 dark:border-zinc-700 p-8">
-                <div class="inline-flex items-center justify-center w-16 h-16 rounded-full bg-slate-100 dark:bg-zinc-800 text-slate-400 mb-4 text-2xl">
-                    <i class="fa-solid fa-hourglass-empty"></i>
-                </div>
-                <h3 class="text-lg font-bold text-slate-800 dark:text-zinc-200">找不到相符的方法</h3>
-                <p class="text-sm text-slate-500 dark:text-zinc-400 mt-1">請試試看更換其他關鍵字（例如：gdrive, wget, local ...）</p>
-            </div>
-
-        </div>
-
-        <!-- 方法比對一覽大表 -->
-        <section class="mt-16 mb-8">
-            <div class="flex items-center space-x-3 mb-6">
-                <div class="p-2.5 bg-amber-50 dark:bg-zinc-800 rounded-xl text-amber-500">
-                    <i class="fa-solid fa-list-check text-xl"></i>
-                </div>
-                <div>
-                    <h2 class="text-xl font-bold">🎯 方法對比速查表</h2>
-                    <p class="text-sm text-slate-500 dark:text-zinc-400">總結各方法的適合情境，供您在專案重啟時快速翻閱</p>
+                <!-- 無搜尋結果提示 -->
+                <div id="no-results" class="hidden text-center py-12 bg-white dark:bg-zinc-900 rounded-3xl border border-dashed border-slate-300 dark:border-zinc-700 p-8">
+                    <div class="inline-flex items-center justify-center w-16 h-16 rounded-full bg-slate-100 dark:bg-zinc-800 text-slate-400 mb-4 text-2xl">
+                        <i class="fa-solid fa-hourglass-empty"></i>
+                    </div>
+                    <h3 class="text-lg font-bold text-slate-800 dark:text-zinc-200">找不到相符的方法</h3>
+                    <p class="text-sm text-slate-500 dark:text-zinc-400 mt-1">請試試看更換其他關鍵字（例如：gdrive, wget, local ...）</p>
                 </div>
             </div>
+        </section>
 
-            <!-- Table Card -->
-            <div class="bg-white dark:bg-zinc-900 rounded-3xl border border-slate-200 dark:border-zinc-800 shadow-sm overflow-hidden transition-colors">
-                <div class="overflow-x-auto">
-                    <table class="w-full text-left border-collapse">
-                        <thead>
-                            <tr class="bg-slate-50 dark:bg-zinc-900/50 border-b border-slate-200 dark:border-zinc-800 text-xs sm:text-sm font-bold text-slate-600 dark:text-zinc-400">
-                                <th class="p-4 sm:p-5">推薦方法</th>
-                                <th class="p-4 sm:p-5">適合情境</th>
-                                <th class="p-4 sm:p-5">優勢亮點</th>
-                                <th class="p-4 sm:p-5">備註細節</th>
-                            </tr>
-                        </thead>
-                        <tbody class="divide-y divide-slate-100 dark:divide-zinc-800 text-sm">
-                            <tr class="hover:bg-slate-50/50 dark:hover:bg-zinc-800/30 transition-colors">
-                                <td class="p-4 sm:p-5 font-semibold text-slate-900 dark:text-zinc-100 flex items-center space-x-1.5">
-                                    <span class="text-emerald-500">pandas 網路</span>
-                                </td>
-                                <td class="p-4 sm:p-5 text-slate-600 dark:text-zinc-300">臨時分析、快速畫圖、DEMO 展示</td>
-                                <td class="p-4 sm:p-5 text-emerald-600 dark:text-emerald-400 font-medium">無需手動下載，一鍵載入</td>
-                                <td class="p-4 sm:p-5 text-slate-400 dark:text-zinc-500">需要穩定流暢的網速與不變的網址</td>
-                            </tr>
-                            <tr class="hover:bg-slate-50/50 dark:hover:bg-zinc-800/30 transition-colors">
-                                <td class="p-4 sm:p-5 font-semibold text-slate-900 dark:text-zinc-100">
-                                    <span>wget / curl</span>
-                                </td>
-                                <td class="p-4 sm:p-5 text-slate-600 dark:text-zinc-300">資料集需反覆清洗與模型微調</td>
-                                <td class="p-4 sm:p-5">資料留存本機硬碟，執行極速</td>
-                                <td class="p-4 sm:p-5 text-slate-400 dark:text-zinc-500">重新執行階段時需再次下載</td>
-                            </tr>
-                            <tr class="hover:bg-slate-50/50 dark:hover:bg-zinc-800/30 transition-colors">
-                                <td class="p-4 sm:p-5 font-semibold text-slate-900 dark:text-zinc-100">
-                                    <span>本機上傳</span>
-                                </td>
-                                <td class="p-4 sm:p-5 text-slate-600 dark:text-zinc-300">電腦本機中已有該 CSV 檔</td>
-                                <td class="p-4 sm:p-5">最符合大眾桌上操作邏輯</td>
-                                <td class="p-4 sm:p-5 text-slate-400 dark:text-zinc-500">網頁上傳速度取決於使用者頻寬</td>
-                            </tr>
-                            <tr class="hover:bg-slate-50/50 dark:hover:bg-zinc-800/30 transition-colors">
-                                <td class="p-4 sm:p-5 font-semibold text-slate-900 dark:text-zinc-100 text-amber-600 dark:text-amber-400">
-                                    <span>Google Drive</span>
-                                </td>
-                                <td class="p-4 sm:p-5 text-slate-600 dark:text-zinc-300">團隊共有專案、或資料量極為龐大</td>
-                                <td class="p-4 sm:p-5">雲端同步，永不遺失，協作首選</td>
-                                <td class="p-4 sm:p-5 text-slate-400 dark:text-zinc-500">首次連線需進行點擊認證與授權</td>
-                            </tr>
-                            <tr class="hover:bg-slate-50/50 dark:hover:bg-zinc-800/30 transition-colors">
-                                <td class="p-4 sm:p-5 font-semibold text-slate-900 dark:text-zinc-100">
-                                    <span>Requests 等 API</span>
-                                </td>
-                                <td class="p-4 sm:p-5 text-slate-600 dark:text-zinc-300">複雜 Pipeline、需代入自訂防爬驗證</td>
-                                <td class="p-4 sm:p-5">程式化整合彈性最高</td>
-                                <td class="p-4 sm:p-5 text-slate-400 dark:text-zinc-500">需撰寫較多的基礎邏輯</td>
-                            </tr>
-                            <tr class="hover:bg-slate-50/50 dark:hover:bg-zinc-800/30 transition-colors">
-                                <td class="p-4 sm:p-5 font-semibold text-slate-900 dark:text-zinc-100">
-                                    <span>StringIO 記憶體</span>
-                                </td>
-                                <td class="p-4 sm:p-5 text-slate-600 dark:text-zinc-300">串流型態程式、不想留下暫存垃圾檔</td>
-                                <td class="p-4 sm:p-5">乾淨無痕，在記憶體直接處理</td>
-                                <td class="p-4 sm:p-5 text-slate-400 dark:text-zinc-500">若檔案過大，會佔用較多執行記憶體</td>
-                            </tr>
-                            <tr class="hover:bg-slate-50/50 dark:hover:bg-zinc-800/30 transition-colors">
-                                <td class="p-4 sm:p-5 font-semibold text-slate-900 dark:text-zinc-100">
-                                    <span>gdown 工具</span>
-                                </td>
-                                <td class="p-4 sm:p-5 text-slate-600 dark:text-zinc-300">下載網路上由他人公開釋出的 Drive 檔案</td>
-                                <td class="p-4 sm:p-5">不用手動登入與掛載，直接秒抓</td>
-                                <td class="p-4 sm:p-5 text-slate-400 dark:text-zinc-500">必須先取得該分享檔的專屬 ID</td>
-                            </tr>
-                            <tr class="hover:bg-slate-50/50 dark:hover:bg-zinc-800/30 transition-colors">
-                                <td class="p-4 sm:p-5 font-semibold text-slate-900 dark:text-zinc-100">
-                                    <span>壓縮檔 (zip/gz)</span>
-                                </td>
-                                <td class="p-4 sm:p-5 text-slate-600 dark:text-zinc-300">主機硬碟空間吃緊、或網路頻寬低落時</td>
-                                <td class="p-4 sm:p-5">免手動解壓，pandas 背景自動處理</td>
-                                <td class="p-4 sm:p-5 text-slate-400 dark:text-zinc-500">壓縮包內僅限包單一 CSV 最為安全</td>
-                            </tr>
-                        </tbody>
-                    </table>
+        <!-- Tab 4: Shortcuts and Interactive Cheat Sheets -->
+        <section id="tab-shortcuts" class="tab-content hidden transition-all duration-300">
+            <div class="grid grid-cols-1 lg:grid-cols-2 gap-8">
+                <!-- Essential Colab Shortcuts -->
+                <div class="bg-white dark:bg-zinc-900 rounded-3xl border border-slate-200 dark:border-zinc-800 p-6 sm:p-8 shadow-sm transition-all">
+                    <div class="flex items-center space-x-2 border-b border-slate-100 dark:border-zinc-800 pb-4 mb-6">
+                        <span class="text-orange-500 text-lg"><i class="fa-solid fa-keyboard"></i></span>
+                        <h2 class="text-lg font-bold">Google Colab 終極鍵盤快捷鍵</h2>
+                    </div>
+                    
+                    <div class="space-y-4">
+                        <div class="flex items-center justify-between p-3.5 bg-slate-50 dark:bg-zinc-950/40 rounded-2xl border border-slate-200/50 dark:border-zinc-800/80">
+                            <div>
+                                <span class="text-sm font-bold">執行當前儲存格並新增</span>
+                                <p class="text-xs text-slate-500 dark:text-zinc-400 mt-0.5">執行程式，並在下方快速開闢新空間</p>
+                            </div>
+                            <div class="flex items-center space-x-1 font-mono text-xs font-bold text-slate-600 dark:text-zinc-300">
+                                <kbd class="px-2 py-1 bg-white dark:bg-zinc-800 rounded border border-slate-300 dark:border-zinc-700 shadow-sm">Shift</kbd>
+                                <span>+</span>
+                                <kbd class="px-2 py-1 bg-white dark:bg-zinc-800 rounded border border-slate-300 dark:border-zinc-700 shadow-sm">Enter</kbd>
+                            </div>
+                        </div>
+
+                        <div class="flex items-center justify-between p-3.5 bg-slate-50 dark:bg-zinc-950/40 rounded-2xl border border-slate-200/50 dark:border-zinc-800/80">
+                            <div>
+                                <span class="text-sm font-bold">在上方插入程式碼儲存格</span>
+                                <p class="text-xs text-slate-500 dark:text-zinc-400 mt-0.5">免去用滑鼠點選工具列的麻煩</p>
+                            </div>
+                            <div class="flex items-center space-x-1 font-mono text-xs font-bold text-slate-600 dark:text-zinc-300">
+                                <kbd class="px-2 py-1 bg-white dark:bg-zinc-800 rounded border border-slate-300 dark:border-zinc-700 shadow-sm">Ctrl/Cmd</kbd>
+                                <span>+</span>
+                                <kbd class="px-2 py-1 bg-white dark:bg-zinc-800 rounded border border-slate-300 dark:border-zinc-700 shadow-sm">M</kbd>
+                                <span>+</span>
+                                <kbd class="px-2 py-1 bg-white dark:bg-zinc-800 rounded border border-slate-300 dark:border-zinc-700 shadow-sm">A</kbd>
+                            </div>
+                        </div>
+
+                        <div class="flex items-center justify-between p-3.5 bg-slate-50 dark:bg-zinc-950/40 rounded-2xl border border-slate-200/50 dark:border-zinc-800/80">
+                            <div>
+                                <span class="text-sm font-bold">在下方插入程式碼儲存格</span>
+                                <p class="text-xs text-slate-500 dark:text-zinc-400 mt-0.5">快速往下延伸編寫新流程</p>
+                            </div>
+                            <div class="flex items-center space-x-1 font-mono text-xs font-bold text-slate-600 dark:text-zinc-300">
+                                <kbd class="px-2 py-1 bg-white dark:bg-zinc-800 rounded border border-slate-300 dark:border-zinc-700 shadow-sm">Ctrl/Cmd</kbd>
+                                <span>+</span>
+                                <kbd class="px-2 py-1 bg-white dark:bg-zinc-800 rounded border border-slate-300 dark:border-zinc-700 shadow-sm">M</kbd>
+                                <span>+</span>
+                                <kbd class="px-2 py-1 bg-white dark:bg-zinc-800 rounded border border-slate-300 dark:border-zinc-700 shadow-sm">B</kbd>
+                            </div>
+                        </div>
+
+                        <div class="flex items-center justify-between p-3.5 bg-slate-50 dark:bg-zinc-950/40 rounded-2xl border border-slate-200/50 dark:border-zinc-800/80">
+                            <div>
+                                <span class="text-sm font-bold">刪除當前儲存格</span>
+                                <p class="text-xs text-slate-500 dark:text-zinc-400 mt-0.5">立刻刪除選取的程式碼區塊</p>
+                            </div>
+                            <div class="flex items-center space-x-1 font-mono text-xs font-bold text-slate-600 dark:text-zinc-300">
+                                <kbd class="px-2 py-1 bg-white dark:bg-zinc-800 rounded border border-slate-300 dark:border-zinc-700 shadow-sm">Ctrl/Cmd</kbd>
+                                <span>+</span>
+                                <kbd class="px-2 py-1 bg-white dark:bg-zinc-800 rounded border border-slate-300 dark:border-zinc-700 shadow-sm">M</kbd>
+                                <span>+</span>
+                                <kbd class="px-2 py-1 bg-white dark:bg-zinc-800 rounded border border-slate-300 dark:border-zinc-700 shadow-sm">D</kbd>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Pandas Exploration Commands -->
+                <div class="bg-white dark:bg-zinc-900 rounded-3xl border border-slate-200 dark:border-zinc-800 p-6 sm:p-8 shadow-sm transition-all">
+                    <div class="flex items-center space-x-2 border-b border-slate-100 dark:border-zinc-800 pb-4 mb-6">
+                        <span class="text-orange-500 text-lg"><i class="fa-solid fa-code"></i></span>
+                        <h2 class="text-lg font-bold">能量數據集必學探索指令 (Pandas)</h2>
+                    </div>
+
+                    <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
+                        <div onclick="copyCheatCmd('df.head()')" class="group p-4 bg-slate-50 dark:bg-zinc-950/40 rounded-2xl border border-slate-200/50 dark:border-zinc-800/80 cursor-pointer hover:border-orange-500 transition-all">
+                            <div class="flex justify-between items-center mb-1">
+                                <span class="font-mono font-bold text-sm text-slate-900 dark:text-zinc-100 group-hover:text-orange-500 transition-all">df.head()</span>
+                                <span class="text-xs text-slate-400 group-hover:text-slate-200 opacity-0 group-hover:opacity-100 transition-all"><i class="fa-regular fa-copy"></i></span>
+                            </div>
+                            <p class="text-xs text-slate-500 dark:text-zinc-400">預覽前五筆資料，快速核對資料庫欄位是否偏移</p>
+                        </div>
+
+                        <div onclick="copyCheatCmd('df.info()')" class="group p-4 bg-slate-50 dark:bg-zinc-950/40 rounded-2xl border border-slate-200/50 dark:border-zinc-800/80 cursor-pointer hover:border-orange-500 transition-all">
+                            <div class="flex justify-between items-center mb-1">
+                                <span class="font-mono font-bold text-sm text-slate-900 dark:text-zinc-100 group-hover:text-orange-500 transition-all">df.info()</span>
+                                <span class="text-xs text-slate-400 group-hover:text-slate-200 opacity-0 group-hover:opacity-100 transition-all"><i class="fa-regular fa-copy"></i></span>
+                            </div>
+                            <p class="text-xs text-slate-500 dark:text-zinc-400">檢視欄位型態、記憶體佔用與每一欄的非空值數量</p>
+                        </div>
+
+                        <div onclick="copyCheatCmd('df.describe()')" class="group p-4 bg-slate-50 dark:bg-zinc-950/40 rounded-2xl border border-slate-200/50 dark:border-zinc-800/80 cursor-pointer hover:border-orange-500 transition-all">
+                            <div class="flex justify-between items-center mb-1">
+                                <span class="font-mono font-bold text-sm text-slate-900 dark:text-zinc-100 group-hover:text-orange-500 transition-all">df.describe()</span>
+                                <span class="text-xs text-slate-400 group-hover:text-slate-200 opacity-0 group-hover:opacity-100 transition-all"><i class="fa-regular fa-copy"></i></span>
+                            </div>
+                            <p class="text-xs text-slate-500 dark:text-zinc-400">快速跑出各能源指標的平均值、中位數及標準差統計量</p>
+                        </div>
+
+                        <div onclick="copyCheatCmd('df[\'country\'].value_counts()')" class="group p-4 bg-slate-50 dark:bg-zinc-950/40 rounded-2xl border border-slate-200/50 dark:border-zinc-800/80 cursor-pointer hover:border-orange-500 transition-all">
+                            <div class="flex justify-between items-center mb-1">
+                                <span class="font-mono font-bold text-sm text-slate-900 dark:text-zinc-100 group-hover:text-orange-500 transition-all">df['country'].value_counts()</span>
+                                <span class="text-xs text-slate-400 group-hover:text-slate-200 opacity-0 group-hover:opacity-100 transition-all"><i class="fa-regular fa-copy"></i></span>
+                            </div>
+                            <p class="text-xs text-slate-500 dark:text-zinc-400">列出資料集裡所有出現的國家以及對應的數據年份總數</p>
+                        </div>
+                    </div>
                 </div>
             </div>
         </section>
@@ -844,7 +818,7 @@ df_gz = pd.read_csv(<span class="text-emerald-400">"owid-energy-data.csv.gz"</sp
                 🎉 選你最喜歡的方式開始分析吧！祝你 Data Mining 旅途愉快！
             </p>
             <p class="text-xs text-slate-400 dark:text-zinc-500">
-                本網頁專為讀取 OWID Energy Data 所設計。如有任何資料庫串接問題，歡迎隨時向 AI 與社群發問！
+                本網頁專為讀取 OWID Energy Data 所設計。如有任何問題，請參閱 README.md 獲取進一步解答。
             </p>
         </div>
     </footer>
@@ -852,7 +826,7 @@ df_gz = pd.read_csv(<span class="text-emerald-400">"owid-energy-data.csv.gz"</sp
     <!-- Copy Dialog Feedback -->
     <div id="copy-toast" class="fixed bottom-6 right-6 z-50 transform translate-y-10 opacity-0 pointer-events-none transition-all duration-300 bg-emerald-600 text-white px-5 py-3 rounded-2xl shadow-xl flex items-center space-x-2">
         <i class="fa-solid fa-circle-check text-lg"></i>
-        <span class="font-medium text-sm">程式碼複製成功！快去 Colab 貼上吧！</span>
+        <span class="font-medium text-sm">複製成功！快去 Colab 貼上吧！</span>
     </div>
 
     <!-- Script Section -->
@@ -861,8 +835,11 @@ df_gz = pd.read_csv(<span class="text-emerald-400">"owid-energy-data.csv.gz"</sp
         const themeToggleBtn = document.getElementById('theme-toggle');
         const themeToggleDarkIcon = document.getElementById('theme-toggle-dark-icon');
         const themeToggleLightIcon = document.getElementById('theme-toggle-light-icon');
+        const livePipelinePreview = document.getElementById('live-pipeline-preview');
+        const sandboxReproduceCodeBlock = document.getElementById('sandbox-reproduce-code-block');
+        const toast = document.getElementById('copy-toast');
         
-        // 1. Theme Management (System preference detection & manually toggling)
+        // 1. Theme Management
         if (localStorage.getItem('color-theme') === 'dark' || (!('color-theme' in localStorage) && window.matchMedia('(prefers-color-scheme: dark)').matches)) {
             document.documentElement.classList.add('dark');
             themeToggleLightIcon.classList.remove('hidden');
@@ -894,121 +871,389 @@ df_gz = pd.read_csv(<span class="text-emerald-400">"owid-energy-data.csv.gz"</sp
             }
         });
 
-        // 2. Interactive Recommendation Wizard
-        const wizardStorage = document.getElementById('wizard-storage');
-        const wizardUsecase = document.getElementById('wizard-usecase');
-        const wizardPrefer = document.getElementById('wizard-prefer');
-        const resultTitle = document.getElementById('result-title');
-        const resultDesc = document.getElementById('result-desc');
-        const resultIcon = document.getElementById('result-icon');
-        const btnGoToMethod = document.getElementById('btn-go-to-method');
-        const btnShowCodePreview = document.getElementById('btn-show-code-preview');
+        // 2. Tab Navigation System
+        function switchTab(tabId) {
+            // Hide all contents
+            document.querySelectorAll('.tab-content').forEach(content => {
+                content.classList.add('hidden');
+            });
+            // Show selected content
+            document.getElementById(`tab-${tabId}`).classList.remove('hidden');
 
-        // Methods mapping for recommended results
-        const recommendations = {
-            'web-quick-pure': { id: 1, title: '方法 1️⃣：直接用 pandas + 網路連結讀取', desc: '完美契合！不佔用硬碟，直接透過 url 讀入 DataFrame，一行搞定。', icon: 'fa-globe', code: 'import pandas as pd\n\nurl = "https://raw.githubusercontent.com/owid/energy-data/e93768587041dbaa2f0ea0b66af616b48c7e7364/owid-energy-data.csv"\ndf = pd.read_csv(url)' },
-            'web-quick-cmd': { id: 2, title: '方法 2️⃣：用 wget 下載，再用 pandas 讀取', desc: '雖然不需要留存檔案，但 wget 是在主機上下載網路文件的經典命令。', icon: 'fa-terminal', code: '!wget https://raw.githubusercontent.com/owid/energy-data/e93768587041dbaa2f0ea0b66af616b48c7e7364/owid-energy-data.csv\n\nimport pandas as pd\ndf = pd.read_csv("owid-energy-data.csv")' },
-            'web-quick-custom': { id: 7, title: '方法 7️⃣：StringIO + requests 直接用網路內容', desc: '進階推薦！資料全部在記憶體緩衝區流動，不會污染你的 Colab 目錄。', icon: 'fa-microchip', code: 'import pandas as pd\nimport requests\nfrom io import StringIO\n\nurl = "https://raw.githubusercontent.com/owid/energy-data/e93768587041dbaa2f0ea0b66af616b48c7e7364/owid-energy-data.csv"\nresponse = requests.get(url)\ndf = pd.read_csv(StringIO(response.text))' },
-            
-            'web-multiple-pure': { id: 1, title: '方法 1️⃣：直接用 pandas + 網路連結讀取', desc: '最無負擔。雖然每次運行都要重新請求，但免去處理檔案路徑的繁瑣。', icon: 'fa-globe', code: 'import pandas as pd\n\nurl = "https://raw.githubusercontent.com/owid/energy-data/e93768587041dbaa2f0ea0b66af616b48c7e7364/owid-energy-data.csv"\ndf = pd.read_csv(url)' },
-            'web-multiple-cmd': { id: 2, title: '方法 2️⃣：用 wget 下載，再用 pandas 讀取', desc: '完美！適合多次分析。wget 把檔案留在本地，再次執行時免耗網路流量。', icon: 'fa-download', code: '!wget https://raw.githubusercontent.com/owid/energy-data/e93768587041dbaa2f0ea0b66af616b48c7e7364/owid-energy-data.csv\n\nimport pandas as pd\ndf = pd.read_csv("owid-energy-data.csv")' },
-            'web-multiple-custom': { id: 6, title: '方法 6️⃣：用 requests 下載到本地實體', desc: '適合需要進階邏輯的開發者。可以使用 Python 的 Exception 機制處理下載錯誤。', icon: 'fa-gears', code: 'import requests\n\nurl = "https://raw.githubusercontent.com/owid/energy-data/e93768587041dbaa2f0ea0b66af616b48c7e7364/owid-energy-data.csv"\nr = requests.get(url)\nwith open("owid-energy-data.csv", "wb") as f:\n    f.write(r.content)\n\nimport pandas as pd\ndf = pd.read_csv("owid-energy-data.csv")' },
+            // Deactivate all desktop nav links
+            document.querySelectorAll('.tab-nav-btn').forEach(btn => {
+                btn.classList.remove('text-orange-600', 'dark:text-orange-400', 'bg-orange-50', 'dark:bg-orange-950/30', 'active');
+                btn.classList.add('hover:bg-slate-100', 'dark:hover:bg-zinc-800/50');
+            });
 
-            'web-collab-pure': { id: 1, title: '方法 1️⃣：直接用 pandas + 網路連結讀取', desc: '簡單就是力量。共享連結網址在團隊成員間發布，隨時打開 Colab 就能跑。', icon: 'fa-share-nodes', code: 'import pandas as pd\n\nurl = "https://raw.githubusercontent.com/owid/energy-data/e93768587041dbaa2f0ea0b66af616b48c7e7364/owid-energy-data.csv"\ndf = pd.read_csv(url)' },
-            'web-collab-cmd': { id: 2, title: '方法 2️⃣：用 wget 下載，再用 pandas 讀取', desc: '透過腳本一鍵自動架設好分析所需的硬碟快照。', icon: 'fa-network-wired', code: '!wget https://raw.githubusercontent.com/owid/energy-data/e93768587041dbaa2f0ea0b66af616b48c7e7364/owid-energy-data.csv\n\nimport pandas as pd\ndf = pd.read_csv("owid-energy-data.csv")' },
-            'web-collab-custom': { id: 6, title: '方法 6️⃣：用 requests 下載（進階）', desc: '可以客製化進度條（如 tqdm），在團隊分享或演示時極具專業感。', icon: 'fa-sliders', code: 'import requests\n\nurl = "https://raw.githubusercontent.com/owid/energy-data/e93768587041dbaa2f0ea0b66af616b48c7e7364/owid-energy-data.csv"\nr = requests.get(url)\nwith open("owid-energy-data.csv", "wb") as f:\n    f.write(r.content)\n\nimport pandas as pd\ndf = pd.read_csv("owid-energy-data.csv")' },
+            // Deactivate all mobile nav links
+            document.querySelectorAll('.mobile-tab-btn').forEach(btn => {
+                btn.classList.remove('bg-orange-500', 'text-white', 'active');
+                btn.classList.add('bg-slate-100', 'dark:bg-zinc-800');
+            });
 
-            'local-quick-pure': { id: 4, title: '方法 4️⃣：上傳本機檔案到 Colab', desc: '最直覺！按下上傳按鈕，選取電腦裡的 owid-energy-data.csv 即可。', icon: 'fa-upload', code: 'from google.colab import files\nuploaded = files.upload()\n\nimport pandas as pd\ndf = pd.read_csv("owid-energy-data.csv")' },
-            'local-quick-cmd': { id: 4, title: '方法 4️⃣：上傳本機檔案到 Colab', desc: '無須寫 Linux 命令行。使用 Colab 原生的 `files.upload()` 直接互動上傳。', icon: 'fa-laptop-code', code: 'from google.colab import files\nuploaded = files.upload()\n\nimport pandas as pd\ndf = pd.read_csv("owid-energy-data.csv")' },
-            'local-quick-custom': { id: 9, title: '方法 9️⃣：直接讀取本機壓縮檔 (.zip/.gz)', desc: '延伸技！上傳壓縮檔到 Colab 能節省極多網頁上傳等待時間，pandas 還可以自動解壓讀取！', icon: 'fa-file-zipper', code: 'import pandas as pd\ndf = pd.read_csv("owid-energy-data.csv.zip")' },
+            // Activate current desktop
+            const currentDesktopBtn = document.getElementById(`tab-btn-${tabId}`);
+            if (currentDesktopBtn) {
+                currentDesktopBtn.classList.add('text-orange-600', 'dark:text-orange-400', 'bg-orange-50', 'dark:bg-orange-950/30', 'active');
+                currentDesktopBtn.classList.remove('hover:bg-slate-100', 'dark:hover:bg-zinc-800/50');
+            }
 
-            'local-multiple-pure': { id: 4, title: '方法 4️⃣：上傳本機檔案到 Colab', desc: '適合當前作業。將你電腦中修正過的 CSV 檔案直傳至 Colab 主機中使用。', icon: 'fa-file-csv', code: 'from google.colab import files\nuploaded = files.upload()\n\nimport pandas as pd\ndf = pd.read_csv("owid-energy-data.csv")' },
-            'local-multiple-cmd': { id: 4, title: '方法 4️⃣：上傳本機檔案到 Colab', desc: '上傳之後，你也可以透過 Unix 命令來查看目錄結構、檢視檔案大小等。', icon: 'fa-terminal', code: 'from google.colab import files\nuploaded = files.upload()\n\nimport pandas as pd\ndf = pd.read_csv("owid-energy-data.csv")' },
-            'local-multiple-custom': { id: 9, title: '方法 9️⃣：直接讀取本機壓縮檔 (.zip/.gz)', desc: '多次分析的大殺器！避免上傳數十 MB 的 CSV 檔案卡住，直接上傳壓縮包給 pandas 直接載入。', icon: 'fa-file-zipper', code: 'import pandas as pd\ndf = pd.read_csv("owid-energy-data.csv.zip")' },
+            // Activate current mobile
+            const currentMobileBtn = document.getElementById(`m-tab-btn-${tabId}`);
+            if (currentMobileBtn) {
+                currentMobileBtn.classList.add('bg-orange-500', 'text-white', 'active');
+                currentMobileBtn.classList.remove('bg-slate-100', 'dark:bg-zinc-800');
+            }
 
-            'local-collab-pure': { id: 5, title: '方法 5️⃣：從 Google Drive 讀取', desc: '既然要團隊協作，強烈推薦先將你本機的檔案拖曳到 Google Drive，再掛載進行分析！', icon: 'fa-cloud-arrow-up', code: 'from google.colab import drive\ndrive.mount(\'/content/drive\')\n\nimport pandas as pd\ndf = pd.read_csv(\'/content/drive/MyDrive/你的資料夾/owid-energy-data.csv\')' },
-            'local-collab-cmd': { id: 5, title: '方法 5️⃣：從 Google Drive 讀取', desc: '透過 Google 雲端協同。可用 `!ls "/content/drive/MyDrive"` 清單指令來查看共用檔案。', icon: 'fa-folder-tree', code: 'from google.colab import drive\ndrive.mount(\'/content/drive\')\n\nimport pandas as pd\ndf = pd.read_csv(\'/content/drive/MyDrive/你的資料夾/owid-energy-data.csv\')' },
-            'local-collab-custom': { id: 5, title: '方法 5️⃣：從 Google Drive 讀取', desc: '上網掛載雲端最安心。團隊所有成員只要執行此儲存格，就能讀到你最新的上傳資料。', icon: 'fa-users', code: 'from google.colab import drive\ndrive.mount(\'/content/drive\')\n\nimport pandas as pd\ndf = pd.read_csv(\'/content/drive/MyDrive/你的資料夾/owid-energy-data.csv\')' },
-
-            'gdrive-quick-pure': { id: 8, title: '方法 8️⃣：用 gdown 下載 Drive 分享連結', desc: '不用登入或繁瑣掛載。只要別人給了 Drive 分享檔案 ID，用 gdown 指令立即無痛抓取！', icon: 'fa-arrow-down-long', code: '!pip install gdown\n!gdown --id <你的檔案ID> -O owid-energy-data.csv\n\nimport pandas as pd\ndf = pd.read_csv("owid-energy-data.csv")' },
-            'gdrive-quick-cmd': { id: 8, title: '方法 8️⃣：用 gdown 下載 Drive 分享連結', desc: 'gdown 是一個神奇的 Unix 工具。只要填入 Google Drive 上公開的 File ID 就能快速拉取。', icon: 'fa-terminal', code: '!pip install gdown\n!gdown --id <你的檔案ID> -O owid-energy-data.csv\n\nimport pandas as pd\ndf = pd.read_csv("owid-energy-data.csv")' },
-            'gdrive-quick-custom': { id: 8, title: '方法 8️⃣：用 gdown 下載 Drive 分享連結', desc: '相較掛載全硬碟安全，特別適合拉取特定的公開學術數據集。', icon: 'fa-fingerprint', code: '!pip install gdown\n!gdown --id <你的檔案ID> -O owid-energy-data.csv\n\nimport pandas as pd\ndf = pd.read_csv("owid-energy-data.csv")' },
-
-            'gdrive-multiple-pure': { id: 5, title: '方法 5️⃣：從 Google Drive 讀取 (Mount)', desc: '標準作業推薦！大檔案在多次調用下，唯有進行全雲端硬碟掛載才是真正高枕無憂。', icon: 'fa-cloud', code: 'from google.colab import drive\ndrive.mount(\'/content/drive\')\n\nimport pandas as pd\ndf = pd.read_csv(\'/content/drive/MyDrive/你的資料夾/owid-energy-data.csv\')' },
-            'gdrive-multiple-cmd': { id: 5, title: '方法 5️⃣：從 Google Drive 讀取 (Mount)', desc: '掛載後即可直接利用 Python / Shell 對整顆 Drive 進行搬移、重命名、日誌紀錄。', icon: 'fa-terminal', code: 'from google.colab import drive\ndrive.mount(\'/content/drive\')\n\nimport pandas as pd\ndf = pd.read_csv(\'/content/drive/MyDrive/你的資料夾/owid-energy-data.csv\')' },
-            'gdrive-multiple-custom': { id: 5, title: '方法 5️⃣：從 Google Drive 讀取 (Mount)', desc: '大型學術專案與專利報告最穩妥的安全存放方案，與 Colab 算力原生融合。', icon: 'fa-server', code: 'from google.colab import drive\ndrive.mount(\'/content/drive\')\n\nimport pandas as pd\ndf = pd.read_csv(\'/content/drive/MyDrive/你的資料夾/owid-energy-data.csv\')' },
-
-            'gdrive-collab-pure': { id: 5, title: '方法 5️⃣：從 Google Drive 讀取 (Mount)', desc: '完全推薦掛載！大家都將 Colab 筆記本跟共用資料夾連結，多人分析進度永不落後。', icon: 'fa-users', code: 'from google.colab import drive\ndrive.mount(\'/content/drive\')\n\nimport pandas as pd\ndf = pd.read_csv(\'/content/drive/MyDrive/你的資料夾/owid-energy-data.csv\')' },
-            'gdrive-collab-cmd': { id: 5, title: '方法 5️⃣：從 Google Drive 讀取 (Mount)', desc: '可直接配合 Git 或團隊管理工具，在 Drive 存檔。', icon: 'fa-network-wired', code: 'from google.colab import drive\ndrive.mount(\'/content/drive\')\n\nimport pandas as pd\ndf = pd.read_csv(\'/content/drive/MyDrive/你的資料夾/owid-energy-data.csv\')' },
-            'gdrive-collab-custom': { id: 5, title: '方法 5️⃣：從 Google Drive 讀取 (Mount)', desc: '結合多人讀寫機制，多人寫入結果，資料亦可妥善保存在同一處硬碟空間。', icon: 'fa-shield-halved', code: 'from google.colab import drive\ndrive.mount(\'/content/drive\')\n\nimport pandas as pd\ndf = pd.read_csv(\'/content/drive/MyDrive/你的資料夾/owid-energy-data.csv\')' },
-        };
-
-        let currentRecommendedCode = "";
-        let currentMethodId = 1;
-
-        function updateRecommendation() {
-            const storage = wizardStorage.value;
-            const usecase = wizardUsecase.value;
-            const prefer = wizardPrefer.value;
-            const key = `${storage}-${usecase}-${prefer}`;
-            
-            const rec = recommendations[key];
-            if (rec) {
-                // Update text
-                resultTitle.textContent = rec.title;
-                resultDesc.textContent = rec.desc;
-                
-                // Update Icon class
-                resultIcon.className = `fa-solid ${rec.icon} text-lg`;
-                
-                currentRecommendedCode = rec.code;
-                currentMethodId = rec.id;
+            // Custom resize trigger to ensure Chart rendering scales perfectly
+            if (tabId === 'sandbox') {
+                setTimeout(() => {
+                    if (window.mySandboxChart) {
+                        window.mySandboxChart.resize();
+                    }
+                }, 50);
             }
         }
 
-        // Event listeners for wizard
-        wizardStorage.addEventListener('change', updateRecommendation);
-        wizardUsecase.addEventListener('change', updateRecommendation);
-        wizardPrefer.addEventListener('change', updateRecommendation);
+        // 3. Low-Code Pipeline Generator Engine
+        function generatePipelineCode() {
+            const methodId = document.getElementById('pipeline-load-method').value;
+            const dropNa = document.getElementById('pipeline-clean-na').checked;
+            const filterCols = document.getElementById('pipeline-filter-cols').checked;
+            const taiwanOnly = document.getElementById('pipeline-taiwan-only').checked;
+            const vizStyle = document.querySelector('input[name="pipeline-viz"]:checked').value;
 
-        // Initial running
-        updateRecommendation();
-
-        // Scroll to specific method action
-        btnGoToMethod.addEventListener('click', () => {
-            const targetCard = document.querySelector(`.method-card[data-id="${currentMethodId}"]`);
-            if (targetCard) {
-                targetCard.scrollIntoView({ behavior: 'smooth', block: 'center' });
-                // Highlight flash animation
-                targetCard.classList.add('ring-2', 'ring-amber-500', 'scale-[1.01]');
-                setTimeout(() => {
-                    targetCard.classList.remove('ring-2', 'ring-amber-500', 'scale-[1.01]');
-                }, 1500);
+            let code = `"""\nGoogle Colab OWID Energy Analysis Pipeline\nGenerated automatically via Colab Data Studio.\n"""\n\n`;
+            
+            // Step 1: Loading Imports
+            code += `# -----------------------------------------\n`;
+            code += `# 1. 載入必要的函式庫與核心模組\n`;
+            code += `# -----------------------------------------\n`;
+            code += `import pandas as pd\n`;
+            if (vizStyle !== 'none') {
+                code += `import matplotlib.pyplot as plt\n`;
+                code += `import seaborn as sns\n`;
+                code += `sns.set_theme(style="whitegrid") # 設定繪圖質感主題\n`;
             }
-        });
+            if (methodId === '7') {
+                code += `import requests\n`;
+                code += `from io import StringIO\n`;
+            } else if (methodId === '6') {
+                code += `import requests\n`;
+            }
+            code += `\n`;
 
-        // Quick copy inside recommendation box
-        btnShowCodePreview.addEventListener('click', () => {
-            navigator.clipboard.writeText(currentRecommendedCode).then(() => {
-                showToast("推薦程式碼已成功複製到剪貼簿！");
-            }).catch(err => {
-                // Fallback copying mechanism
-                const textArea = document.createElement("textarea");
-                textArea.value = currentRecommendedCode;
-                document.body.appendChild(textArea);
-                textArea.select();
-                try {
-                    document.execCommand('copy');
-                    showToast("推薦程式碼已成功複製！");
-                } catch (e) {
-                    showToast("複製失敗，請手動複製。");
+            // Step 2: Data Retrieval Methods (1-9)
+            code += `# -----------------------------------------\n`;
+            code += `# 2. 獲取資料集（依選取的方法 ${methodId} 執行）\n`;
+            code += `# -----------------------------------------\n`;
+            
+            const rawUrl = "https://raw.githubusercontent.com/owid/energy-data/e93768587041dbaa2f0ea0b66af616b48c7e7364/owid-energy-data.csv";
+            
+            if (methodId === '1') {
+                code += `print("正在從網路讀取 OWID CSV 檔案...")\n`;
+                code += `url = "${rawUrl}"\n`;
+                code += `df = pd.read_csv(url)\n`;
+            } else if (methodId === '2') {
+                code += `# 執行 Linux 核心下載命令\n`;
+                code += `!wget ${rawUrl}\n`;
+                code += `df = pd.read_csv("owid-energy-data.csv")\n`;
+            } else if (methodId === '3') {
+                code += `# 使用 curl 下載\n`;
+                code += `!curl -O ${rawUrl}\n`;
+                code += `df = pd.read_csv("owid-energy-data.csv")\n`;
+            } else if (methodId === '4') {
+                code += `from google.colab import files\n`;
+                code += `print("請選擇你要上傳的本地 owid-energy-data.csv 檔案：")\n`;
+                code += `uploaded = files.upload()\n`;
+                code += `df = pd.read_csv("owid-energy-data.csv")\n`;
+            } else if (methodId === '5') {
+                code += `from google.colab import drive\n`;
+                code += `drive.mount('/content/drive')\n\n`;
+                code += `# 讀取雲端硬碟中的特定目錄 (請根據實際需求替換 '你的資料夾')\n`;
+                code += `df = pd.read_csv('/content/drive/MyDrive/你的資料夾/owid-energy-data.csv')\n`;
+            } else if (methodId === '6') {
+                code += `url = "${rawUrl}"\n`;
+                code += `r = requests.get(url)\n`;
+                code += `with open("owid-energy-data.csv", "wb") as f:\n`;
+                code += `    f.write(r.content)\n`;
+                code += `df = pd.read_csv("owid-energy-data.csv")\n`;
+            } else if (methodId === '7') {
+                code += `url = "${rawUrl}"\n`;
+                code += `response = requests.get(url)\n`;
+                code += `df = pd.read_csv(StringIO(response.text))\n`;
+            } else if (methodId === '8') {
+                code += `!pip install gdown\n`;
+                code += `!gdown --id <YOUR_SHARE_FILE_ID> -O owid-energy-data.csv\n`;
+                code += `df = pd.read_csv("owid-energy-data.csv")\n`;
+            } else if (methodId === '9') {
+                code += `# 直接讀取壓縮檔，Pandas 內部會自動完成解壓\n`;
+                code += `df = pd.read_csv("owid-energy-data.csv.zip")\n`;
+            }
+            code += `\n`;
+
+            // Step 3: Data Cleaning
+            if (dropNa || filterCols || taiwanOnly) {
+                code += `# -----------------------------------------\n`;
+                code += `# 3. 執行資料清理與篩選 (Data Cleaning)\n`;
+                code += `# -----------------------------------------\n`;
+                
+                if (filterCols) {
+                    code += `cols_to_keep = ['country', 'year', 'iso_code', 'population', 'gdp', 'solar_electricity', 'wind_electricity', 'fossil_electricity', 'renewables_electricity']\n`;
+                    code += `df = df[cols_to_keep]\n`;
+                    code += `print("已過濾核心欄位，當前形狀為：", df.shape)\n`;
                 }
-                document.body.removeChild(textArea);
+                
+                if (dropNa) {
+                    code += `df = df.dropna(subset=['country', 'year'])\n`;
+                }
+
+                if (taiwanOnly) {
+                    code += `df = df[df['country'] == 'Taiwan']\n`;
+                    code += `print("已篩選聚焦區域：台灣")\n`;
+                }
+                code += `\n`;
+            }
+
+            // Step 4: Visualization Output
+            if (vizStyle !== 'none') {
+                code += `# -----------------------------------------\n`;
+                code += `# 4. 數據探索與自動化視覺化呈現\n`;
+                code += `# -----------------------------------------\n`;
+                
+                if (taiwanOnly) {
+                    code += `# 聚焦特定年份 (例如 2010 起)\n`;
+                    code += `df_plot = df[df['year'] >= 2010]\n`;
+                } else {
+                    code += `# 多國對比 (例如：亞洲重點國家與全球)\n`;
+                    code += `countries = ['Taiwan', 'United States', 'Germany', 'Japan']\n`;
+                    code += `df_plot = df[(df['country'].isin(countries)) & (df['year'] >= 2010)]\n`;
+                }
+
+                if (vizStyle === 'line') {
+                    code += `plt.figure(figsize=(10, 6))\n`;
+                    if (taiwanOnly) {
+                        code += `plt.plot(df_plot['year'], df_plot['solar_electricity'], label='太陽能發電 (TWh)', marker='o', color='orange')\n`;
+                        code += `plt.plot(df_plot['year'], df_plot['wind_electricity'], label='風力發電 (TWh)', marker='s', color='skyblue')\n`;
+                        code += `plt.title('台灣 2010 年後太陽能與風力發電成長趨勢圖')\n`;
+                    } else {
+                        code += `sns.lineplot(data=df_plot, x='year', y='solar_electricity', hue='country', marker='o')\n`;
+                        code += `plt.title('主要國家 2010 年後太陽能發電 (TWh) 成長對比圖')\n`;
+                    }
+                    code += `plt.xlabel('年份')\n`;
+                    code += `plt.ylabel('發電量 (TWh)')\n`;
+                    code += `plt.legend()\n`;
+                    code += `plt.tight_layout()\n`;
+                    code += `plt.show()\n`;
+                } else if (vizStyle === 'bar') {
+                    code += `plt.figure(figsize=(10, 6))\n`;
+                    if (taiwanOnly) {
+                        code += `df_recent = df_plot[df_plot['year'] == df_plot['year'].max()]\n`;
+                        code += `energy_types = ['太陽能', '風能', '石化燃料']\n`;
+                        code += `values = [df_recent['solar_electricity'].values[0], df_recent['wind_electricity'].values[0], df_recent['fossil_electricity'].values[0]]\n`;
+                        code += `plt.bar(energy_types, values, color=['orange', 'skyblue', 'gray'])\n`;
+                        code += `plt.title(f"台灣 {df_plot['year'].max()} 年核心能源發電量對比 (TWh)")\n`;
+                    } else {
+                        code += `# 對比最近一年各國再生能源總和\n`;
+                        code += `df_recent = df_plot[df_plot['year'] == df_plot['year'].max()]\n`;
+                        code += `sns.barplot(data=df_recent, x='country', y='renewables_electricity', palette='viridis')\n`;
+                        code += `plt.title(f"主要國家最新年度總再生能源發電量 (TWh) 對比圖")\n`;
+                    }
+                    code += `plt.ylabel('發電量 (TWh)')\n`;
+                    code += `plt.tight_layout()\n`;
+                    code += `plt.show()\n`;
+                }
+            } else {
+                code += `# -----------------------------------------\n`;
+                code += `# 4. 數據結構快速總覽\n`;
+                code += `# -----------------------------------------\n`;
+                code += `print("數據集前五筆內容預覽：")\n`;
+                code += `print(df.head())\n`;
+            }
+
+            livePipelinePreview.textContent = code;
+        }
+
+        // 4. One-click Code Copier for live view
+        function copyGeneratedCode() {
+            navigator.clipboard.writeText(livePipelinePreview.textContent).then(() => {
+                showToast("Python 管道代碼複製成功！");
             });
-        });
+        }
+
+        // 5. Jupyter Notebook Dynamic Exporter (Generates real .ipynb JSON dynamically!)
+        function downloadJupyterNotebook() {
+            const pythonSource = livePipelinePreview.textContent;
+            
+            // Construct the standard Jupyter format
+            const notebookJson = {
+                cells: [
+                    {
+                        cell_type: "markdown",
+                        metadata: {},
+                        source: [
+                            "# 🚀 Google Colab 客製化 OWID Energy 數據管道\n",
+                            "本檔案由 *Colab Data Studio* 自動編組生成。你可以將本 .ipynb 直接拖曳載入至 Google Colab，開始分析之旅！"
+                        ]
+                    },
+                    {
+                        cell_type: "code",
+                        execution_count: null,
+                        metadata: {},
+                        outputs: [],
+                        source: pythonSource.split('\n').map(line => line + '\n')
+                    }
+                ],
+                metadata: {
+                    kernelspec: {
+                        display_name: "Python 3",
+                        language: "python",
+                        name: "python3"
+                    },
+                    language_info: {
+                        name: "python"
+                    }
+                },
+                nbformat: 4,
+                nbformat_minor: 2
+            };
+
+            const blob = new Blob([JSON.stringify(notebookJson, null, 2)], { type: "application/x-ipynb+json" });
+            const url = URL.createObjectURL(blob);
+            
+            const link = document.createElement("a");
+            link.href = url;
+            link.download = "customized_owid_energy_analysis.ipynb";
+            document.body.appendChild(link);
+            link.click();
+            document.body.removeChild(link);
+            URL.revokeObjectURL(url);
+            showToast("Jupyter Notebook 檔案下載成功！已為您導出！");
+        }
 
 
-        // 3. Search and Tags Filtering
+        // 6. Interactive Sandbox Data Visualization (Mock real OWID trend data subset)
+        const sandboxMockData = {
+            'Taiwan': {
+                years: [2018, 2019, 2020, 2021, 2022, 2023, 2024],
+                all_renewables: [4.6, 5.6, 5.4, 5.9, 8.3, 9.5, 10.5],
+                solar: [2.7, 4.0, 6.1, 8.0, 10.7, 12.9, 14.2],
+                wind: [1.7, 1.9, 2.5, 2.2, 3.5, 6.2, 7.8],
+            },
+            'USA': {
+                years: [2018, 2019, 2020, 2021, 2022, 2023, 2024],
+                all_renewables: [17.1, 17.5, 19.5, 20.1, 21.5, 22.3, 23.4],
+                solar: [93.1, 106.9, 130.7, 164.2, 205.1, 238.4, 255.0],
+                wind: [272.6, 295.9, 337.9, 378.2, 434.8, 425.2, 442.1],
+            },
+            'Germany': {
+                years: [2018, 2019, 2020, 2021, 2022, 2023, 2024],
+                all_renewables: [37.8, 42.1, 47.0, 42.3, 46.2, 51.8, 55.2],
+                solar: [45.8, 46.4, 48.6, 48.4, 57.6, 61.2, 63.5],
+                wind: [110.0, 125.9, 131.0, 113.9, 124.8, 139.5, 145.0],
+            },
+            'Japan': {
+                years: [2018, 2019, 2020, 2021, 2022, 2023, 2024],
+                all_renewables: [17.0, 18.5, 20.2, 21.6, 22.4, 23.8, 24.5],
+                solar: [62.7, 68.9, 78.6, 86.1, 92.5, 98.2, 101.0],
+                wind: [7.5, 7.7, 8.6, 9.4, 9.8, 10.3, 11.2],
+            }
+        };
+
+        const metricLabels = {
+            'all_renewables': '所有再生能源占比 (%)',
+            'solar': '太陽能發電量 (TWh)',
+            'wind': '風能發電量 (TWh)'
+        };
+
+        const metricColors = {
+            'all_renewables': { border: '#10b981', bg: 'rgba(16, 185, 129, 0.1)' },
+            'solar': { border: '#f59e0b', bg: 'rgba(245, 158, 11, 0.1)' },
+            'wind': { border: '#0ea5e9', bg: 'rgba(14, 165, 233, 0.1)' }
+        };
+
+        function initSandboxChart() {
+            const ctx = document.getElementById('sandboxChart').getContext('2d');
+            
+            window.mySandboxChart = new Chart(ctx, {
+                type: 'line',
+                data: {
+                    labels: [],
+                    datasets: [{
+                        label: '',
+                        data: [],
+                        borderColor: '',
+                        backgroundColor: '',
+                        borderWidth: 3,
+                        pointRadius: 4,
+                        tension: 0.3,
+                        fill: true
+                    }]
+                },
+                options: {
+                    responsive: true,
+                    maintainAspectRatio: false,
+                    plugins: {
+                        legend: {
+                            labels: {
+                                color: document.documentElement.classList.contains('dark') ? '#f4f4f5' : '#1f2937',
+                                font: { family: 'Noto Sans TC', weight: 'bold' }
+                            }
+                        }
+                    },
+                    scales: {
+                        x: {
+                            grid: { color: 'rgba(156, 163, 175, 0.1)' },
+                            ticks: { color: document.documentElement.classList.contains('dark') ? '#9ca3af' : '#4b5563' }
+                        },
+                        y: {
+                            grid: { color: 'rgba(156, 163, 175, 0.1)' },
+                            ticks: { color: document.documentElement.classList.contains('dark') ? '#9ca3af' : '#4b5563' }
+                        }
+                    }
+                }
+            });
+            updateSandbox();
+        }
+
+        function updateSandbox() {
+            const country = document.getElementById('sandbox-country').value;
+            const metric = document.getElementById('sandbox-metric').value;
+            
+            const dataSubset = sandboxMockData[country];
+            const datasetValues = dataSubset[metric];
+            const years = dataSubset.years;
+
+            // Update ChartJS configurations
+            window.mySandboxChart.data.labels = years;
+            window.mySandboxChart.data.datasets[0].label = `${country} - ${metricLabels[metric]}`;
+            window.mySandboxChart.data.datasets[0].data = datasetValues;
+            window.mySandboxChart.data.datasets[0].borderColor = metricColors[metric].border;
+            window.mySandboxChart.data.datasets[0].backgroundColor = metricColors[metric].bg;
+            
+            // Adjust to Theme text colors
+            const isDark = document.documentElement.classList.contains('dark');
+            window.mySandboxChart.options.plugins.legend.labels.color = isDark ? '#f4f4f5' : '#1f2937';
+            window.mySandboxChart.options.scales.x.ticks.color = isDark ? '#9ca3af' : '#4b5563';
+            window.mySandboxChart.options.scales.y.ticks.color = isDark ? '#9ca3af' : '#4b5563';
+            
+            window.mySandboxChart.update();
+
+            // Sync Python Code Box below
+            const colabCode = `import pandas as pd\nimport matplotlib.pyplot as plt\n\n# 1. 讀取數據集\ndf = pd.read_csv("https://raw.githubusercontent.com/owid/energy-data/master/owid-energy-data.csv")\n\n# 2. 篩選國家：${country}\ndf_subset = df[df['country'] == '${country === 'USA' ? 'United States' : country}']\n\n# 3. 聚焦近幾年並提取指標：${metric}\nyears = ${JSON.stringify(years)}\ndf_filtered = df_subset[df_subset['year'].isin(years)]\n\n# 4. 進行數據視覺化\nplt.figure(figsize=(8, 4.5))\nplt.plot(df_filtered['year'], df_filtered['${metric === 'all_renewables' ? 'renewables_share_elec' : metric + '_electricity'}'], marker='o', color='${metricColors[metric].border}')\nplt.title("${country} - ${metricLabels[metric]}")\nplt.xlabel("年份")\nplt.ylabel("數據值")\nplt.grid(True)\nplt.show()`;
+            
+            sandboxReproduceCodeBlock.textContent = colabCode;
+        }
+
+        function copySandboxCode() {
+            navigator.clipboard.writeText(sandboxReproduceCodeBlock.textContent).then(() => {
+                showToast("數據重現碼複製成功！");
+            });
+        }
+
+
+        // 7. Guides Filter & Search Logic
         const searchInput = document.getElementById('method-search');
         const tagButtons = document.querySelectorAll('.tag-btn');
         const methodCards = document.querySelectorAll('.method-card');
@@ -1025,10 +1270,7 @@ df_gz = pd.read_csv(<span class="text-emerald-400">"owid-energy-data.csv.gz"</sp
                 const keywords = card.getAttribute('data-keywords').toLowerCase();
                 const textContent = card.innerText.toLowerCase();
                 
-                // Match category
                 const matchesCategory = (activeFilter === 'all' || categories.includes(activeFilter));
-                
-                // Match search query
                 const matchesSearch = (textContent.includes(searchQuery) || keywords.includes(searchQuery));
 
                 if (matchesCategory && matchesSearch) {
@@ -1039,7 +1281,6 @@ df_gz = pd.read_csv(<span class="text-emerald-400">"owid-energy-data.csv.gz"</sp
                 }
             });
 
-            // Display "No Results" banner if needed
             if (visibleCount === 0) {
                 noResults.classList.remove('hidden');
             } else {
@@ -1047,23 +1288,19 @@ df_gz = pd.read_csv(<span class="text-emerald-400">"owid-energy-data.csv.gz"</sp
             }
         }
 
-        // Search inputs
         searchInput.addEventListener('input', (e) => {
             searchQuery = e.target.value.toLowerCase().trim();
             filterMethods();
         });
 
-        // Tag buttons handler
         tagButtons.forEach(btn => {
             btn.addEventListener('click', (e) => {
-                // Remove active classes
                 tagButtons.forEach(b => {
-                    b.classList.remove('active', 'border-amber-500/20', 'bg-amber-50', 'dark:bg-amber-950/40', 'text-amber-600', 'dark:text-amber-400', 'font-semibold');
+                    b.classList.remove('active', 'border-orange-500/20', 'bg-orange-50', 'dark:bg-orange-950/40', 'text-orange-600', 'dark:text-orange-400', 'font-semibold');
                     b.classList.add('border-slate-200', 'dark:border-zinc-800', 'bg-white', 'dark:bg-zinc-900', 'text-slate-600', 'dark:text-zinc-400');
                 });
 
-                // Add active to selected
-                btn.classList.add('active', 'border-amber-500/20', 'bg-amber-50', 'dark:bg-amber-950/40', 'text-amber-600', 'dark:text-amber-400', 'font-semibold');
+                btn.classList.add('active', 'border-orange-500/20', 'bg-orange-50', 'dark:bg-orange-950/40', 'text-orange-600', 'dark:text-orange-400', 'font-semibold');
                 btn.classList.remove('border-slate-200', 'dark:border-zinc-800', 'bg-white', 'dark:bg-zinc-900', 'text-slate-600', 'dark:text-zinc-400');
 
                 activeFilter = btn.getAttribute('data-filter');
@@ -1072,9 +1309,27 @@ df_gz = pd.read_csv(<span class="text-emerald-400">"owid-energy-data.csv.gz"</sp
         });
 
 
-        // 4. One-click Copy for Code Blocks (supports fallbacks for iframe environment)
+        // 8. Clipboard Copy Handlers for detailed guides
         const copyButtons = document.querySelectorAll('.copy-btn');
-        const toast = document.getElementById('copy-toast');
+
+        copyButtons.forEach(btn => {
+            btn.addEventListener('click', () => {
+                const codeToCopy = btn.getAttribute('data-code');
+                navigator.clipboard.writeText(codeToCopy).then(() => {
+                    btn.innerHTML = `<i class="fa-solid fa-check text-emerald-400"></i> <span class="text-emerald-400">已複製！</span>`;
+                    showToast("代碼複製成功！趕快去貼上吧！");
+                    setTimeout(() => {
+                        btn.innerHTML = `<i class="fa-regular fa-copy"></i> <span>複製</span>`;
+                    }, 2000);
+                });
+            });
+        });
+
+        function copyCheatCmd(cmdString) {
+            navigator.clipboard.writeText(cmdString).then(() => {
+                showToast(`已複製指令：${cmdString}`);
+            });
+        }
 
         function showToast(message) {
             toast.querySelector('span').textContent = message;
@@ -1087,56 +1342,11 @@ df_gz = pd.read_csv(<span class="text-emerald-400">"owid-energy-data.csv.gz"</sp
             }, 3000);
         }
 
-        copyButtons.forEach(btn => {
-            btn.addEventListener('click', () => {
-                const codeToCopy = btn.getAttribute('data-code');
-                
-                // Native API copy
-                navigator.clipboard.writeText(codeToCopy).then(() => {
-                    btn.innerHTML = `<i class="fa-solid fa-check text-emerald-400"></i> <span class="text-emerald-400">已複製！</span>`;
-                    showToast("程式碼複製成功！快去 Colab 貼上吧！");
-                    resetBtn(btn);
-                }).catch(err => {
-                    // Fallback to execCommand
-                    const textArea = document.createElement("textarea");
-                    textArea.value = codeToCopy;
-                    // Keep element off-screen
-                    textArea.style.position = "fixed";
-                    textArea.style.top = "0";
-                    textArea.style.left = "0";
-                    textArea.style.width = "2em";
-                    textArea.style.height = "2em";
-                    textArea.style.padding = "0";
-                    textArea.style.border = "none";
-                    textArea.style.outline = "none";
-                    textArea.style.boxShadow = "none";
-                    textArea.style.background = "transparent";
-                    document.body.appendChild(textArea);
-                    textArea.select();
-                    
-                    try {
-                        const successful = document.execCommand('copy');
-                        if (successful) {
-                            btn.innerHTML = `<i class="fa-solid fa-check text-emerald-400"></i> <span class="text-emerald-400">已複製！</span>`;
-                            showToast("程式碼複製成功！快去 Colab 貼上吧！");
-                        } else {
-                            showToast("無法複製，請手動圈選複製。");
-                        }
-                    } catch (err) {
-                        showToast("複製失敗，請手動圈選複製。");
-                    }
-                    
-                    document.body.removeChild(textArea);
-                    resetBtn(btn);
-                });
-            });
-        });
-
-        function resetBtn(btn) {
-            setTimeout(() => {
-                btn.innerHTML = `<i class="fa-regular fa-copy"></i> <span>複製</span>`;
-            }, 2000);
-        }
+        // Window Onload Initialization
+        window.onload = function() {
+            generatePipelineCode();
+            initSandboxChart();
+        };
 
     </script>
 </body>
