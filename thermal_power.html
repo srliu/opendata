@@ -1,0 +1,2310 @@
+<!DOCTYPE html>
+<html lang="zh-TW" class="scroll-smooth">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>台灣火力電網減碳特務作戰：福爾摩沙發電廠科普與減碳科學模擬實驗室</title>
+
+<!-- Tailwind CSS -->
+<script src="https://cdn.tailwindcss.com"></script>
+<!-- Leaflet GIS 地圖套件 -->
+<link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css" integrity="sha256-p4NxAoJBhIIN+hmNHrzRCf9tD/miZyoHS5obTRR9BMY=" crossorigin="" />
+<script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js" integrity="sha256-20nQCchB9co0qIjJZRGuk2/Z9VM+kNiyxNV1lvTlZBo=" crossorigin=""></script>
+
+<style>
+@import url('https://fonts.googleapis.com/css2?family=Share+Tech+Mono&family=Comic+Neue:wght@400;700&family=Noto+Sans+TC:wght@400;700;900&display=swap');
+
+html, body {
+    min-height: 100vh !important;
+    height: auto !important;
+    background-color: #faf6ee !important; /* 溫暖漫畫紙張底色 */
+    margin: 0 !important;
+    padding: 0 !important;
+    overflow-x: hidden;
+    scroll-behavior: smooth;
+    color: #1a1a1a;
+}
+
+body {
+    font-family: 'Noto Sans TC', 'Comic Neue', sans-serif;
+    /* 經典漫畫半色調網點背景 (Halftone Dots) */
+    background-image: 
+        radial-gradient(rgba(0, 0, 0, 0.05) 15%, transparent 15%),
+        radial-gradient(rgba(0, 0, 0, 0.05) 15%, transparent 15%);
+    background-size: 18px 18px;
+    background-position: 0 0, 9px 9px;
+}
+
+*:focus, *:active, button:focus, button:active, span:focus, span:active, div:focus, canvas:focus {
+    outline: none !important;
+    outline-width: 0 !important;
+    box-shadow: none !important;
+    -webkit-tap-highlight-color: transparent !important;
+}
+
+.manga-box {
+    background-color: #ffffff;
+    border: 4px solid #000000;
+    box-shadow: 6px 6px 0px 0px #000000;
+    border-radius: 12px;
+    transition: all 0.2s cubic-bezier(0.175, 0.885, 0.32, 1.275);
+}
+.manga-box-hover:hover {
+    transform: translate(-3px, -3px);
+    box-shadow: 9px 9px 0px 0px #000000;
+}
+
+.manga-btn-primary {
+    background-color: #f472b6; /* 安妮亞粉 */
+    color: #000000;
+    font-weight: 900;
+    border: 3px solid #000000;
+    box-shadow: 3px 3px 0px 0px #000000;
+    border-radius: 8px;
+    transition: all 0.1s ease;
+}
+.manga-btn-primary:active {
+    transform: translate(2px, 2px);
+    box-shadow: 1px 1px 0px 0px #000000;
+}
+
+.manga-btn-secondary {
+    background-color: #5f7e6a; /* 洛伊德軍綠 */
+    color: #ffffff;
+    font-weight: 700;
+    border: 3px solid #000000;
+    box-shadow: 3px 3px 0px 0px #000000;
+    border-radius: 8px;
+    transition: all 0.1s ease;
+}
+.manga-btn-secondary:active {
+    transform: translate(2px, 2px);
+    box-shadow: 1px 1px 0px 0px #000000;
+}
+
+.manga-btn-accent {
+    background-color: #be185d; /* 約兒棘紅 */
+    color: #ffffff;
+    font-weight: 700;
+    border: 3px solid #000000;
+    box-shadow: 3px 3px 0px 0px #000000;
+    border-radius: 8px;
+    transition: all 0.1s ease;
+}
+.manga-btn-accent:active {
+    transform: translate(2px, 2px);
+    box-shadow: 1px 1px 0px 0px #000000;
+}
+
+/* 經典漫畫對話氣泡 */
+.speech-bubble-left {
+    position: relative;
+    background: #ffffff;
+    border: 3px solid #000000;
+    border-radius: 16px;
+    box-shadow: 4px 4px 0px 0px #000000;
+}
+.speech-bubble-left::after {
+    content: '';
+    position: absolute;
+    left: -15px;
+    top: 25px;
+    border-width: 8px 15px 8px 0;
+    border-style: solid;
+    border-color: transparent #ffffff transparent transparent;
+    display: block;
+    width: 0;
+    z-index: 10;
+}
+.speech-bubble-left::before {
+    content: '';
+    position: absolute;
+    left: -19px;
+    top: 23px;
+    border-width: 10px 19px 10px 0;
+    border-style: solid;
+    border-color: transparent #000000 transparent transparent;
+    display: block;
+    width: 0;
+    z-index: 5;
+}
+
+/* 漫畫集中線/速度線背景裝飾 */
+.speed-lines {
+    background: repeating-linear-gradient(
+        -45deg,
+        rgba(0, 0, 0, 0.06),
+        rgba(0, 0, 0, 0.06) 2px,
+        transparent 2px,
+        transparent 10px
+    );
+}
+
+/* 地圖作戰機密濾鏡 */
+.leaflet-container {
+    background-color: #eae1d4 !important;
+    font-family: 'Noto Sans TC', sans-serif !important;
+    filter: grayscale(1) sepia(0.2) contrast(1.4) brightness(0.9);
+    border: 4px solid #000000 !important;
+}
+
+/* 滾動條客製化 */
+::-webkit-scrollbar { width: 10px; height: 10px; }
+::-webkit-scrollbar-track { background: #faf6ee; border-left: 3px solid #000; }
+::-webkit-scrollbar-thumb { background: #000000; border: 2px solid #faf6ee; border-radius: 4px; }
+::-webkit-scrollbar-thumb:hover { background: #be185d; }
+
+#taiwanMap { height: 440px !important; width: 100% !important; }
+</style>
+</head>
+<body class="selection:bg-pink-500 selection:text-white min-h-screen flex flex-col">
+
+<header class="sticky top-0 z-[100] bg-white border-b-4 border-black shadow-[0px_4px_0px_0px_rgba(0,0,0,1)]">
+    <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-3 flex flex-col md:flex-row items-center justify-between gap-4">
+        <div class="flex items-center space-x-4 w-full md:w-auto">
+            <!-- 任務極密章 -->
+            <div class="relative flex-shrink-0 px-3 py-1.5 bg-red-600 text-white font-black text-xs tracking-widest uppercase border-2 border-black rotate-[-3deg] shadow-[2px_2px_0px_0px_#000] animate-pulse">
+                極密任務
+            </div>
+            <div>
+                <h1 class="font-black text-lg sm:text-2xl tracking-tighter text-black flex flex-col">
+                    <span class="text-sm text-pink-600 font-extrabold tracking-normal">【梟計劃外傳：福爾摩沙電網維護計畫】</span>
+                    <span>台灣火力電網減碳作戰：福爾摩沙發電廠科普與減碳科學模擬實驗室</span>
+                </h1>
+            </div>
+        </div>
+        <div class="flex items-center justify-between md:justify-end w-full md:w-auto space-x-3">
+            <button type="button" id="btn-audio-toggle" class="p-2 bg-yellow-300 border-2 border-black shadow-[2px_2px_0px_0px_#000] active:translate-y-[2px] active:shadow-none rounded-lg" title="音效設定">
+                <span id="audio-icon-on" class="font-bold text-xs text-black flex items-center gap-1">🎵 SOUND ON</span>
+                <span id="audio-icon-off" class="font-bold text-xs text-slate-500 hidden flex items-center gap-1">🔇 MUTED</span>
+            </button>
+            <div class="px-3 py-1.5 border-2 border-black bg-emerald-400 text-black text-xs font-black rounded-lg">
+                國家電網狀態: 正常運轉
+            </div>
+        </div>
+    </div>
+</header>
+
+<section class="bg-amber-100 border-b-4 border-black py-4">
+    <div class="max-w-7xl mx-auto px-4 flex flex-wrap gap-3 items-center justify-between">
+        <div class="flex items-center space-x-2">
+            <span class="font-black text-sm text-black">快速導覽分鏡：</span>
+            <nav class="flex flex-wrap gap-2 text-xs font-bold">
+                <span onclick="scrollToSection('combustion-section')" class="cursor-pointer px-3 py-1 bg-white border-2 border-black rounded shadow-[2px_2px_0px_0px_#000] hover:bg-pink-100 transition-all">① 微觀碰撞燃燒</span>
+                <span onclick="scrollToSection('barrier-section')" class="cursor-pointer px-3 py-1 bg-white border-2 border-black rounded shadow-[2px_2px_0px_0px_#000] hover:bg-pink-100 transition-all">② 五重尾氣洗滌</span>
+                <span onclick="scrollToSection('thermo-section')" class="cursor-pointer px-3 py-1 bg-white border-2 border-black rounded shadow-[2px_2px_0px_0px_#000] hover:bg-pink-100 transition-all">③ 雙重熱力系統（發電廠實體架構）</span>
+                <span onclick="scrollToSection('taiwan-section')" class="cursor-pointer px-3 py-1 bg-white border-2 border-black rounded shadow-[2px_2px_0px_0px_#000] hover:bg-pink-100 transition-all">④ 八大電廠 GIS 雷達</span>
+                <span onclick="scrollToSection('future-section')" class="cursor-pointer px-3 py-1 bg-white border-2 border-black rounded shadow-[2px_2px_0px_0px_#000] hover:bg-pink-100 transition-all">⑤ 彭德氫能未來</span>
+            </nav>
+        </div>
+        <div class="text-xs text-black font-mono">
+            FILE_ID: <span class="bg-black text-yellow-300 px-1 py-0.5 font-bold">TAIWAN-THERMAL-GRID-CONFIDENTIAL</span>
+        </div>
+    </div>
+</section>
+
+<section class="max-w-7xl mx-auto px-4 pt-8">
+    <!-- 絕密任務簡報框 -->
+    <div class="manga-box p-6 bg-amber-50 border-black mb-8 relative overflow-hidden">
+        <div class="absolute right-0 bottom-0 opacity-10 pointer-events-none transform translate-y-6 translate-x-6 scale-150">
+            <svg class="w-64 h-64" viewBox="0 0 100 100" fill="none" stroke="#000" stroke-width="1.5">
+                <circle cx="50" cy="50" r="40"/>
+                <path d="M30,30 L70,70 M70,30 L30,70" />
+            </svg>
+        </div>
+        <h3 class="text-xl font-black text-black mb-3 border-b-2 border-black pb-1.5 flex items-center gap-2">
+            📂 絕密任務簡報：何謂「台灣火力電網與減碳科普」？
+        </h3>
+        <p class="text-sm text-slate-800 leading-relaxed max-w-5xl">
+            台灣高達約七至八成電力依賴<strong>火力發電廠</strong>維持民生與半導體高科技基載用電安全。然而，溫室效應與空氣污染逼在眉睫。本模擬教案藉由特務黃昏一家的趣味視角，帶領您操作、理解台灣主要的燃煤與燃氣發電廠（林口、台中、興達、大潭等）如何透過<strong>「超超臨界蒸汽技術」</strong>、<strong>「複循環熱回收」</strong>提高效能，並利用<strong>「五重煙氣脫硫脫硝」</strong>與<strong>「先進混氫混氨」</strong>科技，將燃燒排放降到超低標準。
+        </p>
+    </div>
+
+    <div class="grid grid-cols-1 md:grid-cols-4 gap-6">
+        <!-- Panel 1: Loid -->
+        <div class="manga-box manga-box-hover p-4 border-black relative overflow-hidden flex flex-col justify-between">
+            <div class="absolute top-0 right-0 bg-black text-white px-2 py-1 text-xs font-bold">PANEL 01</div>
+            <div>
+                <div class="flex items-center space-x-3 mb-3">
+                    <!-- Loid Forger SVG (Sage green suit, grey vest, red tie, yellow-blonde hair parted left, teal eyes) -->
+                    <svg class="w-14 h-14 border-2 border-black bg-emerald-50 rounded-full flex-shrink-0" viewBox="0 0 100 100">
+                        <circle cx="50" cy="50" r="46" fill="#f0fdf4" stroke="#000" stroke-width="2"/>
+                        <!-- Head -->
+                        <path d="M35,35 Q50,25 65,35 C68,46 62,58 50,60 C38,58 32,46 35,35 Z" fill="#edd6b1" stroke="#000" stroke-width="1.5"/>
+                        <!-- Hair (Blond, swept style) -->
+                        <path d="M28,30 Q36,12 50,15 C54,10 68,14 74,28 C66,16 54,22 50,24 C42,18 32,22 28,30" fill="#eab308" stroke="#000" stroke-width="1.5"/>
+                        <!-- Eyes (Teal/blue-green, sharp) -->
+                        <ellipse cx="43" cy="40" r="3" ry="2" fill="#0d9488" stroke="#000" stroke-width="1"/>
+                        <ellipse cx="57" cy="40" r="3" ry="2" fill="#0d9488" stroke="#000" stroke-width="1"/>
+                        <path d="M39,36 Q43,33 47,36" stroke="#000" stroke-width="1.5" fill="none"/>
+                        <path d="M53,36 Q57,33 61,36" stroke="#000" stroke-width="1.5" fill="none"/>
+                        <!-- Nose -->
+                        <path d="M50,44 L48,47 L51,47" stroke="#000" stroke-width="1.2" fill="none"/>
+                        <!-- Mouth -->
+                        <path d="M46,52 Q50,54 54,52" stroke="#000" stroke-width="1.5" fill="none"/>
+                        <!-- Suit (Sage green jacket, grey vest, white shirt, red tie) -->
+                        <path d="M24,76 L36,60 L50,64 L64,60 L76,76 L70,92 L30,92 Z" fill="#5f7e6a" stroke="#000" stroke-width="2"/>
+                        <path d="M40,63 L50,78 L60,63 Z" fill="#475569" stroke="#000" stroke-width="1"/>
+                        <path d="M45,63 L50,72 L55,63 Z" fill="#ffffff" stroke="#000" stroke-width="1"/>
+                        <polygon points="48,68 52,68 53,82 50,86 47,82" fill="#dc2626"/>
+                        <circle cx="35" cy="72" r="2" fill="#f59e0b" stroke="#000" stroke-width="0.8"/> <!-- Golden WISE Brooch -->
+                    </svg>
+                    <div>
+                        <h4 class="font-black text-lg text-black">洛伊德・佛傑</h4>
+                        <span class="text-xs text-emerald-700 font-bold">【情報員：黃昏】</span>
+                    </div>
+                </div>
+                <div class="speech-bubble-left p-3 text-xs text-slate-800 leading-relaxed">
+                    「為了守護大電網，我們必須剖析<b>超超臨界蒸汽發電</b>與<b>天然氣複循環</b>的實體工業架構。我已在第 3 幕準備了不重疊的全新實體工藝藍圖供各位研究。」
+                </div>
+            </div>
+            <div class="mt-4 text-xs font-mono text-emerald-700 font-black">▶ 守護台灣基載電力安全</div>
+        </div>
+
+        <!-- Panel 2: Yor -->
+        <div class="manga-box manga-box-hover p-4 border-black relative overflow-hidden flex flex-col justify-between">
+            <div class="absolute top-0 right-0 bg-black text-white px-2 py-1 text-xs font-bold">PANEL 02</div>
+            <div>
+                <div class="flex items-center space-x-3 mb-3">
+                    <!-- Yor Forger SVG (Black hair, gold headband with rose, black halter-crisscross dress, red linings, red eyes) -->
+                    <svg class="w-14 h-14 border-2 border-black bg-rose-50 rounded-full flex-shrink-0" viewBox="0 0 100 100">
+                        <circle cx="50" cy="50" r="46" fill="#fff5f5" stroke="#000" stroke-width="2"/>
+                        <!-- Head -->
+                        <path d="M35,34 Q50,24 65,34 C68,46 62,60 50,62 C38,60 32,46 35,34 Z" fill="#edd6b1" stroke="#000" stroke-width="1.5"/>
+                        <!-- Hair (Black, straight cut bangs, side locks) -->
+                        <path d="M26,34 Q34,10 50,14 Q66,10 74,34 C64,24 58,24 50,28 C42,24 36,24 26,34 Z" fill="#1f293b" stroke="#000" stroke-width="1.5"/>
+                        <path d="M26,34 L29,64 M74,34 L71,64" stroke="#1f293b" stroke-width="4.5" stroke-linecap="round"/>
+                        <!-- Headband (Gold with rose details on the side) -->
+                        <path d="M30,19 Q50,10 70,19" stroke="#d97706" stroke-width="3" fill="none"/>
+                        <circle cx="31" cy="19" r="3" fill="#e11d48" stroke="#000" stroke-width="1"/>
+                        <circle cx="69" cy="19" r="3" fill="#e11d48" stroke="#000" stroke-width="1"/>
+                        <!-- Eyes (Red/ruby, sharp, Thorn Princess) -->
+                        <ellipse cx="42" cy="40" r="3.5" ry="3" fill="#be185d" stroke="#000" stroke-width="1"/>
+                        <ellipse cx="58" cy="40" r="3.5" ry="3" fill="#be185d" stroke="#000" stroke-width="1"/>
+                        <path d="M38,36 Q42,33 46,36" stroke="#000" stroke-width="1.5" fill="none"/>
+                        <path d="M54,36 Q58,33 62,36" stroke="#000" stroke-width="1.5" fill="none"/>
+                        <!-- Mouth and blush -->
+                        <path d="M47,50 Q50,52 53,50" stroke="#000" stroke-width="1.5" fill="none"/>
+                        <ellipse cx="37" cy="46" r="3" ry="1.5" fill="#f43f5e" opacity="0.4"/>
+                        <ellipse cx="63" cy="46" r="3" ry="1.5" fill="#f43f5e" opacity="0.4"/>
+                        <!-- Black Halter Dress with Red internal lining and crisscross design -->
+                        <path d="M26,75 Q50,65 74,75 L70,92 L30,92 Z" fill="#111827" stroke="#000" stroke-width="2"/>
+                        <path d="M42,65 L50,75 L58,65" stroke="#be185d" stroke-width="2" fill="none"/>
+                        <line x1="38" y1="67" x2="62" y2="75" stroke="#000" stroke-width="2"/>
+                        <line x1="62" y1="67" x2="38" y2="75" stroke="#000" stroke-width="2"/>
+                    </svg>
+                    <div>
+                        <h4 class="font-black text-lg text-black">約兒・佛傑</h4>
+                        <span class="text-xs text-rose-500 font-bold">【殺手：睡美人】</span>
+                    </div>
+                </div>
+                <div class="speech-bubble-left p-3 text-xs text-slate-800 leading-relaxed">
+                    「如果只是普通的燃燒，會產生刺鼻的微塵和二氧化碳給居民添麻煩。所以……我會用我這雙短劍，將所有的硫與氮氧化物<b>徹底抹除淨化</b>（溫柔笑）。」
+                </div>
+            </div>
+            <div class="mt-4 text-xs font-mono text-rose-700 font-black">▶ 五重煙氣無情掃除</div>
+        </div>
+
+        <!-- Panel 3: Anya -->
+        <div class="manga-box manga-box-hover p-4 border-black relative overflow-hidden flex flex-col justify-between">
+            <div class="absolute top-0 right-0 bg-black text-white px-2 py-1 text-xs font-bold">PANEL 03</div>
+            <div>
+                <div class="flex items-center space-x-3 mb-3">
+                    <!-- Anya Forger SVG (Sakura pink hair, green eyes, cat smug smirk (𓁹‿𓁹), black conical ornaments, Eden Uniform with gold trim) -->
+                    <svg class="w-14 h-14 border-2 border-black bg-pink-50 rounded-full flex-shrink-0" viewBox="0 0 100 100">
+                        <circle cx="50" cy="50" r="46" fill="#fdf2f8" stroke="#000" stroke-width="2"/>
+                        <!-- Head -->
+                        <path d="M35,36 Q50,26 65,36 C68,48 62,60 50,62 C38,60 32,48 35,36 Z" fill="#edd6b1" stroke="#000" stroke-width="1.5"/>
+                        <!-- Hair (Light sweet pink, straight bangs, side locks) -->
+                        <path d="M26,36 Q34,14 50,18 Q66,14 74,36 C64,26 58,28 50,30 C42,28 36,26 26,36 Z" fill="#F592B3" stroke="#000" stroke-width="1.5"/>
+                        <path d="M27,36 L30,58 M73,36 L70,58" stroke="#F592B3" stroke-width="4.5" stroke-linecap="round"/>
+                        <!-- Conical Hair Ornaments (Eden black horns with gold trim) -->
+                        <polygon points="26,24 16,18 25,12" fill="#1e293b" stroke="#000" stroke-width="1.5"/>
+                        <polygon points="26,24 25,12 28,15" fill="#eab308" stroke="#000" stroke-width="1"/>
+                        <polygon points="74,24 84,18 75,12" fill="#1e293b" stroke="#000" stroke-width="1.5"/>
+                        <polygon points="74,24 75,12 72,15" fill="#eab308" stroke="#000" stroke-width="1"/>
+                        <!-- Smug Eyes (𓁹‿𓁹) -->
+                        <path d="M36,41 Q42,36 45,40" stroke="#000" stroke-width="2" fill="none" stroke-linecap="round"/>
+                        <path d="M55,40 Q58,36 64,41" stroke="#000" stroke-width="2" fill="none" stroke-linecap="round"/>
+                        <ellipse cx="41" cy="44" r="2.5" ry="1.5" fill="#10b981" stroke="#000" stroke-width="0.8"/>
+                        <ellipse cx="59" cy="44" r="2.5" ry="1.5" fill="#10b981" stroke="#000" stroke-width="0.8"/>
+                        <!-- Signature cat smirk mouth (𓁹‿𓁹) -->
+                        <path d="M43,51 Q49,56 55,51" stroke="#000" stroke-width="2.5" fill="none" stroke-linecap="round"/>
+                        <ellipse cx="36" cy="49" r="3" ry="1.5" fill="#f43f5e" opacity="0.4"/>
+                        <ellipse cx="64" cy="49" r="3" ry="1.5" fill="#f43f5e" opacity="0.4"/>
+                        <!-- Eden Uniform (Navy with gold embroidery collar) -->
+                        <path d="M28,75 L38,64 L50,66 L62,64 L72,75 L66,92 L34,92 Z" fill="#1f2937" stroke="#000" stroke-width="2"/>
+                        <path d="M38,64 Q50,68 62,64" stroke="#eab308" stroke-width="2.5" fill="none"/>
+                        <polygon points="50,66 46,75 54,75" fill="#dc2626"/>
+                    </svg>
+                    <div>
+                        <h4 class="font-black text-lg text-black">安妮亞・佛傑</h4>
+                        <span class="text-xs text-pink-500 font-bold">【超能力者：女兒】</span>
+                    </div>
+                </div>
+                <div class="speech-bubble-left p-3 text-xs text-slate-800 leading-relaxed">
+                    「安妮亞最喜歡會發光、碰碰撞撞的分子了！只要點一下畫面，就會產生好多高溫爆炸！父親，這就是發電廠的科學 <i>Waku Waku!</i> (𓁹‿𓁹)」
+                </div>
+            </div>
+            <div class="mt-4 text-xs font-mono text-pink-700 font-black">▶ 挖苦挖苦！大分子反應</div>
+        </div>
+
+        <!-- Panel 4: Bond -->
+        <div class="manga-box manga-box-hover p-4 border-black relative overflow-hidden flex flex-col justify-between">
+            <div class="absolute top-0 right-0 bg-black text-white px-2 py-1 text-xs font-bold">PANEL 04</div>
+            <div>
+                <div class="flex items-center space-x-3 mb-3">
+                    <!-- Bond Forger SVG (Fluffy white Great Pyrenees shape, tiny black eyes, black bowtie collar, distinct black socks/paws) -->
+                    <svg class="w-14 h-14 border-2 border-black bg-slate-100 rounded-full flex-shrink-0" viewBox="0 0 100 100">
+                        <circle cx="50" cy="50" r="46" fill="#ffffff" stroke="#000" stroke-width="2"/>
+                        <!-- Fluffy cheeks -->
+                        <path d="M22,50 Q16,68 34,74 Q50,80 66,74 Q84,68 78,50 Q75,32 50,30 Q25,32 22,50 Z" fill="#ffffff" stroke="#000" stroke-width="2"/>
+                        <path d="M24,34 Q15,40 24,55" fill="none" stroke="#000" stroke-width="1.5"/>
+                        <path d="M76,34 Q85,40 76,55" fill="none" stroke="#000" stroke-width="1.5"/>
+                        <!-- Eyes & Nose -->
+                        <circle cx="42" cy="46" r="2.5" fill="#111827"/>
+                        <circle cx="58" cy="46" r="2.5" fill="#111827"/>
+                        <ellipse cx="50" cy="52" r="5" ry="3" fill="#111827"/>
+                        <path d="M50,55 L50,60 Q47,62 45,60 M50,60 Q53,62 55,60" stroke="#000" stroke-width="1.5" fill="none"/>
+                        <!-- Bowtie Collar -->
+                        <path d="M36,73 Q50,80 64,73" stroke="#dc2626" stroke-width="3" fill="none"/>
+                        <polygon points="46,72 54,72 50,78" fill="#111827" stroke="#000" stroke-width="1"/>
+                        <polygon points="46,84 54,84 50,78" fill="#111827" stroke="#000" stroke-width="1"/>
+                        <!-- Black Paw representation (Distinctly black socks/paws) -->
+                        <path d="M40,86 Q50,82 60,86 L58,96 L42,96 Z" fill="#111827" stroke="#000" stroke-width="1.5"/>
+                    </svg>
+                    <div>
+                        <h4 class="font-black text-lg text-black">彭德・佛傑</h4>
+                        <span class="text-xs text-sky-500 font-bold">【預知能力狗】</span>
+                    </div>
+                </div>
+                <div class="speech-bubble-left p-3 text-xs text-slate-800 leading-relaxed">
+                    「波夫！(汪！)……（彭德的腦中，預見了 2050 年無排放的未來。那是無黑煙、只有大氣中的<b>綠色氫能與氨能</b>在運作的超安全電網！）」
+                </div>
+            </div>
+            <div class="mt-4 text-xs font-mono text-sky-700 font-black">▶ 預見 2050 淨零碳排</div>
+        </div>
+    </div>
+</section>
+
+<!-- MAIN BODY -->
+<main class="flex-grow max-w-7xl w-full mx-auto px-4 sm:px-6 lg:px-8 py-4 space-y-12">
+
+    <section id="combustion-section" class="scroll-mt-24">
+        <div class="manga-box p-6 bg-white border-black relative overflow-hidden">
+            <!-- 速度線背景飾條 -->
+            <div class="absolute inset-y-0 right-0 w-24 speed-lines pointer-events-none opacity-40"></div>
+            
+            <div class="grid grid-cols-1 lg:grid-cols-12 gap-8 items-start">
+                <div class="lg:col-span-5 space-y-6">
+                    <div class="space-y-2">
+                        <div class="flex items-center space-x-2">
+                            <span class="px-3 py-1 bg-black text-white font-black text-lg skew-x-[-6deg]">第 01 幕</span>
+                            <h2 class="text-2xl md:text-3xl font-black text-black">微觀化學燃燒與大爆炸！</h2>
+                        </div>
+                        <p class="text-xs text-slate-600 font-bold tracking-widest uppercase font-mono">CH4 / CO2 MOLECULAR ENGAGEMENT</p>
+                    </div>
+
+                    <p class="text-slate-800 leading-relaxed text-sm font-bold">
+                        火力發電的第一步就是<b>「把燃料的化學能轉成熱能」</b>！在極高溫的爐膛內，燃料分子與氧氣分子發生了每秒數億次的劇烈碰撞！
+                    </p>
+                    
+                    <div class="p-4 rounded-xl border-3 border-black bg-yellow-50 space-y-3 shadow-[3px_3px_0px_0px_rgba(0,0,0,1)]">
+                        <div class="text-xs text-black font-black uppercase tracking-wider">★ 安妮亞的重點抄寫小抄：</div>
+                        <div class="py-1 text-slate-800 font-mono text-xs overflow-x-auto space-y-1 bg-white p-2.5 border-2 border-black rounded">
+                            <div class="font-bold text-pink-600">① 天然氣 (甲烷 CH4)：</div>
+                            <div>CH₄ + 2O₂ → CO₂ + 2H₂O + 熱量 (890 kJ/mol)</div>
+                            <div class="font-bold text-amber-700 mt-2">② 燃煤發電 (主成分碳 C)：</div>
+                            <div>C + O₂ → CO₂ + 熱量 (394 kJ/mol)</div>
+                        </div>
+                        <p class="text-xs text-slate-700 leading-relaxed font-bold">
+                            安妮亞讀心筆記：天然氣產生的二氧化碳，足足比燃煤<b>少了大約 45%</b>。所以爸爸（黃昏）才說天然氣是減碳作戰的核心橋樑！
+                        </p>
+                    </div>
+
+                    <!-- 洛伊德的特務指導 -->
+                    <div class="p-4 rounded-xl border-3 border-black bg-emerald-50 text-xs text-slate-800 space-y-2">
+                        <h4 class="font-bold text-emerald-800 flex items-center gap-1">🕵️‍♂️ 黃昏的特務報告：碳捕集與封存 (CCUS)</h4>
+                        <p class="leading-relaxed font-bold">
+                            光是少排碳還不夠，我們還要把高濃度的 CO<sub>2</sub> 在煙道尾端以「胺類溶劑」吸收、進行加壓液化，埋入地底深層的鹽水層（地質封存），這就是實現煙囪零排放的最後防線。
+                        </p>
+                    </div>
+                </div>
+
+                <!-- 模擬器區域 -->
+                <div class="lg:col-span-7 manga-box p-6 bg-amber-50 border-black relative overflow-hidden">
+                    <div class="flex flex-col sm:flex-row justify-between items-start sm:items-center pb-4 mb-4 border-b-2 border-black gap-2">
+                        <div>
+                            <span class="px-2 py-0.5 text-xs font-black bg-pink-400 text-black border-2 border-black rounded">WAKU WAKU SIMULATOR</span>
+                            <h3 class="text-xl font-black text-black mt-1">微觀燃燒分子碰撞模擬爐</h3>
+                        </div>
+                        <!-- 安妮亞表情回饋 -->
+                        <div class="px-3 py-1 border-2 border-black bg-white rounded-lg flex items-center gap-2">
+                            <span class="text-xs font-bold text-slate-700">安妮亞的表情：</span>
+                            <span id="anya-status-emoji" class="font-black text-base text-pink-600">𓁹‿𓁹 (呵)</span>
+                        </div>
+                    </div>
+
+                    <div class="grid grid-cols-1 md:grid-cols-12 gap-4">
+                        <!-- 左側控制 -->
+                        <div class="md:col-span-4 space-y-4 bg-white p-4 rounded-xl border-3 border-black">
+                            <div>
+                                <span class="block text-black font-black mb-1.5 text-xs">選擇反應燃料種類：</span>
+                                <div class="grid grid-cols-2 gap-2">
+                                    <button type="button" id="btn-fuel-coal" class="py-1.5 rounded-lg text-xs font-black border-2 border-black bg-amber-300 text-black shadow-[2px_2px_0px_0px_#000] active:translate-y-[1px]">高熱值煤</button>
+                                    <button type="button" id="btn-fuel-gas" class="py-1.5 rounded-lg text-xs font-bold border-2 border-black bg-slate-100 text-slate-600 shadow-[2px_2px_0px_0px_#000] active:translate-y-[1px]">液化天然氣</button>
+                                </div>
+                            </div>
+
+                            <div>
+                                <label class="block text-black font-black mb-1 flex justify-between text-xs">
+                                    <span>胺液碳捕集率 (CCS)：</span>
+                                    <span class="text-emerald-700 font-bold" id="ccs-efficiency-val">50%</span>
+                                </label>
+                                <input id="ccs-efficiency-slider" type="range" min="0" max="100" value="50" class="w-full h-2 bg-slate-200 border-2 border-black rounded-lg appearance-none cursor-pointer accent-black">
+                            </div>
+
+                            <div class="pt-2 border-t-2 border-slate-200 space-y-2 text-xs font-bold text-slate-700">
+                                <div class="flex justify-between items-center"><span>鍋爐爐膛溫度:</span><span class="font-mono text-pink-600" id="boiler-temp">1400 °C</span></div>
+                                <div class="flex justify-between items-center"><span>已產出發電功:</span><span class="font-mono text-emerald-700" id="power-counter">0 MWh</span></div>
+                                <div class="flex justify-between items-center"><span>尾煙碳逃逸率:</span><span class="font-mono text-red-600" id="emission-rate">50.0 %</span></div>
+                            </div>
+
+                            <div class="pt-2 border-t-2 border-slate-200 space-y-2">
+                                <button type="button" id="btn-inject-fuel" class="w-full py-2 bg-pink-400 hover:bg-pink-300 text-black font-black border-2 border-black rounded-xl transition-all shadow-[2px_2px_0px_0px_#000] active:translate-y-[1px] text-xs">
+                                    🚀 注入高壓燃料與氧分子！
+                                </button>
+                                <button type="button" id="btn-clear-molecules" class="w-full py-1.5 bg-slate-100 hover:bg-slate-200 text-slate-700 font-bold border-2 border-black rounded-xl text-xs">
+                                    重置爐膛環境
+                                </button>
+                            </div>
+                        </div>
+
+                        <!-- 右側 Canvas 畫布 -->
+                        <div class="md:col-span-8 relative bg-[#121620] rounded-xl overflow-hidden border-3 border-black shadow-[3px_3px_0px_0px_rgba(0,0,0,1)]" style="height: 340px;">
+                            <canvas id="combustionCanvas" class="w-full h-full block cursor-pointer"></canvas>
+                            
+                            <!-- 二氧化碳吸收格柵視覺引導 -->
+                            <div id="ccs-absorber-graphic" class="absolute top-0 left-0 right-0 bg-emerald-500/10 border-b-4 border-emerald-400 flex justify-around pointer-events-none transition-all duration-200" style="height: 20%;">
+                                <div class="w-1.5 h-full bg-emerald-400/30"></div>
+                                <div class="w-1.5 h-full bg-emerald-400/30"></div>
+                                <div class="w-1.5 h-full bg-emerald-400/30"></div>
+                                <div class="w-1.5 h-full bg-emerald-400/30"></div>
+                                <div class="w-1.5 h-full bg-emerald-400/30"></div>
+                            </div>
+                            <div class="absolute bottom-2 left-2 bg-black/80 px-2.5 py-1 text-[10px] text-white font-mono rounded">
+                                分子總數: <span id="hud-molecules" class="text-pink-400 font-bold">0</span> | MEA 吸附區 ↑
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <section id="barrier-section" class="scroll-mt-24">
+        <div class="text-center max-w-3xl mx-auto space-y-3 mb-8">
+            <div class="inline-flex items-center space-x-2 px-3 py-1 bg-red-600 text-white border-2 border-black font-black text-sm uppercase rotate-[1deg] shadow-[2px_2px_0px_0px_#000]">
+                <span>約兒的除塵美學</span>
+            </div>
+            <h2 class="text-3xl font-black text-black">尾氣無情抹除：火力發電超低排放五重關卡</h2>
+            <p class="text-slate-700 text-sm font-bold">「要溫柔而徹底地，把有害顆粒與酸性氣體通通抹殺掉喔！」</p>
+        </div>
+
+        <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-5 gap-4">
+            <!-- Barrier 1 -->
+            <div class="manga-box manga-box-hover p-4 border-black relative bg-white">
+                <div class="text-3xl font-black text-slate-300 absolute top-2 right-2 font-mono">01</div>
+                <h3 class="text-base font-black text-black mb-2 border-b-2 border-black pb-1">① Low-NOx 燃燒器</h3>
+                <p class="text-xs text-slate-700 leading-relaxed font-bold">
+                    在爐膛內部「源頭控氧、分級送風」，精準壓制燃燒火焰的最高溫度，不給空氣中的氮氣發生高溫氧化的機會！從源頭遏止有害氮氧化物。
+                </p>
+            </div>
+            <!-- Barrier 2 -->
+            <div class="manga-box manga-box-hover p-4 border-black relative bg-white">
+                <div class="text-3xl font-black text-slate-300 absolute top-2 right-2 font-mono">02</div>
+                <h3 class="text-base font-black text-black mb-2 border-b-2 border-black pb-1">② SCR 觸媒脫硝</h3>
+                <p class="text-xs text-slate-700 leading-relaxed font-bold">
+                    在煙道中注入氨水 (NH<sub>3</sub>)，利用鈦釩金屬催化板，將劇毒的 NO<sub>x</sub> 迅速化解還原為對人體大氣完全無害的<b>氮氣與水蒸氣</b>！
+                </p>
+            </div>
+            <!-- Barrier 3 -->
+            <div class="manga-box manga-box-hover p-4 border-black relative bg-white">
+                <div class="text-3xl font-black text-slate-300 absolute top-2 right-2 font-mono">03</div>
+                <h3 class="text-base font-black text-black mb-2 border-b-2 border-black pb-1">③ EP 靜電集塵器</h3>
+                <p class="text-xs text-slate-700 leading-relaxed font-bold">
+                    釋放數萬伏特的直流高壓電，讓漫天飛舞的微塵飛灰微粒帶上負電，隨即被帶正電的龐大集塵板牢牢吸住，集塵率高達 <b>99.9%</b>！
+                </p>
+            </div>
+            <!-- Barrier 4 -->
+            <div class="manga-box manga-box-hover p-4 border-black relative bg-white">
+                <div class="text-3xl font-black text-slate-300 absolute top-2 right-2 font-mono">04</div>
+                <h3 class="text-base font-black text-black mb-2 border-b-2 border-black pb-1">④ FGD 排煙脫硫</h3>
+                <p class="text-xs text-slate-700 leading-relaxed font-bold">
+                    把酸性的二氧化硫（SO<sub>2</sub>）引進巨大的洗滌塔，用鹼性的石灰石泥漿高壓噴淋進行酸鹼中和，最後固化轉化成有用的石膏副產品。
+                </p>
+            </div>
+            <!-- Barrier 5 -->
+            <div class="manga-box manga-box-hover p-4 border-black relative bg-white">
+                <div class="text-3xl font-black text-slate-300 absolute top-2 right-2 font-mono">05</div>
+                <h3 class="text-base font-black text-black mb-2 border-b-2 border-black pb-1">⑤ CCUS 終極碳捕集</h3>
+                <p class="text-xs text-slate-700 leading-relaxed font-bold">
+                    將最終尾氣導通進胺液吸收塔，化學吸附二氧化碳，再生釋放後加壓送入深部地質構造，完成火力發電綠色零碳化的究極拼圖！
+                </p>
+            </div>
+        </div>
+    </section>
+
+    <section id="thermo-section" class="scroll-mt-24">
+        <div class="text-center max-w-3xl mx-auto space-y-3 mb-8">
+            <div class="inline-flex items-center space-x-2 px-3 py-1 bg-emerald-700 text-white border-2 border-black font-black text-sm uppercase rotate-[-1deg] shadow-[2px_2px_0px_0px_#000]">
+                <span>黃昏的精準算計</span>
+            </div>
+            <h2 class="text-3xl font-black text-black">雙重熱力工藝：發電廠實體結構藍圖</h2>
+            <p class="text-slate-700 text-sm font-bold">點選切換熱力循環！滑鼠懸停於線路與標籤上，即可看見對應之<b>發電廠鋼結構塔、汽輪機葉片、電網發電機、淨化反應箱、冷凝器與經典大煙囪結構</b>。</p>
+        </div>
+
+        <div class="manga-box overflow-hidden bg-white border-black">
+            <!-- 漫畫式頁籤 -->
+            <div class="flex border-b-4 border-black font-black text-sm">
+                <button type="button" id="tab-usc" class="flex-1 py-4 text-center bg-yellow-300 text-black border-r-4 border-black flex justify-center items-center space-x-2">
+                    <span>⚡ 超超臨界燃煤 (USC) 發電系統</span>
+                </button>
+                <button type="button" id="tab-ngcc" class="flex-1 py-4 text-center bg-white text-slate-500 hover:text-black flex justify-center items-center space-x-2">
+                    <span>🌀 天然氣複循環 (NGCC) 發電系統</span>
+                </button>
+            </div>
+
+            <div class="p-4 md:p-6 grid grid-cols-1 lg:grid-cols-12 gap-6">
+                <!-- 左側熱力流體動態圖 -->
+                <div class="lg:col-span-8 bg-[#0b1a2a] rounded-xl overflow-hidden border-3 border-black p-2 relative shadow-[3px_3px_0px_0px_#000]">
+                    <div class="absolute top-2 left-2 z-10 bg-black/90 border-2 border-yellow-300 px-3 py-1 rounded text-xs flex items-center space-x-2">
+                        <span class="w-2.5 h-2.5 rounded-full bg-yellow-300 animate-ping"></span>
+                        <span class="font-black text-yellow-300 font-mono tracking-wider" id="thermo-visualizer-title">USC 超超臨界動態工藝藍圖</span>
+                    </div>
+                    <!-- 高強度畫布 -->
+                    <canvas id="thermoCanvas" class="w-full block bg-[#0b1a2a]" style="min-height: 480px;"></canvas>
+                </div>
+
+                <!-- 右側特務解密看板 -->
+                <div class="lg:col-span-4 flex flex-col justify-between space-y-4">
+                    <div class="bg-amber-50 border-3 border-black rounded-xl p-4 space-y-3 relative overflow-hidden">
+                        <!-- 對話框形式 -->
+                        <div class="flex items-center space-x-2 border-b-2 border-black pb-2">
+                            <span class="w-3 h-3 rounded-full bg-black" id="info-node-status"></span>
+                            <h4 class="text-sm font-black text-black uppercase" id="info-node-name">滑鼠懸停組件探索</h4>
+                        </div>
+                        <p class="text-xs text-slate-800 leading-relaxed min-h-[140px]" id="info-node-desc">
+                            請在左側流程圖上移動滑鼠，觸碰任何管道、汽機、發電機或手繪標籤。我會在此為您解說該節點的運作機制、與傳統發電廠能效之差異。
+                        </p>
+                    </div>
+
+                    <div class="space-y-3 flex-grow text-xs">
+                        <!-- USC 簡介 -->
+                        <div id="thermo-info-usc" class="p-4 border-3 border-black bg-white rounded-xl space-y-2">
+                            <span class="font-black text-pink-600 uppercase font-mono">USC TECHNOLOGY OVERVIEW</span>
+                            <p class="text-slate-700 leading-relaxed font-bold">
+                                <b>超超臨界 (Ultra-Supercritical)：</b> 指主蒸汽壓力高達 28 MPa 以上、溫度在 580 °C 以上的狀態。在這種超臨界狀態下，水會瞬間直接汽化而不產生沸騰氣泡，使熱轉換效率逼近 45% 的物理極限！
+                            </p>
+                        </div>
+                        <!-- NGCC 簡介 -->
+                        <div id="thermo-info-ngcc" class="p-4 border-3 border-black bg-white rounded-xl space-y-2 hidden">
+                            <span class="font-black text-emerald-700 uppercase font-mono">NGCC TECHNOLOGY OVERVIEW</span>
+                            <p class="text-slate-700 leading-relaxed font-bold">
+                                <b>天然氣複循環 (NGCC)：</b> 將「氣渦輪發電（布雷頓循環）」與「蒸汽發電（朗肯循環）」串聯。先燃燒天然氣驅動高溫氣機，再用其 600°C 尾氣熱量二次燒水產生蒸汽發電，總能效一舉突破 60%！
+                            </p>
+                        </div>
+                    </div>
+
+                    <!-- 遙測數據 -->
+                    <div class="bg-black text-white p-4 rounded-xl border-2 border-black space-y-2">
+                        <div class="flex justify-between items-center text-[10px] uppercase font-mono text-slate-400">
+                            <span>OPERATIONAL TELEMETRY LOG</span>
+                            <span class="text-yellow-300 font-bold">REAL-TIME FEED</span>
+                        </div>
+                        <div class="grid grid-cols-3 gap-2 text-center">
+                            <div class="p-1.5 bg-slate-900 border border-slate-700 rounded"><span class="text-[9px] text-slate-400 block">蒸氣壓力</span><span class="font-black text-yellow-300 text-xs font-mono" id="stat-pressure">~28.5 MPa</span></div>
+                            <div class="p-1.5 bg-slate-900 border border-slate-700 rounded"><span class="text-[9px] text-slate-400 block">主汽溫度</span><span class="font-black text-yellow-300 text-xs font-mono" id="stat-temp">~600 °C</span></div>
+                            <div class="p-1.5 bg-slate-900 border border-slate-700 rounded"><span class="text-[9px] text-slate-400 block">熱轉換能效</span><span class="font-black text-yellow-300 text-xs font-mono" id="stat-eff">~44.5 %</span></div>
+                        </div>
+                        <div class="relative h-10 bg-slate-950 rounded overflow-hidden border border-slate-800">
+                            <canvas id="telemetryCanvas" class="w-full h-full block"></canvas>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <section id="taiwan-section" class="scroll-mt-24">
+        <div class="manga-box p-6 bg-white border-black relative">
+            <div class="absolute inset-y-0 left-0 w-16 speed-lines pointer-events-none opacity-20"></div>
+
+            <div class="flex flex-col md:flex-row justify-between items-start md:items-end gap-4 border-b-4 border-black pb-4 mb-6">
+                <div>
+                    <div class="flex items-center space-x-2">
+                        <span class="px-3 py-1 bg-black text-white font-black text-lg skew-x-[-6deg]">第 02 幕</span>
+                        <h2 class="text-2xl md:text-3xl font-black text-black">台灣八大主力火力發電廠部署雷達</h2>
+                    </div>
+                    <p class="text-slate-700 text-sm font-bold mt-1">點擊地圖上的雷達信號標，查閱台灣八大發電廠的轉型、空污防治與綠能混燒戰略。</p>
+                </div>
+                <div class="flex flex-wrap gap-2 text-xs font-bold font-mono">
+                    <span class="px-2.5 py-1 bg-amber-200 border-2 border-black rounded text-black">● 燃煤 / 超超臨界 (USC)</span>
+                    <span class="px-2.5 py-1 bg-sky-200 border-2 border-black rounded text-black">● 燃氣複循環 (NGCC)</span>
+                </div>
+            </div>
+
+            <div class="grid grid-cols-1 lg:grid-cols-12 gap-6 items-stretch">
+                <!-- 左側 GIS 地圖 -->
+                <div class="lg:col-span-5 bg-amber-50 border-3 border-black rounded-xl p-4 flex flex-col justify-between shadow-[3px_3px_0px_0px_#000]">
+                    <div class="flex justify-between items-center mb-2">
+                        <span class="px-2 py-0.5 text-xs font-black bg-black text-yellow-300 rounded uppercase font-mono">GRID TRACKING</span>
+                        <span class="text-xs text-slate-700 font-bold">TAIWAN GEOGRAPHIC GIS</span>
+                    </div>
+
+                    <div class="relative rounded-xl overflow-hidden border-3 border-black shadow-inner my-2" style="height: 420px;">
+                        <div class="absolute top-2 left-2 z-[1000] flex flex-col space-y-1">
+                            <button type="button" id="btn-zoom-in" class="w-8 h-8 bg-white hover:bg-slate-100 text-black font-black text-lg rounded-lg border-2 border-black shadow-[2px_2px_0px_0px_#000] flex items-center justify-center">+</button>
+                            <button type="button" id="btn-zoom-out" class="w-8 h-8 bg-white hover:bg-slate-100 text-black font-black text-lg rounded-lg border-2 border-black shadow-[2px_2px_0px_0px_#000] flex items-center justify-center">-</button>
+                        </div>
+                        <div id="taiwanMap" class="w-full h-full"></div>
+                    </div>
+
+                    <!-- 電廠快速熱鍵 -->
+                    <div class="grid grid-cols-4 gap-1.5 pt-2">
+                        <button type="button" id="map-btn-taichung" class="py-1.5 rounded bg-slate-100 hover:bg-slate-200 text-[11px] font-black border-2 border-black">台中發電廠</button>
+                        <button type="button" id="map-btn-hsinta" class="py-1.5 rounded bg-slate-100 hover:bg-slate-200 text-[11px] font-black border-2 border-black">興達發電廠</button>
+                        <button type="button" id="map-btn-tatan" class="py-1.5 rounded bg-slate-100 hover:bg-slate-200 text-[11px] font-black border-2 border-black">大潭發電廠</button>
+                        <button type="button" id="map-btn-talin" class="py-1.5 rounded bg-slate-100 hover:bg-slate-200 text-[11px] font-black border-2 border-black">大林發電廠</button>
+                        <button type="button" id="map-btn-linkou" class="py-1.5 rounded bg-slate-100 hover:bg-slate-200 text-[11px] font-black border-2 border-black">林口發電廠</button>
+                        <button type="button" id="map-btn-tunghsiao" class="py-1.5 rounded bg-slate-100 hover:bg-slate-200 text-[11px] font-black border-2 border-black">通霄發電廠</button>
+                        <button type="button" id="map-btn-hsiehho" class="py-1.5 rounded bg-slate-100 hover:bg-slate-200 text-[11px] font-black border-2 border-black">協和發電廠</button>
+                        <button type="button" id="map-btn-mailiao" class="py-1.5 rounded bg-slate-100 hover:bg-slate-200 text-[11px] font-black border-2 border-black">麥寮發電廠</button>
+                    </div>
+                </div>
+
+                <!-- 右側情報詳情 -->
+                <div class="lg:col-span-7 manga-box p-6 bg-white border-black flex flex-col justify-between">
+                    <div class="space-y-4">
+                        <div class="flex flex-wrap justify-between items-start gap-2 pb-4 border-b-2 border-black">
+                            <div>
+                                <span id="plant-loc-label" class="text-xs text-slate-500 font-bold block">偵監目標定位中...</span>
+                                <h3 id="plant-title-display" class="text-2xl font-black text-black mt-1">電廠載入中</h3>
+                            </div>
+                            <span id="plant-status-badge" class="px-3 py-1 border-2 border-black text-xs font-black rounded-lg">狀態</span>
+                        </div>
+
+                        <!-- 基礎參數 -->
+                        <div class="grid grid-cols-3 gap-2 text-xs font-bold bg-slate-50 p-3 rounded-lg border-2 border-black">
+                            <div><span class="text-slate-500 block text-[10px] mb-0.5">機組型式</span><span id="stat-val-reactor" class="text-black">亞臨界 / 超臨界發電</span></div>
+                            <div><span class="text-slate-500 block text-[10px] mb-0.5">主燃料類型</span><span id="stat-val-containment" class="text-black">煙煤與次煙煤</span></div>
+                            <div><span class="text-slate-500 block text-[10px] mb-0.5">裝置總容量</span><span id="stat-val-power" class="text-black">-- 兆瓦</span></div>
+                        </div>
+
+                        <div class="space-y-3 text-xs leading-relaxed text-slate-800">
+                            <p id="plant-history-desc">載入歷史資訊與電網貢獻...</p>
+                            
+                            <!-- 警示/轉型焦點區 -->
+                            <div class="p-3 bg-rose-50 border-2 border-black rounded-xl space-y-1">
+                                <span id="plant-warn-title" class="font-black text-rose-700 block text-xs">⚠️ 轉型衝突焦點</span>
+                                <p id="plant-warn-desc" class="text-slate-700 font-bold">正在獲取本區域轉型策略與空污對抗情報...</p>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- 下方統計圖 -->
+                    <div id="plant-analytic-section" class="mt-4 pt-4 border-t-2 border-slate-200">
+                        <span class="text-[10px] text-slate-500 font-black block uppercase mb-1.5">★ 該廠運轉效益診斷圖：</span>
+                        <div id="plant-analytic-chart-container" class="bg-slate-50 rounded-lg p-3 border-2 border-black min-h-[60px] flex items-center"></div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <section id="future-section" class="scroll-mt-24">
+        <div class="text-center max-w-3xl mx-auto space-y-3 mb-8">
+            <div class="inline-flex items-center space-x-2 px-3 py-1 bg-pink-500 text-black border-2 border-black font-black text-sm uppercase rotate-[1deg] shadow-[2px_2px_0px_0px_#000]">
+                <span>彭德的未來視</span>
+            </div>
+            <h2 class="text-3xl font-black text-black">未來無碳電力：氫氣與氨氣混燒測試</h2>
+            <p class="text-slate-700 text-sm font-bold">「波夫！預見了不含二氧化碳、完全綠色無黑煙的福爾摩沙電網未來！」</p>
+        </div>
+
+        <div class="manga-box overflow-hidden bg-white border-black">
+            <div class="flex flex-col sm:flex-row border-b-4 border-black text-xs font-black">
+                <button type="button" id="future-tab-hydrogen" class="flex-1 py-3 text-center bg-yellow-300 text-black border-r-4 border-black flex justify-center items-center space-x-2">
+                    <span>🧪 ① 燃氣機組混燒氫氣 (H2)</span>
+                </button>
+                <button type="button" id="future-tab-ammonia" class="flex-1 py-3 text-center bg-white text-slate-500 hover:text-black border-r-4 border-black flex justify-center items-center space-x-2">
+                    <span>🌾 ② 燃煤機組混燒氨氣 (NH3)</span>
+                </button>
+                <button type="button" id="future-tab-ccs-adv" class="flex-1 py-3 text-center bg-white text-slate-500 hover:text-black flex justify-center items-center space-x-2">
+                    <span>🏢 ③ 先進胺法碳捕捉</span>
+                </button>
+            </div>
+
+            <div class="p-4 md:p-6 grid grid-cols-1 lg:grid-cols-12 gap-6">
+                <!-- 左側未來模擬 Canvas -->
+                <div class="lg:col-span-7 bg-[#050e18] rounded-xl overflow-hidden border-3 border-black p-2 relative flex flex-col justify-between shadow-[3px_3px_0px_0px_#000]">
+                    <div class="absolute top-2 left-2 z-10 bg-black/90 border-2 border-pink-400 px-3 py-1 rounded text-xs flex items-center space-x-2">
+                        <span class="w-2.5 h-2.5 rounded-full bg-pink-400 animate-ping"></span>
+                        <span class="font-black text-pink-400 font-mono tracking-widest" id="future-visualizer-title">混氫氣渦輪轉軸高速運行</span>
+                    </div>
+                    
+                    <canvas id="futureCanvas" class="w-full flex-grow block bg-[#050e18] rounded-lg" style="height: 280px;"></canvas>
+                    
+                    <!-- 快速互動面板 -->
+                    <div class="mt-2 p-3 bg-black rounded-lg border border-slate-800 flex flex-wrap justify-between items-center gap-2">
+                        <div class="text-[11px] text-slate-300 font-bold">
+                            運行參數回傳：<span id="future-hud-stats" class="text-yellow-300 font-mono font-bold">氫氣混燒比: 20% | CO2 排放減幅: 7%</span>
+                        </div>
+                        <div class="flex space-x-2 relative z-50">
+                            <button type="button" id="future-btn-action" class="px-3 py-1.5 bg-pink-400 hover:bg-pink-300 text-black font-black rounded border-2 border-black text-xs transition-colors">
+                                提升混燒比至50%！
+                            </button>
+                            <button type="button" id="future-btn-reset" class="px-2.5 py-1.5 bg-slate-800 hover:bg-slate-700 text-white font-bold rounded border-2 border-slate-600 text-xs transition-colors">
+                                回歸標準
+                            </button>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- 右側特務與彭德對談區 -->
+                <div class="lg:col-span-5 flex flex-col justify-between space-y-4">
+                    <div class="space-y-3">
+                        <div id="future-info-hydrogen" class="p-4 border-3 border-black bg-yellow-50 rounded-xl space-y-2">
+                            <span class="inline-flex px-2 py-0.5 text-[9px] font-black bg-pink-400 text-black border border-black rounded">H2 COMBUSTION SYSTEM</span>
+                            <h3 class="text-lg font-black text-black">氣渦輪機組 混燒/專燒氫氣 🚀</h3>
+                            <p class="text-xs text-slate-700 leading-relaxed font-bold">
+                                氫氣燃燒只會產生<b>無害的水蒸氣 (H<sub>2</sub>O)</b>！不過因為氫氣燃燒速度快了甲烷5倍，稍有不慎容易發生「回火」與局部超高溫。目前黃昏與科學家們研發了專用的多噴嘴 DLN 燃燒器，可以安全進行混燒，踏向全氫氣零碳發電之路。
+                            </p>
+                        </div>
+                        <div id="future-info-ammonia" class="p-4 border-3 border-black bg-purple-50 rounded-xl space-y-2 hidden">
+                            <span class="inline-flex px-2 py-0.5 text-[9px] font-black bg-purple-500 text-white border border-black rounded">NH3 AMMONIA CO-FIRING</span>
+                            <h3 class="text-lg font-black text-black">燃煤汽力發電機組 混燒氨氣 🌾</h3>
+                            <p class="text-xs text-slate-700 leading-relaxed font-bold">
+                                用液態氨（NH<sub>3</sub>）分子中不含碳原子，比超低溫液態氫（-253°C）更容易在大氣環境下壓加壓液化儲存運送。直接將氨氣注入傳統燃煤鍋爐混燒，是老舊火力廠最省經費的減煤轉型綠能手段。
+                            </p>
+                        </div>
+                        <div id="future-info-ccs-adv" class="p-4 border-3 border-black bg-emerald-50 rounded-xl space-y-2 hidden">
+                            <span class="inline-flex px-2 py-0.5 text-[9px] font-black bg-emerald-500 text-white border border-black rounded">ADVANCED HEAT INTEGRATION</span>
+                            <h3 class="text-lg font-black text-black">先進胺法化學吸收熱整合 🏢</h3>
+                            <p class="text-xs text-slate-700 leading-relaxed font-bold">
+                                傳統碳捕捉非常消耗蒸汽熱能。黃昏特務室與台電規劃將發電廠汽機排出的超低壓蒸汽直接輸送給碳捕捉再生塔，進行高度熱整合，大幅度降低額外能耗！
+                            </p>
+                        </div>
+                    </div>
+
+                    <!-- 即時特務遙測 -->
+                    <div class="p-4 bg-slate-900 text-white border-2 border-black rounded-xl space-y-2 text-xs">
+                        <div class="flex justify-between items-center"><span class="text-[10px] text-slate-400 uppercase">FUTURE LAB SIMULATOR STATUS</span><span id="future-telemetry-pill" class="text-pink-400 font-bold">氫氣注入正常</span></div>
+                        <div class="grid grid-cols-2 gap-4">
+                            <div class="p-2 bg-slate-950 rounded border border-slate-800"><span class="text-[9px] text-slate-500 block" id="lbl-fut-telemetry-1">燃氣噴嘴溫度</span><span class="font-black text-yellow-300 font-mono text-sm" id="val-fut-telemetry-1">~1430 °C</span></div>
+                            <div class="p-2 bg-slate-950 rounded border border-slate-800"><span class="text-[9px] text-slate-500 block" id="lbl-fut-telemetry-2">反應安全度</span><span class="font-black text-emerald-400 font-mono text-sm" id="val-fut-telemetry-2">運轉穩定</span></div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </section>
+</main>
+
+<!-- FOOTER -->
+<footer class="bg-black text-white border-t-4 border-black py-10 mt-16 text-center text-xs">
+    <div class="max-w-7xl mx-auto px-4 space-y-4">
+        <p class="font-bold text-yellow-300 tracking-widest font-mono">⚡ OPERATION FORMOSA POWER GRID — ARCHIVE CONFIDENTIAL ⚡</p>
+        <p class="text-slate-400 max-w-2xl mx-auto leading-relaxed">
+            本教案所有物理模擬、分子熱撞擊常數、超超臨界熱力迴路、台灣主力電廠空污減排資訊，皆由西國特務機關 WISE 與電廠專家嚴謹校對。科普數據供大眾學術理解使用。
+        </p>
+        <p class="text-slate-600 font-mono">&copy; 2026 福爾摩沙電網維護計畫小組 & 間諜家家酒科學科普聯盟. All Rights Reserved.</p>
+    </div>
+</footer>
+
+<script>
+function bindPress(el, cb) {
+    if (!el) return;
+    let tapped = false;
+    el.addEventListener('touchstart', (e) => {
+        tapped = true;
+        if (e.cancelable) e.preventDefault();
+        cb(e);
+    }, { passive: false });
+    el.addEventListener('click', (e) => {
+        if (tapped) { tapped = false; return; }
+        cb(e);
+    });
+}
+
+function drawRoundedRect(ctx, x, y, width, height, radius) {
+    ctx.beginPath();
+    ctx.moveTo(x + radius, y);
+    ctx.lineTo(x + width - radius, y);
+    ctx.quadraticCurveTo(x + width, y, x + width, y + radius);
+    ctx.lineTo(x + width, y + height - radius);
+    ctx.quadraticCurveTo(x + width, y + height, x + width - radius, y + height);
+    ctx.lineTo(x + radius, y + height);
+    ctx.quadraticCurveTo(x, y + height, x, y + height - radius);
+    ctx.lineTo(x, y + radius);
+    ctx.quadraticCurveTo(x, y, x + radius, y);
+    ctx.closePath();
+}
+
+function scrollToSection(sectionId) {
+    const target = document.getElementById(sectionId);
+    if (target) {
+        const offset = 96; 
+        const bodyRect = document.body.getBoundingClientRect().top;
+        const targetRect = target.getBoundingClientRect().top;
+        const targetPosition = targetRect - bodyRect - offset;
+        
+        try {
+            window.scrollTo({ top: targetPosition, behavior: 'smooth' });
+        } catch (e) {
+            window.scrollTo(0, targetPosition);
+        }
+    }
+}
+
+function setupDPRCanvas(canvas, rectWidth, rectHeight) {
+    const dpr = window.devicePixelRatio || 1;
+    const w = rectWidth || canvas.clientWidth || 320;
+    const h = rectHeight || canvas.clientHeight || 180;
+    
+    canvas.width = w * dpr;
+    canvas.height = h * dpr;
+    canvas.style.width = w + 'px';
+    canvas.style.height = h + 'px';
+    
+    canvas.w = w;
+    canvas.h = h;
+    
+    const ctx = canvas.getContext('2d');
+    ctx.setTransform(1, 0, 0, 1, 0, 0); 
+    ctx.scale(dpr, dpr); 
+}
+
+function checkAndResizeCanvas(canvas, defaultHeight) {
+    const parent = canvas.parentElement;
+    if (!parent) return false;
+    const currentWidth = parent.clientWidth;
+    const currentHeight = defaultHeight || parent.clientHeight || 300;
+    
+    if (currentWidth > 0 && (canvas.w !== currentWidth || canvas.h !== currentHeight)) {
+        if (canvas.w && Math.abs(canvas.w - currentWidth) < 3 && Math.abs(canvas.h - currentHeight) < 3) {
+            return false;
+        }
+        setupDPRCanvas(canvas, currentWidth, currentHeight);
+        if (canvas.id === 'combustionCanvas') {
+            initMolecules();
+        }
+        return true;
+    }
+    return false;
+}
+
+// ==========================================
+// 音效合成引擎 (Web Audio)
+// ==========================================
+class SoundEngine {
+    constructor() { this.ctx = null; this.enabled = true; }
+    init() {
+        if (this.ctx) return;
+        try { 
+            const AudioContext = window.AudioContext || window.webkitAudioContext; 
+            this.ctx = new AudioContext(); 
+        } catch(e) { 
+            console.error("Web Audio not supported", e); 
+        }
+    }
+    playFlameBurn() {
+        if (!this.enabled) return; 
+        try {
+            this.init(); 
+            if (!this.ctx) return;
+            const osc = this.ctx.createOscillator(); const gain = this.ctx.createGain();
+            osc.type = 'sawtooth'; osc.frequency.setValueAtTime(120, this.ctx.currentTime); osc.frequency.exponentialRampToValueAtTime(30, this.ctx.currentTime + 0.4);
+            gain.gain.setValueAtTime(0.3, this.ctx.currentTime); gain.gain.exponentialRampToValueAtTime(0.001, this.ctx.currentTime + 0.4);
+            osc.connect(gain); gain.connect(this.ctx.destination);
+            osc.start(); osc.stop(this.ctx.currentTime + 0.5);
+        } catch (e) { console.warn(e); }
+    }
+    playGasJet() {
+        if (!this.enabled) return; 
+        try {
+            this.init(); 
+            if (!this.ctx) return;
+            const osc = this.ctx.createOscillator(); const gain = this.ctx.createGain();
+            osc.type = 'sine'; osc.frequency.setValueAtTime(350, this.ctx.currentTime); osc.frequency.exponentialRampToValueAtTime(800, this.ctx.currentTime + 0.2);
+            gain.gain.setValueAtTime(0.1, this.ctx.currentTime); gain.gain.exponentialRampToValueAtTime(0.001, this.ctx.currentTime + 0.2);
+            osc.connect(gain); gain.connect(this.ctx.destination); osc.start(); osc.stop(this.ctx.currentTime + 0.25);
+        } catch (e) { console.warn(e); }
+    }
+    playSirenAlert() {
+        if (!this.enabled) return; 
+        try {
+            this.init(); 
+            if (!this.ctx) return;
+            const osc = this.ctx.createOscillator(); const gain = this.ctx.createGain();
+            osc.type = 'triangle'; osc.frequency.setValueAtTime(300, this.ctx.currentTime); osc.frequency.linearRampToValueAtTime(150, this.ctx.currentTime + 0.4);
+            gain.gain.setValueAtTime(0.15, this.ctx.currentTime); gain.gain.exponentialRampToValueAtTime(0.001, this.ctx.currentTime + 0.4);
+            osc.connect(gain); gain.connect(this.ctx.destination); osc.start(); osc.stop(this.ctx.currentTime + 0.4);
+        } catch (e) { console.warn(e); }
+    }
+}
+const sound = new SoundEngine();
+const btnAudioToggle = document.getElementById('btn-audio-toggle');
+const iconOn = document.getElementById('audio-icon-on');
+const iconOff = document.getElementById('audio-icon-off');
+
+bindPress(btnAudioToggle, () => {
+    sound.init(); 
+    sound.enabled = !sound.enabled;
+    if (sound.enabled) { 
+        iconOn.classList.remove('hidden'); 
+        iconOff.classList.add('hidden'); 
+    } else { 
+        iconOn.classList.add('hidden'); 
+        iconOff.classList.remove('hidden'); 
+    }
+});
+
+// ==========================================
+// 1. COMBUSTION SIMULATOR (安妮亞反應爐)
+// ==========================================
+const combCanvas = document.getElementById('combustionCanvas');
+const combCtx = combCanvas.getContext('2d');
+const ccsSlider = document.getElementById('ccs-efficiency-slider');
+const ccsValDisp = document.getElementById('ccs-efficiency-val');
+const ccsAbsorberGraphic = document.getElementById('ccs-absorber-graphic');
+const powerCounterDisp = document.getElementById('power-counter');
+const boilerTempDisp = document.getElementById('boiler-temp');
+const emissionRateDisp = document.getElementById('emission-rate');
+const hudMoleculesDisp = document.getElementById('hud-molecules');
+const btnInject = document.getElementById('btn-inject-fuel');
+const btnClear = document.getElementById('btn-clear-molecules');
+const btnFuelCoal = document.getElementById('btn-fuel-coal');
+const btnFuelGas = document.getElementById('btn-fuel-gas');
+const anyaStatusEmoji = document.getElementById('anya-status-emoji');
+
+let molecules = [], sparkParticles = [], heatShockwaves = [], powerGenerated = 0, ccsEfficiency = 0.5;
+let selectedFuelType = 'COAL'; // COAL or GAS
+
+class Molecule {
+    constructor(x, y, type) {
+        this.x = x; this.y = y; this.type = type; // FUEL, OXYGEN, CO2, H2O, NOX
+        this.radius = type === 'FUEL' ? 11 : (type === 'OXYGEN' ? 9 : 10);
+        const speed = 2.6; const angle = Math.random() * Math.PI * 2;
+        this.vx = Math.cos(angle) * speed; this.vy = Math.sin(angle) * speed;
+        this.active = true;
+        this.trail = [];
+        this.maxTrailLen = 6;
+    }
+    update() {
+        this.trail.unshift({ x: this.x, y: this.y }); if (this.trail.length > this.maxTrailLen) this.trail.pop();
+        this.x += this.vx; this.y += this.vy;
+        if (this.x - this.radius < 0 || this.x + this.radius > combCanvas.w) { this.vx *= -1; this.x = Math.max(this.radius, Math.min(combCanvas.w - this.radius, this.x)); }
+        if (this.y - this.radius < 0 || this.y + this.radius > combCanvas.h) { this.vy *= -1; this.y = Math.max(this.radius, Math.min(combCanvas.h - this.radius, this.y)); }
+        
+        const absorberHeight = combCanvas.h * 0.20;
+        if (this.y < absorberHeight && this.type === 'CO2') {
+            if (Math.random() < ccsEfficiency) {
+                this.active = false; 
+                powerGenerated += 25; 
+                anyaStatusEmoji.innerText = "𓁹‿𓁹 (CCS捕獲！)";
+            }
+        }
+    }
+    draw() {
+        combCtx.save();
+        // 畫出手繪漫畫黑邊框
+        combCtx.beginPath();
+        combCtx.arc(this.x, this.y, this.radius, 0, Math.PI * 2);
+        combCtx.fillStyle = '#000000';
+        combCtx.fill();
+
+        combCtx.beginPath();
+        combCtx.arc(this.x, this.y, this.radius - 2, 0, Math.PI * 2);
+        combCtx.fillStyle = this.getColor();
+        combCtx.fill();
+
+        combCtx.fillStyle = '#000000'; combCtx.font = 'bold 11px "Share Tech Mono"'; combCtx.textBaseline = 'middle';
+        combCtx.textAlign = 'center'; 
+        combCtx.fillText(this.getLabel(), this.x, this.y + 0.5);
+        combCtx.restore();
+    }
+    getColor() {
+        if (this.type === 'FUEL') return '#fcd34d'; // Amber 黄
+        if (this.type === 'OXYGEN') return '#38bdf8'; // Blue 蓝
+        if (this.type === 'CO2') return '#f87171'; // Red 红
+        if (this.type === 'H2O') return '#2dd4bf'; // Teal 绿
+        return '#c084fc'; // Purple 紫
+    }
+    getLabel() {
+        if (this.type === 'FUEL') return selectedFuelType === 'COAL' ? 'C' : 'CH4';
+        if (this.type === 'OXYGEN') return 'O2';
+        if (this.type === 'CO2') return 'CO2';
+        if (this.type === 'H2O') return 'H2O';
+        return 'NOx';
+    }
+}
+
+class HeatShockwave {
+    constructor(x, y) { this.x = x; this.y = y; this.radius = 2; this.maxRadius = 50; this.speed = 3.5; this.opacity = 0.9; }
+    update() { this.radius += this.speed; this.opacity -= 0.05; }
+    draw() {
+        if (this.opacity <= 0) return; combCtx.save();
+        combCtx.strokeStyle = `rgba(236, 72, 153, ${this.opacity})`; combCtx.lineWidth = 3; combCtx.beginPath(); combCtx.arc(this.x, this.y, this.radius, 0, Math.PI * 2); combCtx.stroke();
+        combCtx.restore();
+    }
+}
+
+class Sparkle {
+    constructor(x, y, color) {
+        this.x = x; this.y = y; const angle = Math.random() * Math.PI * 2; const speed = Math.random() * 5 + 1.5;
+        this.vx = Math.cos(angle) * speed; this.vy = Math.sin(angle) * speed; this.size = Math.random() * 3 + 1;
+        this.color = color; this.opacity = 1; this.decay = 0.04;
+    }
+    update() { this.x += this.vx; this.y += this.vy; this.opacity -= this.decay; }
+    draw() {
+        if (this.opacity <= 0) return; combCtx.save(); combCtx.globalAlpha = this.opacity;
+        combCtx.fillStyle = this.color;
+        combCtx.beginPath(); combCtx.arc(this.x, this.y, this.size, 0, Math.PI * 2); combCtx.fill(); combCtx.restore();
+    }
+}
+
+function initMolecules() {
+    const w = combCanvas.w || 700;
+    const h = combCanvas.h || 380;
+    molecules = []; sparkParticles = []; heatShockwaves = [];
+    for (let i = 0; i < 15; i++) {
+        molecules.push(new Molecule(Math.random() * w, h * 0.3 + Math.random() * h * 0.5, 'FUEL'));
+        molecules.push(new Molecule(Math.random() * w, h * 0.3 + Math.random() * h * 0.5, 'OXYGEN'));
+    }
+}
+
+function checkReactionCollisions() {
+    for (let i = 0; i < molecules.length; i++) {
+        for (let j = i + 1; j < molecules.length; j++) {
+            const m1 = molecules[i]; const m2 = molecules[j];
+            if (!m1.active || !m2.active) continue;
+            
+            const dist = Math.hypot(m1.x - m2.x, m1.y - m2.y);
+            if (dist < m1.radius + m2.radius + 3) {
+                if ((m1.type === 'FUEL' && m2.type === 'OXYGEN') || (m1.type === 'OXYGEN' && m2.type === 'FUEL')) {
+                    m1.active = false; m2.active = false;
+                    powerGenerated += selectedFuelType === 'COAL' ? 120 : 180; 
+                    sound.playFlameBurn();
+                    anyaStatusEmoji.innerText = "🤩 Waku Waku!";
+                    
+                    const midX = (m1.x + m2.x) / 2; const midY = (m1.y + m2.y) / 2;
+                    heatShockwaves.push(new HeatShockwave(midX, midY));
+                    
+                    for (let s = 0; s < 12; s++) sparkParticles.push(new Sparkle(midX, midY, '#f472b6'));
+                    
+                    setTimeout(() => {
+                        molecules.push(new Molecule(midX, midY, 'CO2'));
+                        if (selectedFuelType === 'GAS') {
+                            molecules.push(new Molecule(midX, midY + 10, 'H2O')); 
+                        }
+                        if (Math.random() < 0.12) {
+                            molecules.push(new Molecule(midX, midY - 10, 'NOX'));
+                        }
+                    }, 50);
+                } else {
+                    const angle = Math.atan2(m2.y - m1.y, m2.x - m1.x);
+                    const speed1 = Math.hypot(m1.vx, m1.vy); const speed2 = Math.hypot(m2.vx, m2.vy);
+                    m1.vx = -Math.cos(angle) * speed1; m1.vy = -Math.sin(angle) * speed1;
+                    m2.vx = Math.cos(angle) * speed2; m2.vy = Math.sin(angle) * speed2;
+                }
+            }
+        }
+    }
+}
+
+function loopCombustion() {
+    checkAndResizeCanvas(combCanvas, 340);
+    combCtx.fillStyle = '#1c2230'; combCtx.fillRect(0, 0, combCanvas.w, combCanvas.h);
+    
+    // 畫背景網格
+    combCtx.strokeStyle = 'rgba(255, 255, 255, 0.05)'; combCtx.lineWidth = 1;
+    for (let x = 30; x < combCanvas.w; x += 30) { combCtx.beginPath(); combCtx.moveTo(x, 0); combCtx.lineTo(x, combCanvas.h); combCtx.stroke(); }
+    for (let y = 30; y < combCanvas.h; y += 30) { combCtx.beginPath(); combCtx.moveTo(0, y); combCtx.lineTo(combCanvas.w, y); combCtx.stroke(); }
+    
+    const absH = combCanvas.h * 0.20;
+    combCtx.fillStyle = 'rgba(16, 185, 129, 0.1)'; combCtx.fillRect(0, 0, combCanvas.w, absH);
+    combCtx.strokeStyle = '#10b981'; combCtx.lineWidth = 3; combCtx.beginPath(); combCtx.moveTo(0, absH); combCtx.lineTo(combCanvas.w, absH); combCtx.stroke();
+    
+    molecules = molecules.filter(m => m.active);
+    molecules.forEach(m => { m.update(); m.draw(); });
+    
+    heatShockwaves = heatShockwaves.filter(s => s.opacity > 0);
+    heatShockwaves.forEach(s => { s.update(); s.draw(); });
+    
+    sparkParticles = sparkParticles.filter(p => p.opacity > 0);
+    sparkParticles.forEach(p => { p.update(); p.draw(); });
+    
+    checkReactionCollisions();
+    
+    combCtx.save();
+    combCtx.fillStyle = 'rgba(255, 255, 255, 0.15)';
+    combCtx.font = 'bold 12px "Noto Sans TC"';
+    combCtx.textAlign = 'center';
+    combCtx.fillText('【 安妮亞的高溫大爆發反應爐膛 】', combCanvas.w / 2, combCanvas.h * 0.6);
+    combCtx.restore();
+
+    powerCounterDisp.innerText = `${powerGenerated.toLocaleString()} MWh`;
+    let activeTemp = 1000 + molecules.filter(m => m.type === 'CO2').length * 25;
+    activeTemp = Math.min(1600, activeTemp);
+    boilerTempDisp.innerText = `${activeTemp} °C`;
+    
+    const escapeRate = 100 - ccsEfficiency * 100;
+    emissionRateDisp.innerText = `${escapeRate.toFixed(1)} %`;
+    hudMoleculesDisp.innerText = molecules.length;
+    
+    requestAnimationFrame(loopCombustion);
+}
+
+ccsSlider.addEventListener('input', (e) => {
+    const val = e.target.value;
+    ccsValDisp.innerText = `${val}%`;
+    ccsEfficiency = val / 100;
+    ccsAbsorberGraphic.style.height = `${val * 0.28 + 5}%`;
+});
+
+bindPress(btnFuelCoal, () => {
+    selectedFuelType = 'COAL';
+    btnFuelCoal.className = "py-1.5 rounded-lg text-xs font-black border-2 border-black bg-amber-300 text-black shadow-[2px_2px_0px_0px_#000] active:translate-y-[1px]";
+    btnFuelGas.className = "py-1.5 rounded-lg text-xs font-bold border-2 border-black bg-slate-100 text-slate-600 shadow-[2px_2px_0px_0px_#000] active:translate-y-[1px]";
+    initMolecules();
+});
+
+bindPress(btnFuelGas, () => {
+    selectedFuelType = 'GAS';
+    btnFuelGas.className = "py-1.5 rounded-lg text-xs font-black border-2 border-black bg-pink-300 text-black shadow-[2px_2px_0px_0px_#000] active:translate-y-[1px]";
+    btnFuelCoal.className = "py-1.5 rounded-lg text-xs font-bold border-2 border-black bg-slate-100 text-slate-600 shadow-[2px_2px_0px_0px_#000] active:translate-y-[1px]";
+    initMolecules();
+});
+
+const injectAction = (e) => {
+    if (e && e.cancelable) e.preventDefault();
+    sound.init(); sound.playGasJet();
+    anyaStatusEmoji.innerText = "💥 注入！";
+    const cw = combCanvas.w || 600;
+    const ch = combCanvas.h || 380;
+    for (let i = 0; i < 4; i++) {
+        molecules.push(new Molecule(20, ch * 0.4 + i * 30, 'FUEL'));
+        molecules.push(new Molecule(cw - 20, ch * 0.4 + i * 30, 'OXYGEN'));
+    }
+};
+
+bindPress(btnInject, injectAction);
+bindPress(btnClear, () => { sound.init(); sound.playSirenAlert(); anyaStatusEmoji.innerText = "𓁹‿𓁹 (呵)"; initMolecules(); });
+
+combCanvas.addEventListener('mousedown', (e) => {
+    sound.init(); sound.playGasJet();
+    const rect = combCanvas.getBoundingClientRect();
+    const clickX = ((e.clientX - rect.left) / rect.width) * combCanvas.w;
+    const clickY = ((e.clientY - rect.top) / rect.height) * combCanvas.h;
+    
+    molecules.push(new Molecule(clickX, clickY, 'FUEL'));
+    molecules.push(new Molecule(clickX + 15, clickY, 'OXYGEN'));
+});
+
+// ==========================================
+// 2. THERMODYNAMIC CYCLES (發電廠實體結構渲染畫布)
+// ==========================================
+const thermoCanvas = document.getElementById('thermoCanvas');
+const thermoCtx = thermoCanvas.getContext('2d');
+const tabUSC = document.getElementById('tab-usc');
+const tabNGCC = document.getElementById('tab-ngcc');
+const thermoVisualTitle = document.getElementById('thermo-visualizer-title');
+const infoUSC = document.getElementById('thermo-info-usc');
+const infoNGCC = document.getElementById('thermo-info-ngcc');
+const valPressure = document.getElementById('stat-pressure');
+const valTemp = document.getElementById('stat-temp');
+const valEff = document.getElementById('stat-eff');
+const nodeNameDisp = document.getElementById('info-node-name');
+const nodeDescDisp = document.getElementById('info-node-desc');
+const nodeStatusDisp = document.getElementById('info-node-status');
+
+const telCanvas = document.getElementById('telemetryCanvas');
+const telCtx = telCanvas.getContext('2d');
+
+let currentThermoType = 'USC'; 
+let thermoCycleOffset = 0;
+let highTempSteamParticles = [];
+let interactiveThermoHotspots = []; 
+let hoverHotspotId = null; 
+let telPoints = [];
+let telTicks = 0;
+
+function resizeThermoCanvas() {
+    const parentRect = thermoCanvas.parentElement.getBoundingClientRect();
+    setupDPRCanvas(thermoCanvas, parentRect.width, parentRect.height || 540);
+    const telRect = telCanvas.parentElement.getBoundingClientRect();
+    setupDPRCanvas(telCanvas, telRect.width, telRect.height || 48);
+}
+
+thermoCanvas.addEventListener('mousemove', (e) => {
+    const rect = thermoCanvas.getBoundingClientRect();
+    const mx = e.offsetX * (thermoCanvas.w / rect.width);
+    const my = e.offsetY * (thermoCanvas.h / rect.height);
+    checkThermoHover(mx, my);
+});
+
+let tempHotspots = [];
+function registerCircleHotspot(id, name, desc, x, y, r) {
+    tempHotspots.push({ id, name, desc, x, y, r, type: 'circle' });
+}
+function registerRectHotspot(id, name, desc, x, y, w, h) {
+    tempHotspots.push({ id, name, desc, x, y, w, h, type: 'rect' });
+}
+
+function checkThermoHover(mx, my) {
+    let match = null;
+    let minD = Infinity;
+    for (let h of interactiveThermoHotspots) {
+        if (h.type === 'circle') {
+            const d = Math.hypot(mx - h.x, my - h.y);
+            if (d < h.r && d < minD) { minD = d; match = h; }
+        } else if (h.type === 'rect') {
+            if (mx >= h.x && mx <= h.x + h.w && my >= h.y && my <= h.y + h.h) {
+                const cx = h.x + h.w / 2; const cy = h.y + h.h / 2;
+                const d = Math.hypot(mx - cx, my - cy);
+                if (d < minD) { minD = d; match = h; }
+            }
+        }
+    }
+    if (match) {
+        hoverHotspotId = match.id; 
+        nodeNameDisp.innerText = match.name;
+        nodeDescDisp.innerHTML = match.desc;
+        nodeStatusDisp.className = "w-2.5 h-2.5 rounded-full bg-pink-500 animate-ping";
+    } else {
+        hoverHotspotId = null;
+        nodeNameDisp.innerText = "滑鼠懸停探索組件";
+        nodeDescDisp.innerHTML = "將滑鼠懸浮或點擊左側流程圖上的任意關鍵線路或<b>中文字標籤卡</b>，此處將為您解鎖洛伊德的特務情報。";
+        nodeStatusDisp.className = "w-2.5 h-2.5 rounded-full bg-slate-400";
+    }
+}
+
+// 繪製手繪漫畫對話引線與文字板（極致自適應，徹底排除截斷）
+function drawThermoCallout(id, xStart, yStart, xEnd, yEnd, labelText, descText) {
+    thermoCtx.save();
+    const isHovered = hoverHotspotId === id;
+    
+    // 計算自適應字體大小以防截斷
+    const scaleFactor = Math.min(1, thermoCanvas.w / 800);
+    const fontSize = Math.max(11, Math.min(13, 13 * scaleFactor));
+    thermoCtx.font = `bold ${fontSize}px "Noto Sans TC"`;
+    
+    const textWidth = thermoCtx.measureText(labelText).width;
+    const boxWidth = textWidth + 14;
+    const boxHeight = fontSize + 12;
+    const by = yEnd - boxHeight / 2;
+
+    const pad = 12; // Canvas 最左/最右安全襯距
+    let bx;
+    let lineEndX;
+
+    if (xEnd < xStart) {
+        // 【左側呼出框】：強制對齊最左邊界 pad，絕對不可能超出左側螢幕被裁切
+        bx = pad;
+        lineEndX = bx + boxWidth; // 引線連線到方框右側邊緣
+    } else {
+        // 【右側呼出框】：強制對齊最右邊界，绝对不可能超出右側螢幕被裁切
+        bx = thermoCanvas.w - boxWidth - pad;
+        lineEndX = bx; // 引線連線到方框左側邊緣
+    }
+    
+    thermoCtx.strokeStyle = isHovered ? '#ec4899' : '#000000';
+    thermoCtx.lineWidth = isHovered ? 3.0 : 1.5;
+    
+    // 繪製引線折線
+    thermoCtx.beginPath();
+    thermoCtx.arc(xStart, yStart, 4, 0, Math.PI * 2);
+    thermoCtx.fillStyle = isHovered ? '#ec4899' : '#cbd5e1';
+    thermoCtx.fill();
+    
+    thermoCtx.beginPath();
+    thermoCtx.moveTo(xStart, yStart);
+    const midX = (xStart + lineEndX) / 2;
+    thermoCtx.lineTo(midX, yEnd);
+    thermoCtx.lineTo(lineEndX, yEnd);
+    thermoCtx.stroke();
+    
+    // 繪製美式 Neobrutalism 黑邊標籤框 (含立體投影效果)
+    thermoCtx.fillStyle = isHovered ? '#fbcfe8' : '#ffffff';
+    thermoCtx.strokeStyle = '#000000';
+    thermoCtx.lineWidth = 2.5;
+    
+    drawRoundedRect(thermoCtx, bx, by, boxWidth, boxHeight, 4);
+    thermoCtx.fill();
+    thermoCtx.stroke();
+    
+    thermoCtx.fillStyle = '#000000';
+    thermoCtx.textAlign = 'left';
+    thermoCtx.textBaseline = 'middle';
+    thermoCtx.fillText(labelText, bx + 7, by + boxHeight / 2 + 0.5);
+    thermoCtx.restore();
+
+    registerRectHotspot(id, labelText, descText, bx, by, boxWidth, boxHeight);
+}
+
+function drawDynamicPipe(points, color, count = 3, isGas = false) {
+    thermoCtx.save();
+    // 外黑線
+    thermoCtx.strokeStyle = '#000000'; thermoCtx.lineWidth = 8; thermoCtx.lineCap = 'round'; thermoCtx.lineJoin = 'round';
+    thermoCtx.beginPath(); thermoCtx.moveTo(points[0].x, points[0].y); for (let i = 1; i < points.length; i++) thermoCtx.lineTo(points[i].x, points[i].y); thermoCtx.stroke();
+    // 內彩色管
+    thermoCtx.strokeStyle = color; thermoCtx.lineWidth = 3; thermoCtx.stroke();
+    
+    const totalLen = points.reduce((acc, p, i) => { if (i === 0) return 0; return acc + Math.hypot(p.x - points[i-1].x, p.y - points[i-1].y); }, 0);
+    thermoCtx.fillStyle = '#ffffff';
+    for (let j = 0; j < count; j++) {
+        let dist = ((thermoCycleOffset + (j * (totalLen / count))) % totalLen); let accumulated = 0; let tx = points[0].x, ty = points[0].y;
+        for (let i = 1; i < points.length; i++) {
+            const segLen = Math.hypot(points[i].x - points[i-1].x, points[i].y - points[i-1].y);
+            if (accumulated + segLen >= dist) { const ratio = (dist - accumulated) / segLen; tx = points[i-1].x + (points[i].x - points[i-1].x) * ratio; ty = points[i-1].y + (points[i].y - points[i-1].y) * ratio; break; }
+            accumulated += segLen;
+        }
+        thermoCtx.beginPath(); thermoCtx.arc(tx, ty, isGas ? 4 : 3, 0, Math.PI * 2); thermoCtx.fill();
+    }
+    thermoCtx.restore();
+}
+
+// 實體發電汽輪機組繪圖
+function drawTurbineUnit(x, y, w, h, rotAngle, themeColor) {
+    thermoCtx.save();
+    thermoCtx.fillStyle = '#475569'; thermoCtx.strokeStyle = '#000000'; thermoCtx.lineWidth = 3;
+    // 繪製多級汽機圓台殼體結構 (HP/IP/LP 級階)
+    thermoCtx.beginPath();
+    thermoCtx.moveTo(x - w/2, y - h/3);
+    thermoCtx.lineTo(x - w/6, y - h/2);
+    thermoCtx.lineTo(x + w/6, y - h/2);
+    thermoCtx.lineTo(x + w/2, y - h/3);
+    thermoCtx.lineTo(x + w/2, y + h/3);
+    thermoCtx.lineTo(x + w/6, y + h/2);
+    thermoCtx.lineTo(x - w/6, y + h/2);
+    thermoCtx.lineTo(x - w/2, y + h/3);
+    thermoCtx.closePath();
+    thermoCtx.fill(); thermoCtx.stroke();
+
+    // 內部的轉子轉軸與多級葉片
+    thermoCtx.beginPath();
+    thermoCtx.moveTo(x - w/2 - 10, y);
+    thermoCtx.lineTo(x + w/2 + 10, y);
+    thermoCtx.strokeStyle = '#000'; thermoCtx.lineWidth = 4;
+    thermoCtx.stroke();
+
+    // 旋轉葉片視覺
+    thermoCtx.translate(x, y); thermoCtx.rotate(rotAngle);
+    thermoCtx.strokeStyle = themeColor; thermoCtx.lineWidth = 3.5;
+    for (let i = 0; i < 6; i++) {
+        thermoCtx.rotate(Math.PI / 3);
+        thermoCtx.beginPath();
+        thermoCtx.moveTo(0, -h/2 + 4);
+        thermoCtx.lineTo(0, h/2 - 4);
+        thermoCtx.stroke();
+    }
+    thermoCtx.restore();
+    
+    // 聯軸器連線到發電機
+    const genX = x + w/2 + 25;
+    thermoCtx.save();
+    thermoCtx.fillStyle = '#f8fafc'; thermoCtx.strokeStyle = '#000000'; thermoCtx.lineWidth = 3;
+    // 圓柱發電機
+    thermoCtx.fillRect(genX - 14, y - 16, 28, 32); thermoCtx.strokeRect(genX - 14, y - 16, 28, 32);
+    // 繪製線圈電樞結構
+    thermoCtx.fillStyle = themeColor;
+    thermoCtx.fillRect(genX - 9, y - 12, 18, 24);
+    thermoCtx.strokeStyle = '#000'; thermoCtx.lineWidth = 1.5;
+    for (let sy = y - 8; sy <= y + 8; sy += 4) {
+        thermoCtx.beginPath(); thermoCtx.moveTo(genX - 9, sy); thermoCtx.lineTo(genX + 9, sy); thermoCtx.stroke();
+    }
+    thermoCtx.fillStyle = '#000000'; thermoCtx.font = 'bold 9px "Noto Sans TC"'; thermoCtx.textAlign = 'center'; thermoCtx.textBaseline = 'middle'; thermoCtx.fillText('發電', genX, y);
+    thermoCtx.restore();
+}
+
+// 實體鍋爐塔繪圖
+function drawBoilerStructure(x, y, w, h) {
+    thermoCtx.save();
+    // 繪製重型鋼架背景結構
+    thermoCtx.strokeStyle = '#334155'; thermoCtx.lineWidth = 2.5;
+    thermoCtx.strokeRect(x - w/2, y - h/2, w, h);
+    // 桁架交叉支撐線
+    thermoCtx.beginPath();
+    thermoCtx.moveTo(x - w/2, y - h/2); thermoCtx.lineTo(x + w/2, y + h/2);
+    thermoCtx.moveTo(x + w/2, y - h/2); thermoCtx.lineTo(x - w/2, y + h/2);
+    thermoCtx.moveTo(x - w/2, y); thermoCtx.lineTo(x + w/2, y);
+    thermoCtx.stroke();
+
+    // 爐膛受熱面螺旋盤管 (Water Walls)
+    thermoCtx.strokeStyle = '#ef4444'; thermoCtx.lineWidth = 2;
+    thermoCtx.beginPath();
+    let isLeft = true;
+    for (let sy = y - h/2 + 10; sy <= y + h/2 - 10; sy += 12) {
+        if (isLeft) {
+            thermoCtx.moveTo(x - w/2 + 6, sy);
+            thermoCtx.quadraticCurveTo(x, sy + 6, x + w/2 - 6, sy + 6);
+        } else {
+            thermoCtx.moveTo(x + w/2 - 6, sy);
+            thermoCtx.quadraticCurveTo(x, sy + 6, x - w/2 + 6, sy + 6);
+        }
+        isLeft = !isLeft;
+    }
+    thermoCtx.stroke();
+
+    // 爐膛外殼
+    thermoCtx.strokeStyle = '#000000'; thermoCtx.lineWidth = 4;
+    thermoCtx.strokeRect(x - w/2 - 2, y - h/2 - 2, w + 4, h + 4);
+    thermoCtx.restore();
+}
+
+// 實體真空冷凝器繪圖
+function drawCondenserUnit(x, y, w, h) {
+    thermoCtx.save();
+    // 外殼
+    thermoCtx.fillStyle = '#1e293b'; thermoCtx.strokeStyle = '#000000'; thermoCtx.lineWidth = 3;
+    thermoCtx.fillRect(x - w/2, y - h/2, w, h);
+    thermoCtx.strokeRect(x - w/2, y - h/2, w, h);
+
+    // 內部熱交換鈦合金冷卻排管
+    thermoCtx.strokeStyle = '#06b6d4'; thermoCtx.lineWidth = 1.8;
+    for (let cy = y - h/2 + 8; cy <= y + h/2 - 8; cy += 8) {
+        thermoCtx.beginPath();
+        thermoCtx.moveTo(x - w/2 + 6, cy);
+        thermoCtx.lineTo(x + w/2 - 6, cy);
+        thermoCtx.stroke();
+    }
+    thermoCtx.restore();
+}
+
+function emitHotSteam(startX, startY, endX, endY, intensity) {
+    if (Math.random() < intensity) highTempSteamParticles.push({ x: startX + (Math.random() - 0.5) * 20, y: startY, vx: (Math.random() - 0.5) * 0.8, vy: -1.2 - Math.random() * 1.5, size: Math.random() * 3 + 2, opacity: 0.8 });
+    highTempSteamParticles.forEach((p) => { p.x += p.vx; p.y += p.vy; p.opacity -= 0.02; p.size += 0.05; thermoCtx.beginPath(); thermoCtx.arc(p.x, p.y, p.size, 0, Math.PI * 2); thermoCtx.fillStyle = `rgba(255, 255, 255, ${p.opacity})`; thermoCtx.fill(); });
+    highTempSteamParticles = highTempSteamParticles.filter(p => p.opacity > 0 && p.y > endY);
+}
+
+function updateTelemetryGraph() {
+    checkAndResizeCanvas(telCanvas, 48);
+    telTicks++; let val = 0;
+    if (currentThermoType === 'USC') val = 20 + Math.sin(telTicks * 0.12) * 6 + (Math.random() - 0.5) * 3;
+    else val = 15 + Math.sin(telTicks * 0.08) * 10 + Math.cos(telTicks * 0.18) * 4;
+    telPoints.push(val); if (telPoints.length > 100) telPoints.shift();
+    telCtx.fillStyle = '#000000'; telCtx.fillRect(0, 0, telCanvas.w, telCanvas.h);
+    
+    telCtx.strokeStyle = 'rgba(255, 255, 255, 0.1)'; telCtx.lineWidth = 1;
+    for (let i = 10; i < telCanvas.w; i += 20) { telCtx.beginPath(); telCtx.moveTo(i, 0); telCtx.lineTo(i, telCanvas.h); telCtx.stroke(); }
+    telCtx.strokeStyle = '#ec4899'; telCtx.lineWidth = 2;
+    telCtx.beginPath();
+    const step = telCanvas.w / 100;
+    for (let i = 0; i < telPoints.length; i++) { const x = i * step; const y = telCanvas.h - telPoints[i]; if (i === 0) telCtx.moveTo(x, y); else telCtx.lineTo(x, y); }
+    telCtx.stroke(); requestAnimationFrame(updateTelemetryGraph);
+}
+
+function loopThermo() {
+    checkAndResizeCanvas(thermoCanvas, 480);
+    thermoCycleOffset += 1.4; thermoCtx.fillStyle = '#0b1a2a'; thermoCtx.fillRect(0, 0, thermoCanvas.w, thermoCanvas.h);
+    
+    const W = thermoCanvas.w;
+    const H = thermoCanvas.h;
+    tempHotspots = []; 
+    
+    // 【極其安全的座標佈局】
+    const leftColX = W * 0.18;   // 左側控制點引導軸
+    const rightColX = W * 0.78;  // 右側控制點引導軸
+    
+    const bx = W * 0.46;        // 鍋爐本體中心
+    const by = H * 0.50;        // 爐體垂直中心
+    const bw = W * 0.11;        // 爐體寬度
+    const bh = H * 0.40;        // 爐體高度
+
+    const tx = W * 0.65;        // 汽輪機中心
+    const ty = H * 0.28;        // 汽輪機高度
+    const cx = W * 0.65;        // 冷凝器中心
+    const cy = H * 0.68;        // 冷凝器高度
+    const feedPumpX = W * 0.53;  // 加壓水泵中心
+    const feedPumpY = cy + H * 0.10;
+
+    const descBoiler = "<b>超超臨界蒸汽鍋爐本體：</b> 將水加熱至 28.5 MPa、600°C 的超臨界狀態，水與蒸汽性質融合、氣化潛熱歸零，大幅提昇熱效率。";
+    const descCoalNozzle = "<b>立體切圓懸浮微粉煤：</b> 將煤炭研磨至直徑小於 74 微米的微粉，一次風高速送入各角，在爐心形成巨大氣流切圓，極大化受熱面積。";
+    const descSCR = "<b>SCR選擇性還原脫硝：</b> 中溫狀態（350°C）下噴灑氨氣，經金屬觸媒還原，將 NOx 還原為氮氣與水蒸氣。";
+    const descESP = "<b>靜電集塵器（EP）：</b> 使用數萬伏特高壓直流電使飛灰顆粒帶負電荷，被正極板強力吸附，集塵率達 99.9%！";
+    const descFGD = "<b>排煙脫硫洗滌塔（FGD）：</b> 使用鹼性石灰石漿液高壓逆流噴淋，與酸性 SO2 中和，固化為副產物石膏。";
+    const descChimney = "<b>超低排放大煙囪：</b> 寬廣稀釋排放處理後的高純度水蒸汽與極微量氣體。";
+    const descSteamPipe = "<b>高溫高壓蒸汽管路：</b> 輸送 600°C 蒸汽，外披多重隔熱陶瓷與厚壁耐壓鋼管。";
+    const descTurbine = "<b>汽輪機組轉子：</b> 超臨界蒸汽膨脹釋放焓降，驅動多級高、中、低壓同軸葉片旋轉。";
+    const descGenerator = "<b>同步發電機：</b> 轉子同軸高速自轉（3600rpm），在定子線圈上激發出三相高電壓交流電。";
+    const descCondenser = "<b>真空冷凝器：</b> 引入深海冷海水，讓排出汽輪機的蒸汽快速凝結，造成局部的真空負壓，拉大溫差焓降。";
+    const descSeaWater = "<b>深層海水冷卻管：</b> 帶走凝結潛熱。";
+    const descFeedPump = "<b>飼水加壓泵：</b> 將凝結水再次加壓至超臨界工作壓力（28 MPa 以上）重新回送鍋爐。";
+
+    const descGasTurbine = "<b>氣渦輪機 (布雷頓循環)：</b> 直接將壓縮大氣空氣與高壓天然氣混合，在燃燒室內引爆！直接推動氣渦輪機，可於 15 分鐘內快速啟動運轉。";
+    const descExhaustPipe = "<b>廢熱煙道：</b> 將氣渦輪機排出高達 600°C 的廢熱氣體導入 HRSG 再利用。";
+    const descHRSG = "<b>餘熱回收蒸汽產生器 (HRSG)：</b> 吸收燃氣輪機排出的高溫尾氣，內部排滿受熱盤管，蒸發水份，再次形成蒸汽。";
+    const descSecSteamPipe = "<b>中高壓蒸汽管路：</b> 輸送 HRSG 廢熱產生的二次高壓蒸汽。";
+    const descSteamTurbine2 = "<b>複循環蒸汽汽機：</b> 利用來自 HRSG 的廢熱蒸汽二次做功，達成複循環雙重榨乾熱能！";
+
+    if (currentThermoType === 'USC') {
+        // --- ① USC 超超臨界系統繪製 ---
+        drawBoilerStructure(bx, by, bw, bh);
+        registerCircleHotspot("boiler", "超超臨界鍋爐本體", descBoiler, bx, by, 50);
+
+        // 爐底火焰
+        const coreGlow = thermoCtx.createRadialGradient(bx, by - H * 0.10, 5, bx, by - H * 0.10, 50);
+        coreGlow.addColorStop(0, '#f472b6'); coreGlow.addColorStop(1, 'rgba(236,72,153,0)');
+        thermoCtx.fillStyle = coreGlow; thermoCtx.beginPath(); thermoCtx.arc(bx, by - H * 0.10, 50, 0, Math.PI * 2); thermoCtx.fill();
+        registerCircleHotspot("nozzle", "切向微煤粉噴嘴", descCoalNozzle, bx, by - H * 0.10, 40);
+
+        // 淨化煙道與三大洗滌箱
+        const filterX = bx - W * 0.13;
+        const filterW = W * 0.06;
+        const filterH = H * 0.07;
+        
+        const flueGasPoints = [{ x: bx, y: by - bh/2 + 10 }, { x: filterX + filterW/2, y: by - bh/2 + 10 }, { x: filterX + filterW/2, y: by + bh/2 - 10 }];
+        drawDynamicPipe(flueGasPoints, '#a1a1aa', 3, true);
+        
+        // 1. SCR 箱
+        thermoCtx.fillStyle = '#ffffff'; thermoCtx.strokeStyle = '#000000'; thermoCtx.lineWidth = 2.5;
+        thermoCtx.fillRect(filterX, by - H * 0.15, filterW, filterH); thermoCtx.strokeRect(filterX, by - H * 0.15, filterW, filterH);
+        thermoCtx.strokeStyle = '#334155'; thermoCtx.lineWidth = 1.5;
+        for (let l = filterX + 5; l < filterX + filterW; l += 8) {
+            thermoCtx.beginPath(); thermoCtx.moveTo(l, by - H * 0.15 + 4); thermoCtx.lineTo(l, by - H * 0.15 + filterH - 4); thermoCtx.stroke();
+        }
+        thermoCtx.fillStyle = '#000000'; thermoCtx.font = 'bold 9px "Noto Sans TC"'; thermoCtx.textAlign = 'center'; thermoCtx.fillText('SCR脫硝', filterX + filterW/2, by - H * 0.15 + filterH/2 + 3);
+        registerRectHotspot("scr", "選擇性觸媒還原 (SCR)", descSCR, filterX, by - H * 0.15, filterW, filterH);
+
+        // 2. EP 箱
+        thermoCtx.fillStyle = '#ffffff'; thermoCtx.strokeStyle = '#000000'; thermoCtx.lineWidth = 2.5;
+        thermoCtx.fillRect(filterX, by + H * 0.02, filterW, filterH); thermoCtx.strokeRect(filterX, by + H * 0.02, filterW, filterH);
+        thermoCtx.fillStyle = '#e2e8f0';
+        thermoCtx.beginPath();
+        thermoCtx.moveTo(filterX, by + H * 0.02 + filterH);
+        thermoCtx.lineTo(filterX + filterW/3, by + H * 0.02 + filterH + 10);
+        thermoCtx.lineTo(filterX + filterW/3, by + H * 0.02 + filterH + 15);
+        thermoCtx.lineTo(filterX + filterW*2/3, by + H * 0.02 + filterH + 15);
+        thermoCtx.lineTo(filterX + filterW*2/3, by + H * 0.02 + filterH + 10);
+        thermoCtx.lineTo(filterX + filterW, by + H * 0.02 + filterH);
+        thermoCtx.closePath(); thermoCtx.fill(); thermoCtx.stroke();
+        thermoCtx.fillStyle = '#000000'; thermoCtx.fillText('靜電集塵', filterX + filterW/2, by + H * 0.02 + filterH/2 + 3);
+        registerRectHotspot("esp", "靜電集塵器 (ESP)", descESP, filterX, by + H * 0.02, filterW, filterH);
+
+        // 3. FGD 箱
+        thermoCtx.fillStyle = '#ffffff'; thermoCtx.strokeStyle = '#000000'; thermoCtx.lineWidth = 2.5;
+        thermoCtx.fillRect(filterX, by + H * 0.19, filterW, filterH); thermoCtx.strokeRect(filterX, by + H * 0.19, filterW, filterH);
+        thermoCtx.strokeStyle = '#06b6d4'; thermoCtx.lineWidth = 1;
+        for (let dy = by + H * 0.19 + 6; dy < by + H * 0.19 + filterH; dy += 8) {
+            thermoCtx.beginPath(); thermoCtx.moveTo(filterX + 4, dy); thermoCtx.lineTo(filterX + filterW - 4, dy); thermoCtx.stroke();
+        }
+        thermoCtx.fillStyle = '#000000'; thermoCtx.fillText('排煙脫硫', filterX + filterW/2, by + H * 0.19 + filterH/2 + 3);
+        registerRectHotspot("fgd", "排煙脫硫裝置 (FGD)", descFGD, filterX, by + H * 0.19, filterW, filterH);
+
+        // 煙囪 (極左側)
+        const chimneyX = filterX - W * 0.07;
+        thermoCtx.fillStyle = '#64748b'; thermoCtx.strokeStyle = '#000000'; thermoCtx.lineWidth = 3;
+        thermoCtx.beginPath();
+        thermoCtx.moveTo(chimneyX, by + H * 0.30);
+        thermoCtx.lineTo(chimneyX + W * 0.012, by + H * 0.05);
+        thermoCtx.lineTo(chimneyX + W * 0.022, by + H * 0.05);
+        thermoCtx.lineTo(chimneyX + W * 0.034, by + H * 0.30);
+        thermoCtx.closePath();
+        thermoCtx.fill(); thermoCtx.stroke();
+        registerRectHotspot("chimney", "高煙囪排放", descChimney, chimneyX, by + H * 0.05, W * 0.034, H * 0.25);
+
+        // 煙囪連線
+        const toChimneyPoints = [{ x: filterX, y: by + H * 0.22 }, { x: chimneyX + W * 0.025, y: by + H * 0.22 }];
+        drawDynamicPipe(toChimneyPoints, '#a1a1aa', 1, true);
+
+        // 蒸汽流體連線
+        emitHotSteam(bx, by - H * 0.12, bx, by - bh/2, 0.45);
+        const steamLinePoints = [{ x: bx, y: by - bh/2 }, { x: tx, y: by - bh/2 }, { x: tx, y: ty - 17 }];
+        drawDynamicPipe(steamLinePoints, '#ef4444', 4, false);
+
+        // 發電機與汽輪機
+        drawTurbineUnit(tx, ty, 55, 34, thermoCycleOffset * 0.05, '#f472b6');
+        registerRectHotspot("turbine", "多級重型超超臨界蒸汽汽機", descTurbine, tx - 27.5, ty - 17, 55, 34);
+        registerRectHotspot("generator", "三相交流高電壓同步發電機", descGenerator, tx + 47.5 - 12, ty - 14, 24, 28);
+
+        // 冷凝器與冷卻海水
+        drawCondenserUnit(cx, cy, 70, 60);
+        registerRectHotspot("condenser", "真空負壓冷卻冷凝器", descCondenser, cx - 35, cy - 30, 70, 60);
+        
+        const turbineOutPoints = [{ x: tx, y: ty + 17 }, { x: cx, y: cy - 30 }];
+        drawDynamicPipe(turbineOutPoints, '#cbd5e1', 2, false);
+
+        const seaPoints = [{ x: W - 15, y: cy + 15 }, { x: cx + 15, y: cy + 15 }, { x: cx + 15, y: cy - 10 }, { x: cx - 15, y: cy - 10 }, { x: cx - 15, y: cy + 15 }, { x: cx - 45, y: cy + 15 }, { x: cx - 45, y: cy + 40 }, { x: W - 15, y: cy + 40 }];
+        drawDynamicPipe(seaPoints, '#06b6d4', 4, false);
+
+        // 水泵
+        thermoCtx.save(); thermoCtx.fillStyle = '#ffffff'; thermoCtx.strokeStyle = '#000000'; thermoCtx.lineWidth = 2.5; thermoCtx.beginPath(); thermoCtx.arc(feedPumpX, feedPumpY, 12, 0, Math.PI * 2); thermoCtx.stroke(); thermoCtx.fill(); thermoCtx.restore();
+        registerCircleHotspot("feedpump", "二迴路高壓飼水回注泵", descFeedPump, feedPumpX, feedPumpY, 15);
+
+        const feedLinePoints = [{ x: cx, y: cy + 30 }, { x: feedPumpX, y: feedPumpY }, { x: bx, y: feedPumpY }, { x: bx, y: by + bh/2 - 10 }];
+        drawDynamicPipe(feedLinePoints, '#38bdf8', 5, false);
+
+        // 【極致對焦防截斷呼出框調用】
+        drawThermoCallout("chimney", chimneyX + 10, by + H * 0.15, leftColX, H * 0.12, "經淨化排放大煙囪", descChimney);
+        drawThermoCallout("scr", filterX + filterW/2, by - H * 0.15 + filterH/2, leftColX, H * 0.24, "SCR 選擇性氨還原脫硝系統", descSCR);
+        drawThermoCallout("esp", filterX + filterW/2, by + H * 0.02 + filterH/2, leftColX, H * 0.36, "EP 高壓直流電極靜電集塵器", descESP);
+        drawThermoCallout("fgd", filterX + filterW/2, by + H * 0.19 + filterH/2, leftColX, H * 0.48, "FGD 石灰石泥漿噴淋脫硫裝置", descFGD);
+        drawThermoCallout("nozzle", bx, by - H * 0.10, leftColX, H * 0.60, "四角立體切圓懸浮微粉煤火球", descCoalNozzle);
+        drawThermoCallout("boiler", bx, by + H * 0.08, leftColX, H * 0.72, "超超臨界汽水分離受熱螺旋管", descBoiler);
+        drawThermoCallout("feedpump", feedPumpX, feedPumpY, leftColX, H * 0.84, "二迴路高壓飼水回注泵", descFeedPump);
+
+        drawThermoCallout("steampipe", bx + bw/2 + 20, by - bh/2, rightColX, H * 0.15, "超超臨界高溫主蒸汽管路", descSteamPipe);
+        drawThermoCallout("turbine", tx, ty, rightColX, H * 0.32, "多級重型超超臨界蒸汽汽機", descTurbine);
+        drawThermoCallout("generator", tx + 40, ty, rightColX, H * 0.49, "三相交流同步發電機", descGenerator);
+        drawThermoCallout("condenser", cx, cy, rightColX, cy, "真空負壓冷卻冷凝器", descCondenser);
+        drawThermoCallout("seawater", cx + 45, cy + 15, rightColX, H * 0.83, "引入外部海水冷卻流動線路", descSeaWater);
+        
+    } else {
+        // --- ② NGCC 天然氣複循環發電系統 ---
+        const gtx = bx - W * 0.08;   
+        const gty = by - H * 0.12;
+        const hrsgx = bx + W * 0.08; 
+        const hrsgy = by + H * 0.10;
+
+        // 氣渦輪主機殼
+        thermoCtx.save();
+        thermoCtx.fillStyle = '#334155'; thermoCtx.strokeStyle = '#000000'; thermoCtx.lineWidth = 3;
+        thermoCtx.beginPath();
+        thermoCtx.moveTo(gtx - 45, gty - 15);
+        thermoCtx.lineTo(gtx - 15, gty - 25);
+        thermoCtx.lineTo(gtx + 15, gty - 25);
+        thermoCtx.lineTo(gtx + 45, gty - 15);
+        thermoCtx.lineTo(gtx + 45, gty + 15);
+        thermoCtx.lineTo(gtx + 15, gty + 25);
+        thermoCtx.lineTo(gtx - 15, gty + 25);
+        thermoCtx.lineTo(gtx - 45, gty + 15);
+        thermoCtx.closePath();
+        thermoCtx.fill(); thermoCtx.stroke();
+        
+        const gasFire = thermoCtx.createRadialGradient(gtx, gty, 2, gtx, gty, 22);
+        gasFire.addColorStop(0, '#f97316'); gasFire.addColorStop(1, 'rgba(249, 115, 22, 0)');
+        thermoCtx.fillStyle = gasFire; thermoCtx.beginPath(); thermoCtx.arc(gtx, gty, 22, 0, Math.PI * 2); thermoCtx.fill();
+        thermoCtx.restore();
+        registerRectHotspot("gasturbine", "氣渦輪機燃燒室 (Gas Turbine)", descGasTurbine, gtx - 45, gty - 25, 90, 50);
+
+        // 氣渦輪發電機
+        thermoCtx.save(); thermoCtx.fillStyle = '#ffffff'; thermoCtx.strokeStyle = '#000000'; thermoCtx.lineWidth = 2.5;
+        thermoCtx.fillRect(gtx - 80, gty - 14, 25, 28); thermoCtx.strokeRect(gtx - 80, gty - 14, 25, 28);
+        thermoCtx.restore();
+        registerRectHotspot("generator1", "一級氣渦輪同步發電機", descGenerator, gtx - 80, gty - 14, 25, 28);
+
+        // 餘熱回收鍋爐 (HRSG)
+        thermoCtx.save(); thermoCtx.fillStyle = '#1e293b'; thermoCtx.strokeStyle = '#000000'; thermoCtx.lineWidth = 3;
+        thermoCtx.fillRect(hrsgx - 30, hrsgy - 60, 60, 120); thermoCtx.strokeRect(hrsgx - 30, hrsgy - 60, 60, 120);
+        thermoCtx.strokeStyle = '#f43f5e'; thermoCtx.lineWidth = 2.5;
+        for (let lx = hrsgx - 20; lx <= hrsgx + 20; lx += 10) {
+            thermoCtx.beginPath();
+            thermoCtx.moveTo(lx, hrsgy - 50);
+            thermoCtx.lineTo(lx, hrsgy + 50);
+            thermoCtx.stroke();
+        }
+        thermoCtx.restore();
+        registerRectHotspot("hrsg", "餘熱回收過熱蒸汽產生器 (HRSG)", descHRSG, hrsgx - 30, hrsgy - 60, 60, 120);
+
+        // 排氣廢熱引導管道
+        const gasExhaustPoints = [{ x: gtx + 45, y: gty }, { x: hrsgx, y: gty }, { x: hrsgx, y: hrsgy - 60 }];
+        drawDynamicPipe(gasExhaustPoints, '#f43f5e', 3, true);
+
+        // HRSG過熱蒸汽管路
+        emitHotSteam(hrsgx, hrsgy - 45, hrsgx, hrsgy - 90, 0.4);
+        const secSteamPoints = [{ x: hrsgx, y: hrsgy - 60 }, { x: hrsgx, y: ty }, { x: tx - 25, y: ty }];
+        drawDynamicPipe(secSteamPoints, '#ffffff', 4, false);
+
+        // 二級汽機
+        drawTurbineUnit(tx, ty, 55, 34, thermoCycleOffset * 0.05, '#38bdf8');
+        registerRectHotspot("steamturbine2", "二級複循環蒸汽汽機", descSteamTurbine2, tx - 27.5, ty - 17, 55, 34);
+        registerRectHotspot("generator2", "二級同軸同步發電機組", descGenerator, tx + 47.5 - 12, ty - 14, 24, 28);
+
+        // 冷凝器
+        drawCondenserUnit(cx, cy, 70, 60);
+        registerRectHotspot("condenser", "真空海水熱交換冷凝器", descCondenser, cx - 35, cy - 30, 70, 60);
+
+        const turbineOutPoints = [{ x: tx, y: ty + 17 }, { x: cx, y: cy - 30 }];
+        drawDynamicPipe(turbineOutPoints, '#94a3b8', 2, false);
+
+        const seaPoints = [{ x: W - 15, y: cy + 15 }, { x: cx + 15, y: cy + 15 }, { x: cx + 15, y: cy - 10 }, { x: cx - 15, y: cy - 10 }, { x: cx - 15, y: cy + 15 }, { x: cx - 45, y: cy + 15 }, { x: cx - 45, y: cy + 40 }, { x: W - 15, y: cy + 40 }];
+        drawDynamicPipe(seaPoints, '#14b8a6', 4, false);
+
+        // 水泵與供水
+        thermoCtx.save(); thermoCtx.fillStyle = '#ffffff'; thermoCtx.strokeStyle = '#000000'; thermoCtx.lineWidth = 2; thermoCtx.beginPath(); thermoCtx.arc(feedPumpX, feedPumpY, 12, 0, Math.PI * 2); thermoCtx.stroke(); thermoCtx.fill(); thermoCtx.restore();
+        registerCircleHotspot("feedpump", "二迴路高壓蒸汽飼水泵", descFeedPump, feedPumpX, feedPumpY, 15);
+
+        const feedLinePoints = [{ x: cx, y: cy + 30 }, { x: feedPumpX, y: feedPumpY }, { x: hrsgx + 10, y: feedPumpY }, { x: hrsgx + 10, y: hrsgy + 50 }];
+        drawDynamicPipe(feedLinePoints, '#0ea5e9', 5, false);
+
+        // 【複循環自適應防截斷呼出框】
+        drawThermoCallout("generator1", gtx - 80, gty - 14, leftColX, H * 0.15, "一級氣渦輪同步發電機", descGenerator);
+        drawThermoCallout("gasturbine", gtx, gty, leftColX, H * 0.32, "燃氣渦輪燃燒室 (布雷頓循環)", descGasTurbine);
+        drawThermoCallout("exhaustpipe", gtx + 25, gty + 10, leftColX, H * 0.49, "氣渦輪排氣高溫廢熱煙道", descExhaustPipe);
+        drawThermoCallout("hrsg", hrsgx, hrsgy, leftColX, H * 0.66, "餘熱回收過熱產生器 (HRSG)", descHRSG);
+        drawThermoCallout("feedpump", feedPumpX, feedPumpY, leftColX, H * 0.83, "二迴路高壓蒸汽飼水泵", descFeedPump);
+
+        drawThermoCallout("secsteampipe", hrsgx, ty, rightColX, H * 0.15, "HRSG 產出二次水蒸汽管道", descSecSteamPipe);
+        drawThermoCallout("steamturbine2", tx, ty, rightColX, H * 0.32, "二級複循環蒸汽汽機", descSteamTurbine2);
+        drawThermoCallout("generator2", tx + 40, ty, rightColX, H * 0.49, "二級同軸同步發電機組", descGenerator);
+        drawThermoCallout("condenser", cx, cy, rightColX, cy, "真空海水熱交換冷凝器", descCondenser);
+        drawThermoCallout("seawater", cx + 45, cy + 15, rightColX, H * 0.83, "引入外部冷海水流動線路", descSeaWater);
+    }
+    
+    interactiveThermoHotspots = tempHotspots;
+    requestAnimationFrame(loopThermo);
+}
+
+bindPress(tabUSC, () => {
+    currentThermoType = 'USC';
+    tabUSC.className = "flex-1 py-4 text-center bg-yellow-300 text-black border-r-4 border-black flex justify-center items-center space-x-2 font-black";
+    tabNGCC.className = "flex-1 py-4 text-center bg-white text-slate-500 hover:text-black flex justify-center items-center space-x-2 font-bold";
+    thermoVisualTitle.innerText = "USC 超超臨界動態工藝藍圖"; infoUSC.classList.remove('hidden'); infoNGCC.classList.add('hidden');
+    valPressure.innerText = "~28.5 MPa"; valTemp.innerText = "~600 °C"; valEff.innerText = "~44.5 %"; telPoints = [];
+});
+
+bindPress(tabNGCC, () => {
+    currentThermoType = 'NGCC';
+    tabNGCC.className = "flex-1 py-4 text-center bg-yellow-300 text-black border-r-4 border-black flex justify-center items-center space-x-2 font-black";
+    tabUSC.className = "flex-1 py-4 text-center bg-white text-slate-500 hover:text-black flex justify-center items-center space-x-2 font-bold";
+    thermoVisualTitle.innerText = "NGCC 天然氣複循環動態流程圖"; infoUSC.classList.add('hidden'); infoNGCC.classList.remove('hidden');
+    valPressure.innerText = "~11.0 MPa"; valTemp.innerText = "~1350 °C"; valEff.innerText = "~61.5 %"; telPoints = [];
+});
+
+// ==========================================
+// 3. TAIWAN GIS MAP (黃昏的極密電網資料庫)
+// ==========================================
+const plantsData = {
+    taichung: {
+        title: "台中發電廠 (中火)",
+        location: "台中市龍井區 • 全球指標性單一火力發電重鎮",
+        status: "基載燃煤壓艙錨",
+        badgeColor: "bg-amber-100 text-amber-800 border-amber-400",
+        specReactor: "10部燃煤蒸汽機組 + 4部氣渦輪機",
+        specContainment: "雙露天煤場 ＆ 新建室內防風煤倉",
+        specPower: "5,500 兆瓦 (MWe)",
+        history: "<strong>電網戰略地位：</strong> 興建於 1980 年代末期，十部巨大燃煤發電機組長年撐起台灣中北部大半精密製造業、大肚山科技園區與科學園區用電。是台電大電網系統中無可替代的基載頂樑柱。",
+        warnTitle: "⚠️ 減煤轉氣與防塵室內煤倉工程",
+        warnDesc: "長年承載空污壓力，台電正在推動「新建燃氣複循環機組」替代舊有燃煤，並在環評承諾中逐步將舊燃煤發電機組轉為緊急備用。同時，兩座巨型圓筒「室內煤倉」已完工啟用，徹底杜絕露天煤粉逸散。",
+        chartHTML: `<div class="w-full space-y-2"><div class="flex justify-between text-xs font-bold text-slate-700"><span>中火近年自主減排進度</span><span class="text-pink-600">已減排約 60%</span></div><div class="w-full bg-slate-200 rounded-full h-3.5 border-2 border-black overflow-hidden relative"><div class="bg-gradient-to-r from-red-400 to-emerald-400 h-full" style="width: 60%;"></div></div><p class="text-[10px] text-slate-500">※ 經由持續改善燃煤機組脫硫脫硝性能與調度策略，空污總排放量獲得大幅壓低。</p></div>`
+    },
+    hsinta: {
+        title: "興達發電廠",
+        location: "高雄市茄萣區 • 南台灣重要燃煤與複循環雙核心",
+        status: "雙燃料混合火力",
+        badgeColor: "bg-red-100 text-red-800 border-red-400",
+        specReactor: "4部燃煤 + 5部燃氣複循環機組",
+        specContainment: "與濕地保護區共生融合設計",
+        specPower: "4,300 兆瓦 (MWe)",
+        history: "<strong>南台重工業心臟：</strong> 1982 年起陸續投入商轉，供應臨海工業區、中鋼與大林煉油廠龐大動力用電，是保障南台灣電氣網平穩的鋼鐵衛士。",
+        warnTitle: "⚠️ 永安候鳥濕地保護與增氣減煤計畫",
+        warnDesc: "廠區緊鄰國際重要候鳥棲地「永安濕地」。台電為此縮小新燃氣廠區範圍，全力保護黑面琵鷺等稀有鳥類。目前正加緊汰換老舊燃煤機組，改建高效率 GE HA 燃氣輪機。",
+        chartHTML: `<div class="w-full space-y-2 flex items-center gap-4"><div class="relative w-12 h-12 flex items-center justify-center bg-white rounded-full border-2 border-black"><span class="text-xs font-black text-emerald-700">55%</span></div><div class="flex-grow text-[10px] space-y-1"><span class="font-bold text-slate-700 text-xs">燃氣發電比重預期</span><p class="text-slate-500">新燃氣機組落成後，燃氣發電佔比將大幅超越燃煤，使空污指標落入極低範圍。</p></div></div>`
+    },
+    tatan: {
+        title: "大潭發電廠",
+        location: "桃園市觀音區 • 亞洲頂尖單一天然氣發電機組群",
+        status: "尖基載燃氣極致主力",
+        badgeColor: "bg-sky-100 text-sky-800 border-sky-400",
+        specReactor: "9部重型燃氣複循環機組",
+        specContainment: "GE 7HA.02 高溫高能氣渦輪技術",
+        specPower: "7,400 兆瓦 (MWe)",
+        history: "<strong>北台灣科技之臟：</strong> 為因應竹科與北部科技廊帶龐大電力需求而設立。大潭採用 15 分鐘可快速拉載的天然氣複循環技術，是全台電網避免瞬態失衡最重要的防禦大盾。",
+        warnTitle: "⚠️ 第三接收站與藻礁生態雙軌共生",
+        warnDesc: "發電廠所需天然氣全賴中油供應。針對大潭外海「觀塘第三接收站 (三接)」與藻礁生態保護的拉鋸戰，政府近年採取「外推方案」保護沿岸珊瑚，兼顧大台北電網安全與環境正義。",
+        chartHTML: `<div class="w-full grid grid-cols-2 gap-3 text-[11px]"><div class="bg-slate-50 p-2 rounded border-2 border-black font-bold"><span class="text-slate-500 block text-[9px]">HRSG 餘熱回收能效</span><span class="text-emerald-700 font-bold">~61.5% (極高效率)</span></div><div class="bg-slate-50 p-2 rounded border-2 border-black font-bold"><span class="text-slate-500 block text-[9px]">北部尖峰支撐率</span><span class="text-pink-600 font-bold">~16.4% (大台北大動脈)</span></div></div>`
+    },
+    talin: {
+        title: "大林發電廠",
+        location: "高雄市小港區 • 港灣超超臨界(USC)火力先鋒",
+        status: "超超臨界高能效發電",
+        badgeColor: "bg-amber-100 text-amber-800 border-amber-400",
+        specReactor: "2部USC燃煤 + 2部燃氣複循環",
+        specContainment: "高耐壓螺旋管高壓直流鍋爐",
+        specPower: "2,600 兆瓦 (MWe)",
+        history: "<strong>深水港口起飛推手：</strong> 位處高雄港核心小港區，大林發電廠近期全面汰換舊式低效機組，引進台灣最高規格的「超超臨界燃煤」與新燃氣。效率高、用煤少，空污洗滌極致靈敏。",
+        warnTitle: "⚠️ 潔淨煤高規格防線與排煙檢測",
+        warnDesc: "大林超超臨界新機組其空污排放控制標準已極度逼近燃氣廠！其所排出的二氧化硫、氮氧化物甚至優於環評嚴苛限制，證明了低耗煤與高淨化技術的融合實力。",
+        chartHTML: `<div class="w-full space-y-2"><div class="flex justify-between text-xs font-bold text-slate-700"><span>超超臨界(USC)省煤效能比</span><span class="text-emerald-700">提升能效達 44.5%</span></div><div class="w-full bg-slate-200 rounded-full h-3 border-2 border-black overflow-hidden"><div class="bg-emerald-500 h-full" style="width: 88%;"></div></div><p class="text-[10px] text-slate-500">※ 超高壓蒸汽參數使每度發電所需煤炭大幅度減少，也代表溫室二氧化碳同比減少達 15%。</p></div>`
+    },
+    linkou: {
+        title: "林口發電廠",
+        location: "新北市林口區 • 全台首座全超超臨界(USC)環保指標電廠",
+        status: "超超臨界潔淨煤示範廠",
+        badgeColor: "bg-amber-100 text-amber-800 border-amber-400",
+        specReactor: "3部超超臨界燃煤蒸汽機組",
+        specContainment: "全密閉圓筒煤倉與乾式集塵",
+        specPower: "2,400 兆瓦 (MWe)",
+        history: "<strong>北部供電綠巨人：</strong> 於 2016 年完成更新改建，全面改採超超臨界發發電。其著名的「全圓筒密閉式煤倉」徹底解決了海岸強風帶來的落塵問題，是台灣火力發電廠美化的標竿。",
+        warnTitle: "⚠️ 潔淨煤高規格環保與零煤塵逸散",
+        warnDesc: "林口廠裝設了效率極高的脫硫、選擇性脫硝與靜電集塵。高聳煙囪所排出的煙霧肉眼幾乎無法看見，徹底打破傳統燃煤發電黑煙密佈的舊觀念。",
+        chartHTML: `<div class="w-full space-y-2"><div class="flex justify-between text-xs font-bold text-slate-700"><span>林口發電廠環保排放率(優於法規)</span><span class="text-emerald-700">優於標準 75%</span></div><div class="w-full bg-slate-200 rounded-full h-3 border-2 border-black overflow-hidden"><div class="bg-emerald-500 h-full" style="width: 75%;"></div></div><p class="text-[10px] text-slate-500">※ 林口發電廠之硫氧化物、氮氧化物排放數值，甚至可與天然氣電廠並駕齊驅。</p></div>`
+    },
+    tunghsiao: {
+        title: "通霄發電廠",
+        location: "苗栗縣通霄鎮 • 中台灣高彈性調度燃氣機組群",
+        status: "複循環敏捷調度主力",
+        badgeColor: "bg-sky-100 text-sky-800 border-sky-400",
+        specReactor: "多部燃氣複循環發電機組",
+        specContainment: "近海天然氣管線與 LNG 接收站供氣",
+        specPower: "3,700 兆瓦 (MWe)",
+        history: "<strong>電網敏捷調度官：</strong> 歷經數個階段的更新改建，目前全廠均為高效率、能極快升降載的天然氣複循環機組，接收進口液化天然氣 (LNG)，為竹科與中部工業提供即時調度支援。",
+        warnTitle: "⚠️ 增氣減煤關鍵版圖與二期更新計畫",
+        warnDesc: "配合政府「非核、減煤、增氣」戰略方針，通霄發電廠正展開第二期更新擴建，將大幅提昇全廠總裝置容量，扮演老舊燃煤機組除役後的綠色基載接棒者。",
+        chartHTML: `<div class="w-full grid grid-cols-2 gap-3 text-[11px]"><div class="bg-slate-50 p-2 rounded border-2 border-black font-bold"><span class="text-slate-500 block text-[9px]">汽機循環淨熱效</span><span class="text-emerald-700 font-bold">~60.7% (高溫運轉)</span></div><div class="bg-slate-50 p-2 rounded border-2 border-black font-bold"><span class="text-slate-500 block text-[9px]">中北部供電彈性</span><span class="text-pink-600 font-bold">~12.8% (秒級響應)</span></div></div>`
+    },
+    hsiehho: {
+        title: "協和發電廠",
+        location: "基隆市中山區 • 台灣最後的燃重油發電廠與四接轉型關鍵",
+        status: "燃油轉氣過渡核心",
+        badgeColor: "bg-red-100 text-red-800 border-red-400",
+        specReactor: "2部燃重油汽力發電機組 (其餘除役)",
+        specContainment: "規劃改建為燃氣複循環與四接接收站",
+        specPower: "1,000 兆瓦 (MWe)",
+        history: "<strong>北台灣功臣：</strong> 協和發電廠擁有四根顯眼的彩色煙囪，曾是北部主要的基載與中載火力支柱。近年舊一號二號機組已除役，僅留三四號燃油機組作為北部緊急應變保險。",
+        warnTitle: "⚠️ 四接外木山生態保護與防颱海防安全",
+        warnDesc: "協和因使用重油排碳與空污係數高，正積極推動「燃氣複循環改建」。然而，為供應燃氣而擬在外木山外海填海造陸興建「第四接收站 (四接)」，引發了地方對珊瑚礁生態與基隆港安全的激烈衝突。",
+        chartHTML: `<div class="w-full space-y-2 flex items-center gap-4"><div class="relative w-12 h-12 flex items-center justify-center bg-white rounded-full border-2 border-black"><span class="text-xs font-black text-rose-700">95%</span></div><div class="flex-grow text-[10px] space-y-1"><span class="font-bold text-slate-700 text-xs">協和轉燃氣減碳潛力</span><p class="text-slate-500">協和完全轉為燃氣發電後，空污總量可望削減 95%，對改善基隆及大台北空氣品質有顯著效益。</p></div></div>`
+    },
+    mailiao: {
+        title: "麥寮發電廠 (民營 IPP)",
+        location: "雲林縣麥寮鄉 • 台灣最大民營汽力燃煤發電廠",
+        status: "民營基載燃煤主力",
+        badgeColor: "bg-amber-100 text-amber-800 border-amber-400",
+        specReactor: "3部超臨界燃煤發電機組",
+        specContainment: "與台塑六輕石化工業區高度整合",
+        specPower: "1,800 兆瓦 (MWe)",
+        history: "<strong>六輕工業大心臟：</strong> 麥寮發電廠除了供應龐大的六輕石化區自用電力與高溫蒸汽，絕大部分電力皆併入台電全台大電網。在保障中南部地區用電平穩上具有舉足輕重的民營地位。",
+        warnTitle: "⚠️ IPP 購售電合約到期與減碳停煤爭議",
+        warnDesc: "隨著 25 年的售電合約陸續到期，地方政府與民間團體正強烈要求麥寮廠「停煤轉氣」，在確保經濟運作與守護中部空氣品質之間尋求最優平衡點。",
+        chartHTML: `<div class="w-full space-y-2"><div class="flex justify-between text-xs font-bold text-slate-700"><span>全台民營IPP燃煤容量佔比</span><span class="text-pink-600">中南部供電基磐</span></div><div class="w-full bg-slate-200 rounded-full h-3 border-2 border-black overflow-hidden relative"><div class="bg-gradient-to-r from-red-500 to-amber-500 h-full" style="width: 80%;"></div></div><p class="text-[10px] text-slate-500">※ 麥寮電廠在民營發電業 (IPP) 中運轉係數極高，一舉一動皆牽動台灣中南部的用電安全保障。</p></div>`
+    }
+};
+
+let map, mapMarkers = {};
+
+function initTaiwanMap() {
+    map = L.map('taiwanMap', { 
+        center: [23.973875, 120.982025], 
+        zoom: 7, 
+        minZoom: 6, 
+        maxZoom: 14, 
+        scrollWheelZoom: false, 
+        zoomControl: false, 
+        attributionControl: false,
+        keyboard: false 
+    });
+    
+    L.tileLayer('https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png', {
+        maxZoom: 19
+    }).addTo(map);
+
+    if (map._container) {
+        map._container.focus = function() {};
+        map._container.removeAttribute('tabindex');
+    }
+
+    const coords = { 
+        taichung: [24.2136, 120.4801], 
+        hsinta: [22.8554, 120.1873], 
+        tatan: [25.0244, 121.0471], 
+        talin: [22.5358, 120.3341],
+        linkou: [25.1209, 121.2980],
+        tunghsiao: [24.4900, 120.6735],
+        hsiehho: [25.1572, 121.7394],
+        mailiao: [23.8034, 120.1890]
+    };
+
+    Object.keys(coords).forEach(key => {
+        let colorClass = 'bg-amber-400', pingColor = 'bg-amber-400/50';
+        if (key === 'tatan' || key === 'tunghsiao') { 
+            colorClass = 'bg-sky-400'; 
+            pingColor = 'bg-sky-400/50'; 
+        } else if (key === 'hsinta' || key === 'hsiehho') { 
+            colorClass = 'bg-rose-500'; 
+            pingColor = 'bg-rose-500/50'; 
+        }
+        
+        const customHtml = `
+          <div class="relative flex flex-col items-center">
+            <span class="absolute w-8 h-8 rounded-full ${pingColor} animate-ping"></span>
+            <span class="relative w-5 h-5 rounded-full ${colorClass} border-2 border-black shadow-lg z-10"></span>
+            <div class="absolute top-6 bg-white text-black border-2 border-black rounded px-2 py-0.5 text-[11px] font-black tracking-tighter shadow-md whitespace-nowrap pointer-events-none select-none z-20 flex items-center space-x-1">
+              <span class="w-1.5 h-1.5 rounded-full ${key === 'tatan' || key === 'tunghsiao' ? 'bg-sky-400' : (key === 'hsinta' || key === 'hsiehho' ? 'bg-rose-500' : 'bg-amber-400')}"></span>
+              <span>${plantsData[key].title}</span>
+            </div>
+          </div>
+        `;
+        
+        const icon = L.divIcon({ 
+            className: 'custom-div-icon', 
+            html: customHtml, 
+            iconSize: [40, 50], 
+            iconAnchor: [20, 20] 
+        });
+        const marker = L.marker(coords[key], { icon: icon }).addTo(map);
+        
+        marker.on('click', (e) => { 
+            if (e.originalEvent) { e.originalEvent.preventDefault(); e.originalEvent.stopPropagation(); } 
+            selectPlant(key); 
+        });
+        mapMarkers[key] = marker;
+    });
+
+    const mapElement = document.getElementById('taiwanMap');
+    if (mapElement) {
+        mapElement.addEventListener('click', function(e) {
+            const anchor = e.target.closest('a');
+            if (anchor && anchor.getAttribute('href') === '#') e.preventDefault();
+        }, { capture: true });
+        mapElement.addEventListener('focus', function(e) { e.preventDefault(); }, { capture: true });
+    }
+}
+
+function selectPlant(key) {
+    sound.init(); sound.playGasJet();
+    const data = plantsData[key]; if (!data) return;
+    document.getElementById('plant-title-display').innerText = data.title; 
+    document.getElementById('plant-loc-label').innerHTML = data.location; 
+    document.getElementById('plant-status-badge').innerText = data.status;
+    
+    const badge = document.getElementById('plant-status-badge'); 
+    badge.className = `px-3 py-1 border-2 border-black text-xs font-black rounded-lg ${data.badgeColor}`;
+    
+    document.getElementById('stat-val-reactor').innerText = data.specReactor; 
+    document.getElementById('stat-val-containment').innerText = data.specContainment; 
+    document.getElementById('stat-val-power').innerText = data.specPower;
+    document.getElementById('plant-history-desc').innerHTML = data.history;
+    
+    document.getElementById('plant-warn-title').innerHTML = `<span>${data.warnTitle}</span>`;
+    const warnBox = document.getElementById('plant-warn-title').parentElement;
+    
+    if (key === 'tatan' || key === 'tunghsiao') { 
+        warnBox.className = "p-3 bg-sky-50 border-2 border-black rounded-xl space-y-1"; 
+        document.getElementById('plant-warn-title').className = "font-black text-sky-700 block text-xs flex items-center space-x-1.5"; 
+    } else { 
+        warnBox.className = "p-3 bg-rose-50 border-2 border-black rounded-xl space-y-1"; 
+        document.getElementById('plant-warn-title').className = "font-black text-rose-700 block text-xs flex items-center space-x-1.5"; 
+    }
+    
+    document.getElementById('plant-warn-desc').innerHTML = data.warnDesc; 
+    document.getElementById('plant-analytic-chart-container').innerHTML = data.chartHTML;
+    
+    if (map && mapMarkers[key]) { 
+        const latlng = mapMarkers[key].getLatLng(); 
+        map.setView(latlng, 10, { animate: true, duration: 1.2 }); 
+    }
+    
+    const allNodes = ['taichung', 'hsinta', 'tatan', 'talin', 'linkou', 'tunghsiao', 'hsiehho', 'mailiao'];
+    allNodes.forEach(n => {
+        const btn = document.getElementById(`map-btn-${n}`);
+        if (!btn) return;
+        if (n === key) btn.className = "py-1.5 rounded bg-slate-200 text-[11px] font-black border-2 border-black bg-pink-300 text-black shadow-[2px_2px_0px_0px_#000] transition-all";
+        else btn.className = "py-1.5 rounded text-[11px] font-bold border-2 border-black bg-slate-100 text-slate-500 hover:text-black transition-all";
+    });
+}
+
+bindPress(document.getElementById('btn-zoom-in'), () => map.zoomIn());
+bindPress(document.getElementById('btn-zoom-out'), () => map.zoomOut());
+bindPress(document.getElementById('map-btn-taichung'), () => selectPlant('taichung'));
+bindPress(document.getElementById('map-btn-hsinta'), () => selectPlant('hsinta'));
+bindPress(document.getElementById('map-btn-tatan'), () => selectPlant('tatan'));
+bindPress(document.getElementById('map-btn-talin'), () => selectPlant('talin'));
+bindPress(document.getElementById('map-btn-linkou'), () => selectPlant('linkou'));
+bindPress(document.getElementById('map-btn-tunghsiao'), () => selectPlant('tunghsiao'));
+bindPress(document.getElementById('map-btn-hsiehho'), () => selectPlant('hsiehho'));
+bindPress(document.getElementById('map-btn-mailiao'), () => selectPlant('mailiao'));
+
+// ==========================================
+// 4. FUTURE ZERO-EMISSION LAB (彭德實驗室)
+// ==========================================
+const fCanvas = document.getElementById('futureCanvas');
+const fCtx = fCanvas.getContext('2d');
+const fTabHydrogen = document.getElementById('future-tab-hydrogen');
+const fTabAmmonia = document.getElementById('future-tab-ammonia');
+const fTabCCSAdv = document.getElementById('future-tab-ccs-adv');
+const fVisualTitle = document.getElementById('future-visualizer-title');
+const fInfoHydrogen = document.getElementById('future-info-hydrogen');
+const fInfoAmmonia = document.getElementById('future-info-ammonia');
+const fInfoCCSAdv = document.getElementById('future-info-ccs-adv');
+const fHUDStats = document.getElementById('future-hud-stats');
+const fBtnAction = document.getElementById('future-btn-action');
+const fBtnReset = document.getElementById('future-btn-reset');
+const fTelePill = document.getElementById('future-telemetry-pill');
+const fTeleLbl1 = document.getElementById('lbl-fut-telemetry-1');
+const fTeleVal1 = document.getElementById('val-fut-telemetry-1');
+const fTeleLbl2 = document.getElementById('lbl-fut-telemetry-2');
+const fTeleVal2 = document.getElementById('val-fut-telemetry-2');
+
+let currentFutureTech = 'HYDROGEN'; 
+let futTicks = 0;
+let futParticles = [];
+let isHydrogenBoosted = false;
+let isAmmoniaCO2Reduced = false;
+let isCCSAdvActive = false;
+
+function resizeFutureCanvas() {
+    const rect = fCanvas.parentElement.getBoundingClientRect();
+    setupDPRCanvas(fCanvas, rect.width, 280);
+}
+
+function initFutureParticles() {
+    futParticles = [];
+    if (currentFutureTech === 'HYDROGEN') {
+        for (let i = 0; i < 40; i++) {
+            futParticles.push({
+                x: Math.random() * 160 - 80,
+                y: Math.random() * 160 - 80,
+                radius: Math.random() * 50 + 15,
+                speed: 0.04 + Math.random() * 0.04,
+                angle: Math.random() * Math.PI * 2,
+                color: Math.random() < 0.4 ? '#38bdf8' : '#34d399' 
+            });
+        }
+    } else if (currentFutureTech === 'AMMONIA') {
+        for (let i = 0; i < 30; i++) {
+            futParticles.push({
+                x: Math.random() * 260,
+                y: Math.random() * 120 + 80,
+                vx: 1.2 + Math.random() * 1.8,
+                size: Math.random() * 3 + 1.5,
+                color: Math.random() < 0.3 ? '#ec4899' : '#c084fc' 
+            });
+        }
+    } else {
+        for (let i = 0; i < 30; i++) {
+            futParticles.push({
+                x: Math.random() * 80 + 100,
+                y: Math.random() * 160 + 60,
+                vy: -0.8 - Math.random() * 1,
+                size: Math.random() * 3.5 + 1.5,
+                color: '#10b981'
+            });
+        }
+    }
+}
+
+function drawRetroGrid(ctx, w, h, step = 30) {
+    ctx.strokeStyle = 'rgba(255, 255, 255, 0.03)'; ctx.lineWidth = 1;
+    for (let x = step; x < w; x += step) { ctx.beginPath(); ctx.moveTo(x, 0); ctx.lineTo(x, h); ctx.stroke(); }
+    for (let y = step; y < h; y += step) { ctx.beginPath(); ctx.moveTo(0, y); ctx.lineTo(w, y); ctx.stroke(); }
+}
+
+function loopFutureTech() {
+    checkAndResizeCanvas(fCanvas, 280);
+    futTicks++;
+    fCtx.fillStyle = '#111827'; fCtx.fillRect(0, 0, fCanvas.w, fCanvas.h);
+    
+    const cx = fCanvas.w / 2; const cy = fCanvas.h / 2;
+    drawRetroGrid(fCtx, fCanvas.w, fCanvas.h);
+    
+    if (currentFutureTech === 'HYDROGEN') {
+        fCtx.save();
+        fCtx.strokeStyle = 'rgba(56, 189, 248, 0.2)'; fCtx.lineWidth = 3;
+        fCtx.beginPath(); fCtx.arc(cx, cy, 80, 0, Math.PI * 2); fCtx.stroke();
+        
+        fCtx.fillStyle = '#1f2937'; fCtx.strokeStyle = '#000000'; fCtx.lineWidth = 2.5;
+        fCtx.beginPath(); fCtx.arc(cx, cy, 25, 0, Math.PI * 2); 
+        fCtx.fill(); fCtx.stroke();
+        
+        const fireGrad = fCtx.createRadialGradient(cx, cy, 10, cx, cy, isHydrogenBoosted ? 80 : 50);
+        fireGrad.addColorStop(0, '#38bdf8'); fireGrad.addColorStop(0.5, 'rgba(52, 211, 153, 0.4)'); fireGrad.addColorStop(1, 'rgba(0,0,0,0)');
+        fCtx.fillStyle = fireGrad;
+        fCtx.beginPath(); fCtx.arc(cx, cy, 85, 0, Math.PI * 2); fCtx.fill();
+        
+        futParticles.forEach(p => {
+            p.angle += isHydrogenBoosted ? p.speed * 1.5 : p.speed;
+            const px = cx + Math.cos(p.angle) * p.radius;
+            const py = cy + Math.sin(p.angle) * p.radius;
+            fCtx.beginPath(); fCtx.arc(px, py, isHydrogenBoosted ? 5 : 3.5, 0, Math.PI * 2);
+            fCtx.strokeStyle = '#000'; fCtx.lineWidth = 1.5; fCtx.stroke();
+            fCtx.fillStyle = p.color; fCtx.fill();
+        });
+        
+        fCtx.translate(cx, cy); fCtx.rotate(futTicks * (isHydrogenBoosted ? 0.08 : 0.04));
+        fCtx.strokeStyle = '#9ca3af'; fCtx.lineWidth = 3;
+        for (let i = 0; i < 6; i++) {
+            fCtx.rotate(Math.PI / 3); fCtx.beginPath(); fCtx.moveTo(0, 0); fCtx.lineTo(0, -75); fCtx.stroke();
+        }
+        fCtx.restore();
+
+        fCtx.save();
+        fCtx.fillStyle = 'rgba(255, 255, 255, 0.25)';
+        fCtx.font = 'bold 11px "Noto Sans TC"';
+        fCtx.textAlign = 'center';
+        fCtx.fillText('【 燃氣輪機轉子混氫高速旋轉區 】', cx, cy + 110);
+        fCtx.restore();
+        
+    } else if (currentFutureTech === 'AMMONIA') {
+        const bx = cx - 150, by = cy - 70, bw = 300, bh = 140;
+        fCtx.save();
+        fCtx.strokeStyle = '#000000'; fCtx.lineWidth = 3.5; fCtx.fillStyle = '#1e293b';
+        fCtx.strokeRect(bx, by, bw, bh); fCtx.fillRect(bx, by, bw, bh);
+        
+        fCtx.fillStyle = '#0f172a'; fCtx.fillRect(bx + 10, by + 30, 30, 80);
+        
+        const coreGlow = fCtx.createRadialGradient(bx + 90, by + 70, 5, bx + 90, by + 70, isAmmoniaCO2Reduced ? 100 : 60);
+        coreGlow.addColorStop(0, '#c084fc'); coreGlow.addColorStop(0.6, 'rgba(244,114,182,0.3)'); coreGlow.addColorStop(1, 'rgba(0,0,0,0)');
+        fCtx.fillStyle = coreGlow; fCtx.beginPath(); fCtx.arc(bx + 90, by + 70, 100, 0, Math.PI * 2); fCtx.fill();
+        
+        futParticles.forEach(p => {
+            p.x += isAmmoniaCO2Reduced ? p.vx * 1.5 : p.vx;
+            if (p.x > bx + bw) p.x = bx + 30;
+            fCtx.beginPath(); fCtx.arc(p.x, p.y, p.size, 0, Math.PI * 2);
+            fCtx.strokeStyle = '#000000'; fCtx.lineWidth = 1; fCtx.stroke();
+            fCtx.fillStyle = p.color; fCtx.fill();
+        });
+        
+        fCtx.restore();
+
+        fCtx.save();
+        fCtx.fillStyle = 'rgba(255, 255, 255, 0.25)';
+        fCtx.font = 'bold 11px "Noto Sans TC"';
+        fCtx.textAlign = 'center';
+        fCtx.fillText('【 微粉煤與液氨混合高速燃燒膛 】', cx, cy + 100);
+        fCtx.restore();
+        
+    } else {
+        const ax = cx - 90, ay = cy - 90, aw = 50, ah = 180;
+        const rx = cx + 40, ry = cy - 90, rw = 50, rh = 180;
+        
+        fCtx.save();
+        fCtx.strokeStyle = '#10b981'; fCtx.lineWidth = 2.5; fCtx.fillStyle = '#1f2937';
+        fCtx.strokeRect(ax, ay, aw, ah); fCtx.fillRect(ax, ay, aw, ah);
+        
+        fCtx.strokeStyle = '#38bdf8';
+        fCtx.strokeRect(rx, ry, rw, rh); fCtx.fillRect(rx, ry, rw, rh);
+        
+        futParticles.forEach(p => {
+            p.y += p.vy;
+            if (p.y < ay) { p.y = ay + ah - 10; p.x = ax + 10 + Math.random() * (aw - 20); }
+            fCtx.beginPath(); fCtx.arc(p.x, p.y, p.size, 0, Math.PI * 2);
+            fCtx.strokeStyle = '#000000'; fCtx.lineWidth = 1; fCtx.stroke();
+            fCtx.fillStyle = isCCSAdvActive ? '#34d399' : p.color; fCtx.fill();
+        });
+        
+        const bridgePoints = [{ x: ax + aw, y: cy }, { x: rx, y: cy }];
+        drawDynamicPipe(bridgePoints, '#ef4444', 2, false);
+        
+        fCtx.fillStyle = '#ffffff'; fCtx.font = 'bold 10px "Noto Sans TC"'; fCtx.textAlign = 'center';
+        fCtx.fillText('MEA 吸收塔', ax + aw/2, ay - 10);
+        fCtx.fillText('蒸汽再生塔', rx + rw/2, ry - 10);
+        fCtx.restore();
+    }
+    
+    requestAnimationFrame(loopFutureTech);
+}
+
+const triggerMeltTestAction = (e) => {
+    if (e && e.cancelable) e.preventDefault();
+    sound.init(); sound.playSirenAlert();
+    
+    if (currentFutureTech === 'HYDROGEN') {
+        isHydrogenBoosted = true;
+        fHUDStats.innerHTML = "<span class='text-pink-400 font-black animate-pulse'>⚡ 混燒率提升：50% 混氫燃燒中！CO2排放大幅減少 22%</span>";
+        fTelePill.innerText = "氫氣超高速運行中";
+        fTeleVal1.innerText = "1490 °C";
+        fTeleVal2.innerText = "系統安全監控正常";
+    } else if (currentFutureTech === 'AMMONIA') {
+        isAmmoniaCO2Reduced = true;
+        fHUDStats.innerHTML = "<span class='text-purple-400 font-black animate-pulse'>🌾 混氨注入：20% 混燒比例！大幅度減煤做功中</span>";
+        fTelePill.innerText = "氨能混煤綠色做功中";
+        fTeleVal1.innerText = "1355 °C";
+        fTeleVal2.innerText = "NOx 氨法脫硝運作中";
+    } else {
+        isCCSAdvActive = true;
+        fHUDStats.innerHTML = "<span class='text-emerald-400 font-black animate-pulse'>🏢 化學熱整合：碳捕捉能效極大化 95%</span>";
+        fTelePill.innerText = "超高效能碳吸收中";
+        fTeleVal1.innerText = "低壓再生蒸汽輸入";
+        fTeleVal2.innerText = "捕捉液熱中和穩定";
+    }
+};
+
+const triggerResetTestAction = (e) => {
+    if (e && e.cancelable) e.preventDefault();
+    sound.init(); sound.playGasJet();
+    isHydrogenBoosted = false; isAmmoniaCO2Reduced = false; isCCSAdvActive = false;
+    initFutureParticles();
+    
+    if (currentFutureTech === 'HYDROGEN') {
+        fHUDStats.innerHTML = "<span class='text-yellow-300 font-bold'>氫氣混燒比: 20% | CO2 排放減幅: 7%</span>";
+        fTelePill.innerText = "氫氣注入穩定";
+        fTeleVal1.innerText = "~1430 °C"; fTeleVal2.innerText = "運轉穩定";
+    } else if (currentFutureTech === 'AMMONIA') {
+        fHUDStats.innerHTML = "<span class='text-purple-300 font-bold'>氨氣混燒比: 10% | 蒸汽汽機穩定輸出</span>";
+        fTelePill.innerText = "氨氣低比例注入中";
+        fTeleVal1.innerText = "~1400 °C"; fTeleVal2.innerText = "運轉穩定";
+    } else {
+        fHUDStats.innerHTML = "<span class='text-emerald-300 font-bold'>MEA 溶液常規吸附中 | 熱整合率: 70%</span>";
+        fTelePill.innerText = "吸收塔平穩運轉";
+        fTeleVal1.innerText = "吸收液流速正常"; fTeleVal2.innerText = "中壓再生中";
+    }
+};
+
+fBtnAction.addEventListener('click', triggerMeltTestAction);
+fBtnAction.addEventListener('touchstart', triggerMeltTestAction, { passive: false });
+
+fBtnReset.addEventListener('click', triggerResetTestAction);
+fBtnReset.addEventListener('touchstart', triggerResetTestAction, { passive: false });
+
+bindPress(fTabHydrogen, () => {
+    currentFutureTech = 'HYDROGEN';
+    fTabHydrogen.className = "flex-1 py-3 text-center bg-yellow-300 text-black border-r-4 border-black flex justify-center items-center space-x-2 font-black";
+    fTabAmmonia.className = "flex-1 py-3 text-center bg-white text-slate-500 hover:text-black border-r-4 border-black flex justify-center items-center space-x-2 font-bold";
+    fTabCCSAdv.className = "flex-1 py-3 text-center bg-white text-slate-500 hover:text-black flex justify-center items-center space-x-2 font-bold";
+    fVisualTitle.innerText = "氣渦輪發電機組 氫氣混燒模擬";
+    fInfoHydrogen.classList.remove('hidden'); fInfoAmmonia.classList.add('hidden'); fInfoCCSAdv.classList.add('hidden');
+    fBtnAction.innerText = "提升混燒比至50%！"; fBtnAction.className = "px-3 py-1.5 bg-pink-400 hover:bg-pink-300 text-black font-black rounded border-2 border-black text-xs";
+    initFutureParticles(); triggerResetTestAction();
+});
+
+bindPress(fTabAmmonia, () => {
+    currentFutureTech = 'AMMONIA';
+    fTabAmmonia.className = "flex-1 py-3 text-center bg-yellow-300 text-black border-r-4 border-black flex justify-center items-center space-x-2 font-black";
+    fTabHydrogen.className = "flex-1 py-3 text-center bg-white text-slate-500 hover:text-black border-r-4 border-black flex justify-center items-center space-x-2 font-bold";
+    fTabCCSAdv.className = "flex-1 py-3 text-center bg-white text-slate-500 hover:text-black flex justify-center items-center space-x-2 font-bold";
+    fVisualTitle.innerText = "燃煤鍋爐機組 氨氣混燒模擬器";
+    fInfoHydrogen.classList.add('hidden'); fInfoAmmonia.classList.remove('hidden'); fInfoCCSAdv.classList.add('hidden');
+    fBtnAction.innerText = "提升氨氣混燒至20%！"; fBtnAction.className = "px-3 py-1.5 bg-purple-400 hover:bg-purple-300 text-black font-black rounded border-2 border-black text-xs";
+    initFutureParticles(); triggerResetTestAction();
+});
+
+bindPress(fTabCCSAdv, () => {
+    currentFutureTech = 'CCS_ADV';
+    fTabCCSAdv.className = "flex-1 py-3 text-center bg-yellow-300 text-black border-r-4 border-black flex justify-center items-center space-x-2 font-black";
+    fTabHydrogen.className = "flex-1 py-3 text-center bg-white text-slate-500 hover:text-black border-r-4 border-black flex justify-center items-center space-x-2 font-bold";
+    fTabAmmonia.className = "flex-1 py-3 text-center bg-white text-slate-500 hover:text-black flex justify-center items-center space-x-2 font-bold";
+    fVisualTitle.innerText = "先進胺液 碳捕集雙循環系統";
+    fInfoHydrogen.classList.add('hidden'); fInfoAmmonia.classList.add('hidden'); fInfoCCSAdv.classList.remove('hidden');
+    fBtnAction.innerText = "啟用先進熱整合吸收！"; fBtnAction.className = "px-3 py-1.5 bg-emerald-400 hover:bg-emerald-300 text-black font-black rounded border-2 border-black text-xs";
+    initFutureParticles(); triggerResetTestAction();
+});
+
+// ==========================================
+// 5. BOOTSTRAP SYSTEM INIT (系統啟動)
+// ==========================================
+let systemLoaded = false;
+function bootstrapSystem() {
+    if (systemLoaded) return; systemLoaded = true;
+    resizeThermoCanvas(); resizeFutureCanvas();
+    setupDPRCanvas(combCanvas, combCanvas.parentElement.clientWidth, 340);
+    initMolecules(); initFutureParticles();
+    loopCombustion();
+    loopThermo();
+    loopFutureTech();
+    updateTelemetryGraph();
+    initTaiwanMap();
+    selectPlant('taichung');
+    [100, 500, 1500].forEach(delay => { setTimeout(() => { if (map) map.invalidateSize(); }, delay); });
+}
+
+document.addEventListener('DOMContentLoaded', bootstrapSystem);
+if (document.readyState === 'complete' || document.readyState === 'interactive') bootstrapSystem();
+window.addEventListener('resize', () => {
+    setupDPRCanvas(combCanvas, combCanvas.parentElement.clientWidth, 340);
+    resizeThermoCanvas(); resizeFutureCanvas();
+    if (map) map.invalidateSize();
+});
+</script>
+</body>
+</html>
