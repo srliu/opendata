@@ -1,0 +1,1460 @@
+<!DOCTYPE html>
+<html lang="zh-TW">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>馬克思威爾-波茲曼速率分布：禰豆子的血鬼術實驗室</title>
+    <!-- Tailwind CSS -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <!-- Chart.js -->
+    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+    <!-- Three.js (3D Library) -->
+    <script src="https://cdn.jsdelivr.net/npm/three@0.128.0/build/three.min.js"></script>
+    <!-- OrbitControls for Three.js (Camera Rotation) -->
+    <script src="https://cdn.jsdelivr.net/npm/three@0.128.0/examples/js/controls/OrbitControls.js"></script>
+    <!-- KaTeX for beautiful math equations -->
+    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/katex@0.16.8/dist/katex.min.css">
+    <script src="https://cdn.jsdelivr.net/npm/katex@0.16.8/dist/katex.min.js"></script>
+    <script src="https://cdn.jsdelivr.net/npm/katex@0.16.8/dist/contrib/auto-render.min.js"></script>
+    <style>
+        /* Custom scrollbar for Nezuko style */
+        ::-webkit-scrollbar {
+            width: 8px;
+        }
+        ::-webkit-scrollbar-track {
+            background: #18111a;
+        }
+        ::-webkit-scrollbar-thumb {
+            background: #f472b6;
+            border-radius: 4px;
+        }
+        ::-webkit-scrollbar-thumb:hover {
+            background: #db2777;
+        }
+        
+        /* Nezuko Wabori Japanese Hemp leaf pattern overlay (Subtle background) */
+        .hemp-pattern {
+            background-color: #020617;
+            background-image: radial-gradient(circle at top right, rgba(244, 114, 182, 0.08), transparent 40%),
+                              radial-gradient(circle at bottom left, rgba(16, 185, 129, 0.05), transparent 45%);
+        }
+
+        /* PREMIUM DYNAMIC RANGE SLIDERS FOR INTUITIVE UX */
+        input[type="range"] {
+            -webkit-appearance: none;
+            appearance: none;
+            background: transparent;
+            cursor: pointer;
+        }
+        input[type="range"]:focus {
+            outline: none;
+        }
+
+        /* 1. BLUE SLIDER (Temperature) */
+        .slider-blue::-webkit-slider-runnable-track {
+            background: #090d16;
+            height: 10px;
+            border-radius: 9999px;
+            border: 1px solid rgba(59, 130, 246, 0.3);
+            box-shadow: inset 0 2px 4px rgba(0, 0, 0, 0.5);
+        }
+        .slider-blue::-webkit-slider-thumb {
+            -webkit-appearance: none;
+            appearance: none;
+            margin-top: -6px;
+            background-color: #3b82f6;
+            height: 22px;
+            width: 22px;
+            border-radius: 9999px;
+            border: 2px solid #eff6ff;
+            box-shadow: 0 0 12px rgba(59, 130, 246, 0.8);
+            transition: transform 0.15s cubic-bezier(0.34, 1.56, 0.64, 1), background-color 0.15s ease, box-shadow 0.15s ease;
+        }
+        .slider-blue::-webkit-slider-thumb:hover {
+            transform: scale(1.25);
+            background-color: #60a5fa;
+            box-shadow: 0 0 20px rgba(96, 165, 250, 1), 0 0 8px rgba(255, 255, 255, 0.8);
+        }
+        /* Blue Slider Firefox support */
+        .slider-blue::-moz-range-track {
+            background: #090d16;
+            height: 10px;
+            border-radius: 9999px;
+            border: 1px solid rgba(59, 130, 246, 0.3);
+            box-shadow: inset 0 2px 4px rgba(0, 0, 0, 0.5);
+        }
+        .slider-blue::-moz-range-thumb {
+            background-color: #3b82f6;
+            height: 18px;
+            width: 18px;
+            border-radius: 9999px;
+            border: 2px solid #eff6ff;
+            box-shadow: 0 0 12px rgba(59, 130, 246, 0.8);
+            transition: transform 0.15s cubic-bezier(0.34, 1.56, 0.64, 1);
+        }
+        .slider-blue::-moz-range-thumb:hover {
+            transform: scale(1.25);
+            background-color: #60a5fa;
+            box-shadow: 0 0 20px rgba(96, 165, 250, 1);
+        }
+
+        /* 2. EMERALD SLIDER (Molar Mass) */
+        .slider-emerald::-webkit-slider-runnable-track {
+            background: #090d16;
+            height: 10px;
+            border-radius: 9999px;
+            border: 1px solid rgba(16, 185, 129, 0.3);
+            box-shadow: inset 0 2px 4px rgba(0, 0, 0, 0.5);
+        }
+        .slider-emerald::-webkit-slider-thumb {
+            -webkit-appearance: none;
+            appearance: none;
+            margin-top: -6px;
+            background-color: #10b981;
+            height: 22px;
+            width: 22px;
+            border-radius: 9999px;
+            border: 2px solid #ecfdf5;
+            box-shadow: 0 0 12px rgba(16, 185, 129, 0.8);
+            transition: transform 0.15s cubic-bezier(0.34, 1.56, 0.64, 1), background-color 0.15s ease, box-shadow 0.15s ease;
+        }
+        .slider-emerald::-webkit-slider-thumb:hover {
+            transform: scale(1.25);
+            background-color: #34d399;
+            box-shadow: 0 0 20px rgba(52, 211, 153, 1), 0 0 8px rgba(255, 255, 255, 0.8);
+        }
+        /* Emerald Slider Firefox support */
+        .slider-emerald::-moz-range-track {
+            background: #090d16;
+            height: 10px;
+            border-radius: 9999px;
+            border: 1px solid rgba(16, 185, 129, 0.3);
+            box-shadow: inset 0 2px 4px rgba(0, 0, 0, 0.5);
+        }
+        .slider-emerald::-moz-range-thumb {
+            background-color: #10b981;
+            height: 18px;
+            width: 18px;
+            border-radius: 9999px;
+            border: 2px solid #ecfdf5;
+            box-shadow: 0 0 12px rgba(16, 185, 129, 0.8);
+            transition: transform 0.15s cubic-bezier(0.34, 1.56, 0.64, 1);
+        }
+        .slider-emerald::-moz-range-thumb:hover {
+            transform: scale(1.25);
+            background-color: #34d399;
+            box-shadow: 0 0 20px rgba(52, 211, 153, 1);
+        }
+
+        /* 3. PINK SLIDER (Particle Count) */
+        .slider-pink::-webkit-slider-runnable-track {
+            background: #090d16;
+            height: 10px;
+            border-radius: 9999px;
+            border: 1px solid rgba(244, 114, 182, 0.3);
+            box-shadow: inset 0 2px 4px rgba(0, 0, 0, 0.5);
+        }
+        .slider-pink::-webkit-slider-thumb {
+            -webkit-appearance: none;
+            appearance: none;
+            margin-top: -6px;
+            background-color: #ec4899;
+            height: 22px;
+            width: 22px;
+            border-radius: 9999px;
+            border: 2px solid #fdf2f8;
+            box-shadow: 0 0 12px rgba(236, 72, 153, 0.8);
+            transition: transform 0.15s cubic-bezier(0.34, 1.56, 0.64, 1), background-color 0.15s ease, box-shadow 0.15s ease;
+        }
+        .slider-pink::-webkit-slider-thumb:hover {
+            transform: scale(1.25);
+            background-color: #f472b6;
+            box-shadow: 0 0 20px rgba(244, 114, 182, 1), 0 0 8px rgba(255, 255, 255, 0.8);
+        }
+        /* Pink Slider Firefox support */
+        .slider-pink::-moz-range-track {
+            background: #090d16;
+            height: 10px;
+            border-radius: 9999px;
+            border: 1px solid rgba(244, 114, 182, 0.3);
+            box-shadow: inset 0 2px 4px rgba(0, 0, 0, 0.5);
+        }
+        .slider-pink::-moz-range-thumb {
+            background-color: #ec4899;
+            height: 18px;
+            width: 18px;
+            border-radius: 9999px;
+            border: 2px solid #fdf2f8;
+            box-shadow: 0 0 12px rgba(236, 72, 153, 0.8);
+            transition: transform 0.15s cubic-bezier(0.34, 1.56, 0.64, 1);
+        }
+        .slider-pink::-moz-range-thumb:hover {
+            transform: scale(1.25);
+            background-color: #f472b6;
+            box-shadow: 0 0 20px rgba(244, 114, 182, 1);
+        }
+    </style>
+</head>
+<body class="hemp-pattern text-slate-100 min-h-screen font-sans">
+
+    <!-- Header Navigation (Nezuko styled black羽織 overlay) -->
+    <header class="border-b border-pink-900 bg-slate-950/90 backdrop-blur-md sticky top-0 z-50">
+        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 h-16 flex items-center justify-between">
+            <div class="flex items-center space-x-3">
+                <span class="flex h-10 w-10 items-center justify-center rounded-lg bg-pink-600 text-white shadow-lg shadow-pink-500/40 border border-pink-400">
+                    <!-- Stylized Bamboo muzzle icon -->
+                    <svg xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke-width="2" stroke="currentColor" class="w-6 h-6 text-emerald-100">
+                        <path stroke-linecap="round" stroke-linejoin="round" d="M14.25 9.75L16.5 12l-2.25 2.25m-4.5 0L7.5 12l2.25-2.25M6 12h12M12 3v18" />
+                    </svg>
+                </span>
+                <div>
+                    <h1 class="text-md sm:text-lg font-bold tracking-tight bg-gradient-to-r from-pink-400 via-pink-300 to-emerald-400 bg-clip-text text-transparent">禰豆子的血鬼術實驗室</h1>
+                    <p class="text-[10px] sm:text-xs text-pink-300/80">馬克思威爾速率分布 ✕ 絕對溫度模擬教學</p>
+                </div>
+            </div>
+            <div class="flex space-x-1 sm:space-x-4">
+                <a href="#lab" class="px-2 sm:px-3 py-1.5 rounded-md text-xs sm:text-sm font-medium text-pink-200 hover:text-white hover:bg-pink-950/40 transition">血鬼術模擬</a>
+                <a href="#theory" class="px-2 sm:px-3 py-1.5 rounded-md text-xs sm:text-sm font-medium text-pink-200 hover:text-white hover:bg-pink-950/40 transition">爆血原理</a>
+            </div>
+        </div>
+    </header>
+
+    <main class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-8 space-y-12">
+
+        <!-- Nezuko Character Intro Hero Section -->
+        <section class="relative rounded-3xl overflow-hidden bg-gradient-to-r from-pink-950/40 via-slate-950/90 to-slate-950/60 border border-pink-500/30 p-8 sm:p-12 shadow-2xl shadow-pink-500/5">
+            <!-- Subtle cherry blossom light effects -->
+            <div class="absolute -top-40 -right-40 w-96 h-96 bg-pink-500/10 rounded-full blur-3xl"></div>
+            <div class="absolute -bottom-40 -left-40 w-96 h-96 bg-emerald-500/5 rounded-full blur-3xl"></div>
+            
+            <div class="relative z-10 max-w-4xl flex flex-col md:flex-row items-center gap-8">
+                <!-- Nezuko Character Avatar illustration placeholder inside high-end border -->
+                <div class="flex-shrink-0 relative">
+                    <div class="absolute inset-0 bg-gradient-to-tr from-pink-500 to-emerald-400 rounded-2xl blur-lg opacity-30 animate-pulse"></div>
+                    <div class="relative border-2 border-pink-500/40 bg-slate-900 rounded-2xl p-4 w-32 h-32 flex flex-col items-center justify-center text-center">
+                        <span class="text-4xl">🎋</span>
+                        <span class="text-xs font-bold text-pink-300 mt-2">竈門禰豆子</span>
+                        <span class="text-[9px] px-1.5 py-0.5 rounded bg-pink-500/20 text-pink-400 mt-1">血鬼術學妹 ✕ 助教</span>
+                    </div>
+                </div>
+
+                <div class="flex-grow space-y-4 text-center md:text-left">
+                    <span class="inline-flex items-center gap-1.5 px-3 py-1 rounded-full text-xs font-semibold bg-pink-500/10 text-pink-300 border border-pink-500/20">
+                        <span class="h-2 w-2 rounded-full bg-pink-400 animate-pulse"></span> 👨‍🏫 建中物殘名師特訓班 ✕ 課堂拯救計畫
+                    </span>
+                    <h2 class="text-2xl sm:text-3xl font-extrabold tracking-tight">
+                        「學妹，別把學生的考卷燒了！」建中物殘老師與學妹的血鬼術特訓
+                    </h2>
+                    <p class="text-sm sm:text-base text-slate-300 leading-relaxed">
+                        傳說在台北市南海路的紅樓深處，有一位幽默風趣、自嘲是「建中物殘」的傳奇建中物理老師。為了拯救大批物理段考分數慘不忍睹、哀怨自己是「物理殘障」的學子們，老師特別邀請了來自大正時代的超萌<b class="font-extrabold text-pink-400">禰豆子學妹</b>擔任課堂首席助教！
+                        老師與學妹將物理講堂移師到神祕木箱中，以絕對溫度 ($T$) 作為催動爆血的指令。當學妹發動血鬼術時，木箱內的血液粒子動能將狂暴攀升。快來幫老師調整控制台，一邊觀看粒子在木箱中狂舞，一邊讓學生在這次的實戰課中拿到及格分、擺脫不及格詛咒！
+                    </p>
+                    <div class="flex flex-wrap justify-center md:justify-start gap-4">
+                        <a href="#lab" class="px-5 py-2.5 rounded-xl bg-pink-600 hover:bg-pink-500 font-semibold shadow-lg shadow-pink-500/30 transition text-sm">進入木箱觀摩</a>
+                        <a href="#theory" class="px-5 py-2.5 rounded-xl bg-slate-900 hover:bg-slate-800 text-pink-200 font-semibold border border-pink-500/20 transition text-sm">老師的救命秘笈</a>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <!-- Section: Interactive Lab -->
+        <section id="lab" class="space-y-6 scroll-mt-20">
+            <div class="flex items-center space-x-2">
+                <span class="p-2 rounded-lg bg-pink-500/10 text-pink-400">
+                    <!-- Bamboo muzzle graphic icon -->
+                    <svg xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke-width="1.5" stroke="currentColor" class="w-6 h-6">
+                        <path stroke-linecap="round" stroke-linejoin="round" d="M19.5 12c0-1.232-.046-2.453-.138-3.662a4.006 4.006 0 00-3.7-3.7 48.656 48.656 0 00-7.324 0 4.006 4.006 0 00-3.7 3.7c-.017.22-.032.441-.046.662M19.5 12l3-3m-3 3l-3-3M1.5 12l3-3m-3 3l3 3M19.5 12a48.11 48.11 0 01-.138 3.662 4.006 4.006 0 01-3.7 3.7 48.656 48.656 0 01-7.324 0 4.006 4.006 0 01-3.7-3.7C4.545 14.453 4.5 13.232 4.5 12" />
+                    </svg>
+                </span>
+                <h3 class="text-2xl font-bold">1. 禰豆子的木箱 ✕ 即時互動實驗室</h3>
+            </div>
+
+            <!-- Lab Main Grid -->
+            <div class="grid grid-cols-1 lg:grid-cols-12 gap-8">
+                
+                <!-- Left Column: Controls (lg:col-span-4) -->
+                <div class="lg:col-span-4 space-y-6 flex flex-col justify-between">
+                    <div class="bg-slate-900/90 border border-pink-500/20 rounded-2xl p-6 space-y-6 shadow-xl shadow-pink-950/10">
+                        <h4 class="font-bold text-lg text-pink-200 border-b border-pink-500/20 pb-3 flex justify-between items-center">
+                            <span>禰豆子的木箱控制台</span>
+                            <span class="text-[10px] px-2 py-0.5 rounded bg-emerald-500/10 text-emerald-400 border border-emerald-500/20">血鬼術調節</span>
+                        </h4>
+
+                        <!-- Preset Gases Selector with anime names -->
+                        <div class="space-y-2">
+                            <label class="text-sm font-medium text-slate-400">選擇血液粒子種類</label>
+                            <div class="grid grid-cols-2 gap-2">
+                                <button onclick="selectGas('H2')" id="btn-H2" class="gas-btn py-3 text-xs font-semibold rounded-lg border border-pink-500/20 bg-slate-950/60 hover:bg-pink-950/20 text-slate-300 transition">H₂ (輕量·烈風分子)<br><span class="text-[10px] text-pink-400/60 font-extrabold">2 g/mol (爆速運動)</span></button>
+                                <button onclick="selectGas('He')" id="btn-He" class="gas-btn py-3 text-xs font-semibold rounded-lg border border-pink-500/20 bg-slate-950/60 hover:bg-pink-950/20 text-slate-300 transition">He (微輕·呼吸分子)<br><span class="text-[10px] text-pink-400/60 font-extrabold">4 g/mol (穩定傳播)</span></button>
+                                <button onclick="selectGas('O2')" id="btn-O2" class="gas-btn py-3 text-xs font-semibold rounded-lg border border-pink-500/20 bg-slate-950/60 hover:bg-pink-950/20 text-slate-300 transition">O₂ (中等·鬼殺隊分子)<br><span class="text-[10px] text-pink-400/60 font-extrabold">32 g/mol (標準大氣)</span></button>
+                                <button onclick="selectGas('Xe')" id="btn-Xe" class="gas-btn py-3 text-xs font-semibold rounded-lg border border-pink-500/20 bg-slate-950/60 hover:bg-pink-950/20 text-slate-300 transition">Xe (極重·沉睡之箱)<br><span class="text-[10px] text-pink-400/60 font-extrabold">131 g/mol (厚重緩慢)</span></button>
+                            </div>
+                        </div>
+
+                        <!-- Temperature Slider with "Blood Demon Art: Exploding Blood" Sweep controller -->
+                        <div class="space-y-3">
+                            <div class="flex justify-between items-center text-sm">
+                                <label class="font-extrabold text-slate-200">血鬼術爆血能量 <span class="text-pink-400 font-black">($T$)</span></label>
+                                <div class="flex items-center space-x-2">
+                                    <button id="btn-sweep" onclick="toggleTempSweep()" class="px-2 py-0.5 text-xs font-semibold rounded bg-emerald-500/20 text-emerald-300 border border-emerald-500/30 flex items-center gap-1 hover:bg-emerald-500/30 transition">
+                                        <span id="sweep-icon" class="h-2 w-2 rounded-full bg-emerald-400"></span>
+                                        <span id="sweep-text">血鬼術·爆血！</span>
+                                    </button>
+                                    <span class="font-black text-base text-pink-400 font-bold" id="temp-display">300 K</span>
+                                </div>
+                            </div>
+                            <input type="range" id="temp-slider" min="50" max="1000" step="10" value="300" class="w-full slider-blue appearance-none bg-transparent cursor-pointer">
+                            <div class="flex justify-between text-xs text-slate-500 font-extrabold">
+                                <span>50 K (沉睡低熱度)</span>
+                                <span>1000 K (瘋狂爆血熱)</span>
+                            </div>
+                        </div>
+
+                        <!-- Molar Mass Slider -->
+                        <div class="space-y-3">
+                            <div class="flex justify-between text-sm">
+                                <label class="font-extrabold text-slate-200">粒子莫耳質量 <span class="text-emerald-400 font-black">($M$)</span></label>
+                                <span class="font-black text-base text-emerald-400 font-bold" id="mass-display">32 g/mol</span>
+                            </div>
+                            <input type="range" id="mass-slider" min="2" max="150" step="1" value="32" class="w-full slider-emerald appearance-none bg-transparent cursor-pointer">
+                            <div class="flex justify-between text-xs text-slate-500 font-extrabold">
+                                <span>2 g/mol (氫氣)</span>
+                                <span>150 g/mol (沉重粒子)</span>
+                            </div>
+                        </div>
+
+                        <!-- Particle Count Slider -->
+                        <div class="space-y-3">
+                            <div class="flex justify-between text-sm">
+                                <label class="font-extrabold text-slate-200">模擬分子數量 <span class="text-pink-400 font-black">($N_0$)</span></label>
+                                <span class="font-black text-base text-pink-400 font-bold" id="count-display">500</span>
+                            </div>
+                            <input type="range" id="count-slider" min="100" max="2000" step="50" value="500" class="w-full slider-pink appearance-none bg-transparent cursor-pointer">
+                            <div class="flex justify-between text-xs text-slate-500 font-extrabold">
+                                <span>100 (稀薄)</span>
+                                <span>2000 (極度稠密)</span>
+                            </div>
+                        </div>
+
+                        <!-- Live Metrics Display -->
+                        <div class="grid grid-cols-3 gap-2 bg-slate-950/80 p-4 rounded-xl border border-pink-500/10 text-center">
+                            <div>
+                                <p class="text-[10px] text-pink-300 mb-1 font-extrabold">最大可能速率 $v_{mp}$</p>
+                                <p class="font-mono font-black text-sm text-yellow-400" id="metric-vmp">- m/s</p>
+                            </div>
+                            <div>
+                                <p class="text-[10px] text-emerald-300 mb-1 font-extrabold">平均速率 $v_{avg}$</p>
+                                <p class="font-mono font-black text-sm text-emerald-400" id="metric-vavg">- m/s</p>
+                            </div>
+                            <div>
+                                <p class="text-[10px] text-pink-300 mb-1 font-extrabold">方均根速率 $v_{rms}$</p>
+                                <p class="font-mono font-black text-sm text-pink-400" id="metric-vrms">- m/s</p>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Side Notice with wood panel vibe -->
+                    <div class="bg-gradient-to-r from-pink-950/30 to-slate-900 border border-pink-500/20 rounded-2xl p-5 space-y-2">
+                        <h5 class="text-sm font-semibold text-pink-400 flex items-center gap-1.5">
+                            🎋 禰豆子的教學小提示：
+                        </h5>
+                        <ul class="text-xs text-slate-300 space-y-1.5 list-disc list-inside font-extrabold">
+                            <li><b class="text-pink-300">施展爆血（升溫）：</b>能量粒子狂暴飛行！分佈曲線變扁並往右拉長，大量高能血液分子被召喚而出。</li>
+                            <li><b class="text-emerald-300">增加負重（増重）：</b>粒子沉重。速率分佈曲線猛烈變窄變高，多數粒子由於巨大質量限制，極度集中於極慢速區域。</li>
+                        </ul>
+                    </div>
+                </div>
+
+                <!-- Right Column: Graphs and Simulation (lg:col-span-8) -->
+                <div class="lg:col-span-8 space-y-6">
+                    
+                    <!-- Stacked layout for widescreen laptop optimization -->
+                    <div class="flex flex-col gap-6">
+                        
+                        <!-- Speed Distribution Curve (Widescreen, Maximum Detail Layout - 520px height) -->
+                        <div class="bg-slate-900/90 border border-pink-500/20 rounded-2xl p-6 flex flex-col h-[520px] shadow-xl">
+                            <div class="flex flex-col sm:flex-row justify-between items-start sm:items-center gap-3 mb-3">
+                                <h4 class="text-sm font-bold text-pink-200 flex items-center gap-1.5">
+                                    <span class="w-2.5 h-2.5 rounded-full bg-indigo-500"></span>
+                                    馬克思威爾分子速率分佈圖
+                                </h4>
+                                <!-- Interactive Control buttons for Teaching Scenarios -->
+                                <div class="flex flex-wrap gap-2 font-extrabold">
+                                    <button onclick="toggleCompareCurves()" id="btn-toggle-compare" class="text-[10px] px-2 py-1 rounded bg-slate-950 text-pink-300 border border-pink-500/20 hover:bg-pink-950/20 hover:text-white transition">顯示溫度對照</button>
+                                    <button onclick="toggleHistogram()" id="btn-toggle-histogram" class="text-[10px] px-2 py-1 rounded bg-pink-500/10 text-pink-400 border border-pink-500/20 hover:bg-pink-500/20 transition">隱藏模擬直方圖</button>
+                                    <button onclick="toggleTheoreticalCurve()" id="btn-toggle-theory" class="text-[10px] px-2 py-1 rounded bg-pink-500/10 text-pink-400 border border-pink-500/20">隱藏當前理論線</button>
+                                </div>
+                            </div>
+                            <!-- Chart Container -->
+                            <div class="relative flex-1 min-h-0">
+                                <canvas id="dist-chart"></canvas>
+                            </div>
+                        </div>
+
+                        <!-- 3D WebGL Canvas Physics Simulation (Increased depth and width) -->
+                        <div class="bg-slate-900/90 border border-pink-500/20 rounded-2xl p-4 flex flex-col h-[450px] shadow-xl">
+                            <div class="flex justify-between items-center mb-2">
+                                <h4 class="text-sm font-bold text-pink-200 flex items-center gap-1.5">
+                                    <span class="w-2.5 h-2.5 rounded-full bg-emerald-500 animate-pulse"></span>
+                                    微觀分子熱運動模擬 (3D)
+                                </h4>
+                                <span class="text-xs font-mono text-pink-300/80 font-extrabold">總粒子數: <span id="particle-count" class="text-pink-400">500</span></span>
+                            </div>
+                            <!-- 3D Canvas Container -->
+                            <div id="canvas-container" class="relative flex-1 bg-slate-950 rounded-xl overflow-hidden border border-pink-500/10">
+                                <!-- Three.js mounts here -->
+                            </div>
+                            <!-- Color Legend bar with Anime flavor -->
+                            <div class="mt-2 flex items-center justify-between text-[11px] text-slate-400 px-1 font-extrabold">
+                                <span class="flex items-center gap-1"><span class="w-2.5 h-2.5 rounded-full bg-pink-500"></span> 溫和 (低速血液粒子)</span>
+                                <span class="flex items-center gap-1"><span class="w-2.5 h-2.5 rounded-full bg-emerald-500"></span> 活躍 (中速)</span>
+                                <span class="flex items-center gap-1"><span class="w-2.5 h-2.5 rounded-full bg-red-600"></span> 暴能·血鬼術！(高速粒子)</span>
+                            </div>
+                        </div>
+
+                    </div>
+
+                    <!-- Information Alert indicating Real-time calculations -->
+                    <div class="bg-gradient-to-r from-pink-950/20 to-slate-900 border border-pink-500/20 p-4 rounded-xl flex items-start gap-3">
+                        <span class="p-1.5 rounded bg-pink-500/10 text-pink-400 mt-0.5">
+                            🎋
+                        </span>
+                        <p class="text-xs text-pink-200/90 leading-relaxed font-extrabold">
+                            <b class="text-pink-300">物理教學指引：</b>在禰豆子沉睡的 3D 木箱中，粒子藉由完美彈性碰撞交換動能。您可以透過右上角的<b>「顯示溫度對照」</b>，並同時<b>「隱藏模擬直方圖」</b>與<b>「隱藏當前理論線」</b>，將此網頁化身為「低溫 (150K) vs 中溫 (450K) vs 高溫 (800K)」的三溫理論實線對比。此時，您會發現對照曲線波峰上自動顯示了其代表溫度，讓學生精細分析速率在不同熱平衡狀態下的特徵演變關係！
+                        </p>
+                    </div>
+
+                </div>
+            </div>
+        </section>
+
+        <!-- Section: Interactive Math & Physics Theory -->
+        <section id="theory" class="space-y-8 scroll-mt-20">
+            <div class="flex items-center space-x-2">
+                <span class="p-2 rounded-lg bg-emerald-500/10 text-emerald-400">
+                    <svg xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke-width="1.5" stroke="currentColor" class="w-6 h-6">
+                        <path stroke-linecap="round" stroke-linejoin="round" d="M12 6.042A8.967 8.967 0 0 0 6 3.75c-1.052 0-2.062.18-3 .512v14.25A8.987 8.987 0 0 1 6 18c2.305 0 4.408.867 6 2.292m0-16.25a8.966 8.966 0 0 1 6-2.292c1.052 0 2.062.18 3 .512v14.25A8.987 8.987 0 0 0 18 18a8.967 8.967 0 0 0-6 2.292m0-16.25v14.25" />
+                    </svg>
+                </span>
+                <h3 class="text-2xl font-bold">2. 物理公式與血鬼術奧秘</h3>
+            </div>
+
+            <!-- Theory Cards -->
+            <div class="grid grid-cols-1 lg:grid-cols-3 gap-8">
+                
+                <!-- Main Equation Card -->
+                <div class="lg:col-span-2 bg-slate-900/90 border border-pink-500/20 rounded-2xl p-6 sm:p-8 space-y-6">
+                    <h4 class="text-lg font-bold text-pink-200 flex items-center gap-2">
+                        <span class="w-1.5 h-6 bg-pink-500 rounded-full"></span>
+                        馬克思威爾-波茲曼速率分佈公式
+                    </h4>
+                    
+                    <p class="text-sm text-slate-300 leading-relaxed">
+                        在三維空間中，處於熱平衡狀態、絕對溫度為 $T$ 的理想血液氣體（總分子數為 $N_0$，莫耳質量為 $M$），其速率落在 $v$ 到 $v + dv$ 之間的分子數量 $dN$ 可以表示為：
+                    </p>
+
+                    <div class="bg-slate-950 p-6 rounded-xl border border-pink-500/20 flex justify-center items-center overflow-x-auto">
+                        <div class="text-lg text-pink-300 font-mono">
+                            $$dN = 4\pi N_0 \left( \frac{M}{2\pi R T} \right)^{3/2} v^2 \exp\left( -\frac{M v^2}{2 R T} \right) dv$$
+                        </div>
+                    </div>
+
+                    <div class="grid grid-cols-1 sm:grid-cols-2 gap-4 text-xs text-slate-400">
+                        <div class="bg-slate-950/50 p-3 rounded-lg border border-pink-500/10">
+                            <span class="font-bold text-pink-300">變數與常數說明：</span>
+                            <ul class="list-disc list-inside mt-1 space-y-1 font-extrabold">
+                                <li>$dN$: 速率介於 $v$ 與 $v + dv$ 之間的分子數量 (個)</li>
+                                <li>$N_0$: 氣體總分子數量 (個)</li>
+                                <li>$v$: 分子運動速率 ($\text{m/s}$)</li>
+                                <li>$T$: 絕對溫度 ($\text{K}$)，與分子平均動能正相關</li>
+                                <li>$M$: 氣體莫耳質量 ($\text{kg/mol}$)</li>
+                                <li>$R$: 理想氣體常數 ($8.314 \, \text{J}/(\text{mol}\cdot\text{K})$)</li>
+                            </ul>
+                        </div>
+                        <div class="bg-slate-950/50 p-3 rounded-lg border border-pink-500/10">
+                            <span class="font-bold text-pink-300">血鬼術物理機理解析：</span>
+                            <p class="mt-1 leading-relaxed font-extrabold">
+                                速率分佈是由兩個微觀物理效應競爭決定的結果：
+                                <br>1. <span class="text-emerald-400">三維相空間因子 ($v^2$)</span>：速率越快，對應的動量球表面積越大，狀態數成二次方增加（使分佈曲線在低速區迅速上升，宛如爆血初始引燃）。
+                                <br>2. <span class="text-pink-400">波茲曼統計權重 ($\exp(-E_k/k_BT)$)</span>：高能量的血鬼術粒子隨速率呈指數衰減，形成高溫長尾巴，在高熱量下使分佈廣泛發散。
+                            </p>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Three Speeds Comparison Card -->
+                <div class="bg-slate-900/90 border border-pink-500/20 rounded-2xl p-6 flex flex-col justify-between">
+                    <div>
+                        <h4 class="text-lg font-bold text-pink-200 mb-4 flex items-center gap-2">
+                            <span class="w-1.5 h-6 bg-emerald-500 rounded-full"></span>
+                            代表性的三個特徵速率
+                        </h4>
+                        <p class="text-xs text-slate-400 mb-4 leading-relaxed font-extrabold">
+                            由於麥克斯威爾曲線右側拉長尾巴，在物理學上，我們使用三種具有特定物理定義的代表性特徵速率：
+                        </p>
+                        
+                        <div class="space-y-4">
+                            <!-- v_mp -->
+                            <div class="border-l-4 border-yellow-400 pl-3">
+                                <span class="text-xs font-semibold text-yellow-400 font-extrabold">1. 最大可能速率 (Most Probable Speed)</span>
+                                <div class="flex justify-between items-center mt-0.5">
+                                    <span class="text-sm font-bold font-mono">$$v_{mp} = \sqrt{\frac{2RT}{M}}$$</span>
+                                    <span class="text-[10px] text-slate-400 bg-slate-950 px-1.5 py-0.5 rounded font-extrabold">約 $1.414 \times \sqrt{RT/M}$</span>
+                                </div>
+                                <p class="text-[11px] text-slate-500 mt-1 font-extrabold">速率分佈達到最大極值時對應的速率（曲線最高頂點，即圖中的<b class="text-yellow-400">黃色虛線</b>位置）。</p>
+                            </div>
+
+                            <!-- v_avg -->
+                            <div class="border-l-4 border-emerald-500 pl-3">
+                                <span class="text-xs font-semibold text-emerald-400 font-extrabold">2. 平均速率 (Mean Speed)</span>
+                                <div class="flex justify-between items-center mt-0.5">
+                                    <span class="text-sm font-bold font-mono">$$v_{avg} = \sqrt{\frac{8RT}{\pi M}}$$</span>
+                                    <span class="text-[10px] text-slate-400 bg-slate-950 px-1.5 py-0.5 rounded font-extrabold">約 $1.596 \times \sqrt{RT/M}$</span>
+                                </div>
+                                <p class="text-[11px] text-slate-500 mt-1 font-extrabold">所有血液粒子速率的算術平均值，即圖中偏右的<b class="text-emerald-400">綠色虛線</b>位置。</p>
+                            </div>
+
+                            <!-- v_rms -->
+                            <div class="border-l-4 border-pink-500 pl-3">
+                                <span class="text-xs font-semibold text-pink-500 font-extrabold">3. 方均根速率 (Root-Mean-Square Speed)</span>
+                                <div class="flex justify-between items-center mt-0.5">
+                                    <span class="text-sm font-bold font-mono">$$v_{rms} = \sqrt{\frac{3RT}{M}}$$</span>
+                                    <span class="text-[10px] text-slate-400 bg-slate-950 px-1.5 py-0.5 rounded font-extrabold">約 $1.732 \times \sqrt{RT/M}$</span>
+                                </div>
+                                <p class="text-[11px] text-slate-500 mt-1 font-extrabold">與分子平均動能直接關聯的物理速率，最靠近右側高速區，即圖中<b class="text-pink-400">粉紅虛線</b>位置。</p>
+                            </div>
+                        </div>
+                    </div>
+
+                    <div class="mt-6 pt-4 border-t border-slate-800 text-center text-xs font-semibold text-slate-300 font-extrabold">
+                        速率大小恆滿足： $v_{mp} < v_{avg} < v_{rms}$
+                    </div>
+                </div>
+
+            </div>
+        </section>
+
+    </main>
+
+    <!-- Footer (Credits: 建中物殘名師 first) -->
+    <footer class="bg-slate-950 border-t border-pink-950/40 py-8 text-center text-xs text-pink-300/60 font-extrabold">
+        <div class="max-w-7xl mx-auto px-4">
+            <p class="mb-2">馬克思威爾-波茲曼速率分布：建中物殘 ✕ 禰豆子的血鬼術特訓班</p>
+            <p>設計與開發：建中物殘 ✕ Gemini. 專為物理、化學、統計熱力學科教學打造。</p>
+        </div>
+    </footer>
+
+    <!-- Scripting for Simulation, Charting, and Interactive logic -->
+    <script>
+        // --- CONSTANTS ---
+        const R = 8.314; // Gas Constant in J / (mol*K)
+        const SIM_SPEED_CONSTANT = 0.08; // Centralised speed scaling constant for beautiful visualization
+        const physicsPerSimSpeed = Math.sqrt(8314) / SIM_SPEED_CONSTANT; // Rigorous mathematical scaling factor
+
+        // --- GLOBAL STATE ---
+        let T = 300; // Absolute Temperature (Kelvin)
+        let M = 32;  // Molar Mass (g/mol) - Default set to O2 (32)
+        let showTheory = true;
+        let showHistogram = true; // Added state to dynamically toggle the molecular histogram
+        let showCompare = false; // Show 150K, 450K, 800K comparison curves
+
+        // Auto Temperature Sweep global variables
+        let isSweeping = false;
+        let sweepDirection = 1; // 1 for heating up, -1 for cooling down
+        const sweepSpeed = 4; // K change per frame
+
+        // 3D Simulation variables
+        let scene, camera, renderer, controls;
+        let particles = [];
+        const boxSize = 30; // 3D Box dimensions [-15, 15]
+
+        // Chart.js object
+        let distChart;
+
+        // --- PRESET GAS SPECS ---
+        const gasSpecs = {
+            'H2': { mass: 2, name: "氫氣 (H₂)" },
+            'He': { mass: 4, name: "氦氣 (He)" },
+            'O2': { mass: 32, name: "氧氣 (O₂)" },
+            'Xe': { mass: 131, name: "氙氣 (Xe)" }
+        };
+
+        // --- BOX-MULLER TRANSFORM HELPER FOR PERFECT GAUSSIAN INITIALIZATION ---
+        function randomNormal(mean = 0, stdDev = 1) {
+            const u1 = Math.random() || 0.0001;
+            const u2 = Math.random() || 0.0001;
+            const randStdNormal = Math.sqrt(-2.0 * Math.log(u1)) * Math.cos(2.0 * Math.PI * u2);
+            return mean + stdDev * randStdNormal;
+        }
+
+        // --- CUSTOM CHART.JS PLUGIN FOR DYNAMIC PEAK LABELS ---
+        const peakLabelsPlugin = {
+            id: 'peakLabels',
+            afterDatasetsDraw(chart, args, options) {
+                const { ctx, scales: { x, y } } = chart;
+                ctx.save();
+                ctx.font = 'bold 11px system-ui, -apple-system, sans-serif';
+                ctx.textAlign = 'center';
+                ctx.textBaseline = 'bottom';
+                ctx.shadowColor = 'rgba(0, 0, 0, 0.9)';
+                ctx.shadowBlur = 4;
+
+                chart.data.datasets.forEach((dataset, datasetIndex) => {
+                    // Only label active main line (0) and active comparison lines (2, 3, 4)
+                    const isMainLine = datasetIndex === 0 && showTheory;
+                    const isCompareLine = datasetIndex >= 2 && datasetIndex <= 4 && showCompare && !dataset.hidden;
+
+                    if (isMainLine || isCompareLine) {
+                        const data = dataset.data;
+                        if (!data || data.length === 0) return;
+
+                        // Find the data point that has the maximum y-value (peak of MB curve)
+                        let peakPoint = data[0];
+                        data.forEach(pt => {
+                            if (pt.y > peakPoint.y) {
+                                peakPoint = pt;
+                            }
+                        });
+
+                        // Convert graph coordinates to canvas pixel coordinates
+                        const canvasX = x.getPixelForValue(peakPoint.x);
+                        const canvasY = y.getPixelForValue(peakPoint.y);
+
+                        // Don't render labels if they fall out of visible bounds
+                        if (canvasX < x.left || canvasX > x.right || canvasY < y.top || canvasY > y.bottom) return;
+
+                        let labelText = "";
+                        let textColor = dataset.borderColor;
+
+                        if (datasetIndex === 0) {
+                            labelText = `當前: ${T} K`;
+                        } else if (datasetIndex === 2) {
+                            labelText = "低溫: 150 K";
+                        } else if (datasetIndex === 3) {
+                            labelText = "中溫: 450 K";
+                        } else if (datasetIndex === 4) {
+                            labelText = "高溫: 800 K";
+                        }
+
+                        // Draw simple premium label
+                        ctx.fillStyle = textColor;
+                        ctx.fillText(labelText, canvasX, canvasY - 6);
+                    }
+                });
+                ctx.restore();
+            }
+        };
+
+        // --- INITIALIZATION ---
+        window.onload = function() {
+            // Initialize 3D Simulation
+            init3D();
+
+            // Initialize Distribution Chart
+            initChart();
+
+            // Link inputs
+            document.getElementById('temp-slider').addEventListener('input', function(e) {
+                // If user manually drags slider, stop auto sweeping to hand over control
+                if (isSweeping) toggleTempSweep();
+                T = parseInt(e.target.value);
+                document.getElementById('temp-display').textContent = T + " K";
+                updateAll();
+            });
+
+            document.getElementById('mass-slider').addEventListener('input', function(e) {
+                M = parseInt(e.target.value);
+                document.getElementById('mass-display').textContent = M + " g/mol";
+                dehighlightGases();
+                updateAll();
+            });
+
+            // Dynamic Particle Count Control Linkage
+            document.getElementById('count-slider').addEventListener('input', function(e) {
+                const newCount = parseInt(e.target.value);
+                document.getElementById('count-display').textContent = newCount;
+                document.getElementById('particle-count').textContent = newCount;
+                adjustParticleCount(newCount);
+            });
+
+            // Set default preset highlight for O2
+            document.getElementById('btn-O2').classList.add('border-pink-500', 'bg-pink-600/20', 'text-pink-300');
+
+            // Render equations properly with customized dollar-sign delimiters
+            if (window.renderMathInElement) {
+                renderMathInElement(document.body, {
+                    delimiters: [
+                        {left: '$$', right: '$$', display: true},
+                        {left: '$', right: '$', display: false},
+                        {left: '\\(', right: '\\)', display: false},
+                        {left: '\\[', right: '\\]', display: true}
+                    ],
+                    throwOnError: false
+                });
+            }
+
+            // Start animation loop
+            animateLoop();
+        };
+
+        // --- TEMPERATURE AUTO-SWEEP LOGIC ---
+        function toggleTempSweep() {
+            isSweeping = !isSweeping;
+            const btn = document.getElementById('btn-sweep');
+            const icon = document.getElementById('sweep-icon');
+            const text = document.getElementById('sweep-text');
+
+            if (isSweeping) {
+                btn.className = "px-2 py-0.5 text-xs font-semibold rounded bg-red-500/20 text-red-300 border border-red-500/30 flex items-center gap-1 hover:bg-red-500/30 transition font-extrabold";
+                icon.className = "h-2 w-2 rounded-full bg-red-400 animate-ping";
+                text.textContent = "停止爆血";
+            } else {
+                btn.className = "px-2 py-0.5 text-xs font-semibold rounded bg-emerald-500/20 text-emerald-300 border border-emerald-500/30 flex items-center gap-1 hover:bg-emerald-500/30 transition font-extrabold";
+                icon.className = "h-2 w-2 rounded-full bg-emerald-400";
+                text.textContent = "血鬼術·爆血！";
+            }
+        }
+
+        function runTemperatureSweep() {
+            if (!isSweeping) return;
+
+            // Increment or decrement temperature
+            T += sweepDirection * sweepSpeed;
+
+            // Boundaries check: 80K to 950K (leaves buffers so limits look smooth)
+            if (T >= 950) {
+                T = 950;
+                sweepDirection = -1; // Cool down
+            } else if (T <= 80) {
+                T = 80;
+                sweepDirection = 1; // Heat up
+            }
+
+            // Sync values to UI
+            const tempSlider = document.getElementById('temp-slider');
+            tempSlider.value = T;
+            document.getElementById('temp-display').textContent = T + " K";
+
+            updateAll();
+        }
+
+        // --- 3D THREE.JS SETUP ---
+        function init3D() {
+            const container = document.getElementById('canvas-container');
+            const width = container.clientWidth;
+            const height = container.clientHeight;
+
+            // Scene
+            scene = new THREE.Scene();
+            scene.background = new THREE.Color(0x0a050f); // Nezuko Dark plum hair background
+
+            // Camera
+            camera = new THREE.PerspectiveCamera(45, width / height, 0.1, 1000);
+            camera.position.set(0, 25, 55);
+
+            // Renderer
+            renderer = new THREE.WebGLRenderer({ antialias: true });
+            renderer.setSize(width, height);
+            renderer.setPixelRatio(window.devicePixelRatio);
+            container.appendChild(renderer.domElement);
+
+            // Orbit Controls for interactive rotations
+            controls = new THREE.OrbitControls(camera, renderer.domElement);
+            controls.enableDamping = true;
+            controls.dampingFactor = 0.05;
+            controls.enableZoom = true;
+
+            // Ambient Light
+            const ambientLight = new THREE.AmbientLight(0xffb7c5, 0.5); // Soft Sakura Pink Ambient Light
+            scene.add(ambientLight);
+
+            // Point Light
+            const pointLight = new THREE.PointLight(0xfff0f5, 1.0); // Warm bright point light
+            pointLight.position.set(20, 30, 20);
+            scene.add(pointLight);
+
+            // Bounding Box Frame (Designed as Nezuko's wooden travel box with iron bands)
+            const boxGeometry = new THREE.BoxGeometry(boxSize, boxSize, boxSize);
+            const edges = new THREE.EdgesGeometry(boxGeometry);
+            // Deep wood brown and copper rust color lines for wooden crate framing
+            const lineMat = new THREE.LineBasicMaterial({ color: 0x7c2d12, linewidth: 3 });
+            const boxFrame = new THREE.LineSegments(edges, lineMat);
+            scene.add(boxFrame);
+
+            // Transparent wood-textured faces to give physical box feel
+            const boxMaterial = new THREE.MeshPhongMaterial({
+                color: 0x451a03, // Wood brown
+                transparent: true,
+                opacity: 0.25,
+                side: THREE.BackSide,
+                shininess: 10
+            });
+            const boxMesh = new THREE.Mesh(boxGeometry, boxMaterial);
+            scene.add(boxMesh);
+
+            // Generate initial particles based on slider value
+            const initialCount = parseInt(document.getElementById('count-slider').value);
+            adjustParticleCount(initialCount);
+
+            // Handle window resizing safely
+            window.addEventListener('resize', onWindowResize);
+        }
+
+        // Dynamically add/remove particles from 3D space. Highly optimized for N up to 2000.
+        function adjustParticleCount(newCount) {
+            const currentCount = particles.length;
+            const radius = newCount > 500 ? 0.35 : 0.55;
+            const sphereGeo = new THREE.SphereGeometry(radius, 8, 8);
+            const sigma = Math.sqrt(T / M) * SIM_SPEED_CONSTANT;
+
+            if (newCount > currentCount) {
+                // Add new particles to scene
+                for (let i = currentCount; i < newCount; i++) {
+                    const x = (Math.random() - 0.5) * (boxSize - 2);
+                    const y = (Math.random() - 0.5) * (boxSize - 2);
+                    const z = (Math.random() - 0.5) * (boxSize - 2);
+
+                    const mat = new THREE.MeshPhongMaterial({ shininess: 80 });
+                    const mesh = new THREE.Mesh(sphereGeo, mat);
+                    mesh.position.set(x, y, z);
+                    scene.add(mesh);
+
+                    // Velocity init (Gaussian components for true 3D Maxwell-Boltzmann distribution)
+                    const vx = randomNormal(0, sigma);
+                    const vy = randomNormal(0, sigma);
+                    const vz = randomNormal(0, sigma);
+
+                    particles.push({
+                        mesh: mesh,
+                        material: mat,
+                        x: x, y: y, z: z,
+                        vx: vx, vy: vy, vz: vz,
+                        radius: radius,
+                        mass: 1.0
+                    });
+                }
+            } else if (newCount < currentCount) {
+                // Remove excess particles and free GPU memory
+                const diff = currentCount - newCount;
+                for (let i = 0; i < diff; i++) {
+                    const p = particles.pop();
+                    scene.remove(p.mesh);
+                    p.mesh.geometry.dispose();
+                    p.material.dispose();
+                }
+            }
+
+            // Adjust radii of pre-existing particles if sphere style size changes
+            particles.forEach(p => {
+                p.radius = radius;
+                p.mesh.scale.setScalar(radius / 0.55);
+            });
+
+            // Sync with current temperature and mass scaling factors
+            updateAll();
+        }
+
+        function onWindowResize() {
+            const container = document.getElementById('canvas-container');
+            if (!container) return;
+            const width = container.clientWidth;
+            const height = container.clientHeight;
+
+            camera.aspect = width / height;
+            camera.updateProjectionMatrix();
+            renderer.setSize(width, height);
+        }
+
+        // --- PRESET SELECTION ---
+        function selectGas(gasId) {
+            dehighlightGases();
+            const spec = gasSpecs[gasId];
+            M = spec.mass;
+            document.getElementById('mass-slider').value = M;
+            document.getElementById('mass-display').textContent = M + " g/mol";
+            document.getElementById(`btn-${gasId}`).classList.add('border-pink-500', 'bg-pink-600/20', 'text-pink-300');
+            updateAll();
+        }
+
+        function dehighlightGases() {
+            document.querySelectorAll('.gas-btn').forEach(btn => {
+                btn.classList.remove('border-pink-500', 'bg-pink-600/20', 'text-pink-300');
+            });
+        }
+
+        // --- PHYSICAL FORMULAS CALCULATIONS ---
+        function maxwellBoltzmannPDF(v, temp, massGPerMol) {
+            const massKgPerMol = massGPerMol / 1000; // g/mol to kg/mol
+            const term1 = 4 * Math.PI * Math.pow(massKgPerMol / (2 * Math.PI * R * temp), 1.5);
+            const exponent = - (massKgPerMol * v * v) / (2 * R * temp);
+            return term1 * v * v * Math.exp(exponent);
+        }
+
+        function calcVmp(temp, massGPerMol) {
+            const massKgPerMol = massGPerMol / 1000;
+            return Math.sqrt((2 * R * temp) / massKgPerMol);
+        }
+
+        function calcVavg(temp, massGPerMol) {
+            const massKgPerMol = massGPerMol / 1000;
+            return Math.sqrt((8 * R * temp) / (Math.PI * massKgPerMol));
+        }
+
+        function calcVrms(temp, massGPerMol) {
+            const massKgPerMol = massGPerMol / 1000;
+            return Math.sqrt((3 * R * temp) / massKgPerMol);
+        }
+
+        // --- PHYSICS ENGINE (3D ELASTIC COLLISION WITH SWEEP & PRUNE OPTIMIZATION) ---
+        function syncSimulationSpeeds() {
+            const targetSigma = Math.sqrt(T / M) * SIM_SPEED_CONSTANT;
+            const targetVrmsSim = Math.sqrt(3) * targetSigma;
+            
+            let avgSimSpeedSq = 0;
+            particles.forEach(p => {
+                avgSimSpeedSq += p.vx * p.vx + p.vy * p.vy + p.vz * p.vz;
+            });
+            const currentVrmsSim = Math.sqrt(avgSimSpeedSq / (particles.length || 1));
+
+            if (currentVrmsSim === 0) return;
+
+            const scale = targetVrmsSim / currentVrmsSim;
+            particles.forEach(p => {
+                p.vx *= scale;
+                p.vy *= scale;
+                p.vz *= scale;
+            });
+        }
+
+        function updatePhysics3D() {
+            const halfBox = boxSize / 2;
+
+            // 1. Position update and Wall collisions (Boundary constraints)
+            particles.forEach(p => {
+                p.x += p.vx;
+                p.y += p.vy;
+                p.z += p.vz;
+
+                // X-boundary
+                if (p.x - p.radius < -halfBox) {
+                    p.x = -halfBox + p.radius;
+                    p.vx = -p.vx;
+                } else if (p.x + p.radius > halfBox) {
+                    p.x = halfBox - p.radius;
+                    p.vx = -p.vx;
+                }
+
+                // Y-boundary
+                if (p.y - p.radius < -halfBox) {
+                    p.y = -halfBox + p.radius;
+                    p.vy = -p.vy;
+                } else if (p.y + p.radius > halfBox) {
+                    p.y = halfBox - p.radius;
+                    p.vy = -p.vy;
+                }
+
+                // Z-boundary
+                if (p.z - p.radius < -halfBox) {
+                    p.z = -halfBox + p.radius;
+                    p.vz = -p.vz;
+                } else if (p.z + p.radius > halfBox) {
+                    p.z = halfBox - p.radius;
+                    p.vz = -p.vz;
+                }
+
+                p.mesh.position.set(p.x, p.y, p.z);
+            });
+
+            // 2. Inter-particle Collisions (Using highly optimized Sweep and Prune)
+            particles.sort((a, b) => a.x - b.x);
+
+            for (let i = 0; i < particles.length; i++) {
+                const p1 = particles[i];
+                for (let j = i + 1; j < particles.length; j++) {
+                    const p2 = particles[j];
+
+                    // Since sorted by X, if dx is greater than sum of radii, we can prune remaining checks for this particle
+                    const dx = p2.x - p1.x;
+                    if (dx > (p1.radius + p2.radius)) break;
+
+                    const dy = p2.y - p1.y;
+                    const dz = p2.z - p1.z;
+                    const dist = Math.sqrt(dx * dx + dy * dy + dz * dz);
+                    const minDist = p1.radius + p2.radius;
+
+                    if (dist < minDist) {
+                        // Prevent overlap
+                        const overlap = minDist - dist;
+                        const nx = dx / dist;
+                        const ny = dy / dist;
+                        const nz = dz / dist;
+
+                        p1.x -= nx * (overlap * 0.5);
+                        p1.y -= ny * (overlap * 0.5);
+                        p1.z -= nz * (overlap * 0.5);
+
+                        p2.x += nx * (overlap * 0.5);
+                        p2.y += ny * (overlap * 0.5);
+                        p2.z += nz * (overlap * 0.5);
+
+                        // Relative velocity
+                        const rvx = p2.vx - p1.vx;
+                        const rvy = p2.vy - p1.vy;
+                        const rvz = p2.vz - p1.vz;
+
+                        const velAlongNormal = rvx * nx + rvy * ny + rvz * nz;
+
+                        if (velAlongNormal < 0) {
+                            // Perfect elastic swap since masses are identical (1.0)
+                            const impulse = velAlongNormal;
+                            
+                            p1.vx += impulse * nx;
+                            p1.vy += impulse * ny; // Symmetrical
+                            p1.vz += impulse * nz;
+
+                            p2.vx -= impulse * nx;
+                            p2.vy -= impulse * ny;
+                            p2.vz -= impulse * nz;
+                        }
+                    }
+                }
+            }
+
+            // 3. Dynamic color update based on speed (Nezuko cherry-blossom pink -> Bamboo green -> Exploding Blood scarlet)
+            const characteristicSpeed = Math.sqrt(T / M) * SIM_SPEED_CONSTANT;
+            const maxColorRef = characteristicSpeed * 2.2;
+
+            particles.forEach(p => {
+                const speed = Math.sqrt(p.vx * p.vx + p.vy * p.vy + p.vz * p.vz);
+                const ratio = Math.min(speed / maxColorRef, 1.0);
+
+                if (ratio < 0.5) {
+                    const factor = ratio / 0.5;
+                    // Transition from cute Cherry-Blossom Pink [255, 183, 197] to Bamboo Muzzle Green [74, 222, 128]
+                    const r = (1 - factor) * 1.0 + factor * 0.29;
+                    const g = (1 - factor) * 0.71 + factor * 0.87;
+                    const b = (1 - factor) * 0.77 + factor * 0.5;
+                    p.material.color.setRGB(r, g, b);
+                } else {
+                    const factor = (ratio - 0.5) / 0.5;
+                    // Transition from Bamboo Green [74, 222, 128] to Demon Exploding Blood Crimson [220, 20, 60]
+                    const r = (1 - factor) * 0.29 + factor * 0.86;
+                    const g = (1 - factor) * 0.87 + factor * 0.08;
+                    const b = (1 - factor) * 0.5 + factor * 0.24;
+                    p.material.color.setRGB(r, g, b);
+                }
+            });
+        }
+
+        function animateLoop() {
+            // Run Temperature Sweep if enabled
+            runTemperatureSweep();
+
+            // Update camera controls
+            if (controls) controls.update();
+
+            // Run collision and physics step
+            updatePhysics3D();
+
+            // Render 3D Scene
+            if (renderer && scene && camera) {
+                renderer.render(scene, camera);
+            }
+
+            // Update realtime chart histogram match
+            updateChartHistogram();
+
+            requestAnimationFrame(animateLoop);
+        }
+
+        // --- CHARTING & DATA RENDERING (CHART.JS) ---
+        function initChart() {
+            const ctxChart = document.getElementById('dist-chart').getContext('2d');
+            
+            distChart = new Chart(ctxChart, {
+                type: 'bar',
+                data: {
+                    labels: [],
+                    datasets: [
+                        {
+                            label: '當前理論分佈 (作圖線)',
+                            type: 'line',
+                            data: [],
+                            borderColor: 'rgba(244, 114, 182, 1)', // Nezuko Pink
+                            borderWidth: 3.5,
+                            fill: false,
+                            pointRadius: 0,
+                            tension: 0.4,
+                            yAxisID: 'y',
+                            order: 1
+                        },
+                        {
+                            label: '微觀模擬分子即時數量 (N)',
+                            type: 'bar',
+                            data: [],
+                            backgroundColor: 'rgba(16, 185, 129, 0.2)', // Nezuko Bamboo Green
+                            borderColor: 'rgba(16, 185, 129, 0.4)',
+                            borderWidth: 1,
+                            barPercentage: 1.0,
+                            categoryPercentage: 1.0,
+                            yAxisID: 'y',
+                            order: 10
+                        },
+                        // Comparison Curve 1: 150K Low Temp (Solid Cyan)
+                        {
+                            label: '低溫對照 (150K)',
+                            type: 'line',
+                            data: [],
+                            borderColor: 'rgba(34, 211, 238, 0.95)', 
+                            borderWidth: 2.5,
+                            fill: false,
+                            pointRadius: 0,
+                            tension: 0.4,
+                            yAxisID: 'y',
+                            order: 2,
+                            hidden: true // default hidden
+                        },
+                        // Comparison Curve 2: 450K Mid Temp (Solid Amber)
+                        {
+                            label: '中溫對照 (450K)',
+                            type: 'line',
+                            data: [],
+                            borderColor: 'rgba(245, 158, 11, 0.95)', 
+                            borderWidth: 2.5,
+                            fill: false,
+                            pointRadius: 0,
+                            tension: 0.4,
+                            yAxisID: 'y',
+                            order: 3,
+                            hidden: true
+                        },
+                        // Comparison Curve 3: 800K High Temp (Solid Rose)
+                        {
+                            label: '高溫對照 (800K)',
+                            type: 'line',
+                            data: [],
+                            borderColor: 'rgba(244, 63, 94, 0.95)', 
+                            borderWidth: 2.5,
+                            fill: false,
+                            pointRadius: 0,
+                            tension: 0.4,
+                            yAxisID: 'y',
+                            order: 4,
+                            hidden: true
+                        },
+                        // Dynamic Vertical Lines for Three Characteristic Speeds
+                        {
+                            label: '最大可能速率 v_mp',
+                            type: 'line',
+                            data: [],
+                            borderColor: 'rgba(234, 179, 8, 0.85)', // Yellow
+                            borderWidth: 2,
+                            borderDash: [5, 4],
+                            pointRadius: 4,
+                            pointBackgroundColor: 'rgba(234, 179, 8, 1)',
+                            fill: false,
+                            yAxisID: 'y',
+                            order: 0
+                        },
+                        {
+                            label: '平均速率 v_avg',
+                            type: 'line',
+                            data: [],
+                            borderColor: 'rgba(16, 185, 129, 0.85)', // Green
+                            borderWidth: 2,
+                            borderDash: [5, 4],
+                            pointRadius: 4,
+                            pointBackgroundColor: 'rgba(16, 185, 129, 1)',
+                            fill: false,
+                            yAxisID: 'y',
+                            order: 0
+                        },
+                        {
+                            label: '方均根速率 v_rms',
+                            type: 'line',
+                            data: [],
+                            borderColor: 'rgba(244, 114, 182, 0.85)', // Pink
+                            borderWidth: 2,
+                            borderDash: [5, 4],
+                            pointRadius: 4,
+                            pointBackgroundColor: 'rgba(244, 114, 182, 1)',
+                            fill: false,
+                            yAxisID: 'y',
+                            order: 0
+                        }
+                    ]
+                },
+                plugins: [peakLabelsPlugin], // Register the dynamic peak labeling plugin
+                options: {
+                    responsive: true,
+                    maintainAspectRatio: false,
+                    plugins: {
+                        legend: {
+                            display: true,
+                            position: 'top',
+                            labels: {
+                                color: '#f472b6', // Pink legend text
+                                font: { size: 10 }
+                            }
+                        },
+                        tooltip: {
+                            enabled: true,
+                            callbacks: {
+                                label: function(context) {
+                                    if (context.datasetIndex === 0) {
+                                        return `當前理論數量: ${(context.raw.y).toFixed(1)} 個`;
+                                    } else if (context.datasetIndex === 1) {
+                                        return `實際模擬數量: ${(context.raw.y)} 個`;
+                                    } else if (context.datasetIndex >= 2 && context.datasetIndex <= 4) {
+                                        return `${context.dataset.label} 預測: ${(context.raw.y).toFixed(1)} 個`;
+                                    } else {
+                                        return `${context.dataset.label}: ${(context.raw.x).toFixed(0)} m/s`;
+                                    }
+                                }
+                            }
+                        }
+                    },
+                    scales: {
+                        x: {
+                            type: 'linear',
+                            title: {
+                                display: true,
+                                text: '分子速率 v (m/s)',
+                                color: '#f472b6',
+                                font: { weight: 'bold' }
+                            },
+                            ticks: { color: '#f472b6' },
+                            grid: { color: 'rgba(244, 114, 182, 0.1)' }
+                        },
+                        y: {
+                            type: 'linear',
+                            position: 'left',
+                            title: {
+                                display: true,
+                                text: '分子數量 N (個)',
+                                color: '#f472b6',
+                                font: { weight: 'bold' }
+                            },
+                            ticks: { 
+                                color: '#f472b6',
+                                callback: function(value) {
+                                    return value;
+                                }
+                            },
+                            grid: { color: 'rgba(244, 114, 182, 0.1)' },
+                            min: 0
+                        }
+                    }
+                }
+            });
+
+            updateAll();
+        }
+
+        function updateAll() {
+            syncSimulationSpeeds();
+            updateCalculatedMetrics();
+            updateCurveData();
+        }
+
+        function updateCalculatedMetrics() {
+            const vmp = calcVmp(T, M);
+            const vavg = calcVavg(T, M);
+            const vrms = calcVrms(T, M);
+
+            document.getElementById('metric-vmp').textContent = Math.round(vmp) + " m/s";
+            document.getElementById('metric-vavg').textContent = Math.round(vavg) + " m/s";
+            document.getElementById('metric-vrms').textContent = Math.round(vrms) + " m/s";
+        }
+
+        function updateCurveData() {
+            if (!distChart) return;
+
+            const vrms = calcVrms(T, M);
+            const vavg = calcVavg(T, M);
+            const vmp = calcVmp(T, M);
+
+            const maxSpeedX = Math.ceil((vrms * 2.8) / 100) * 100; 
+            const step = maxSpeedX / 100;
+            
+            const numBins = 15;
+            const binWidth = maxSpeedX / numBins;
+            const N0 = particles.length;
+
+            // Generate main theoretical curve
+            const lineData = [];
+            let maxVal = 0;
+
+            for (let v = 0; v <= maxSpeedX; v += step) {
+                // ALWAYS calculate the true physical PDF scaled value to know the reference peak height
+                const pdfScaledReal = (maxwellBoltzmannPDF(v, T, M) * N0 * binWidth);
+                
+                if (pdfScaledReal > maxVal) {
+                    maxVal = pdfScaledReal;
+                }
+
+                if (showTheory) {
+                    lineData.push({ x: v, y: pdfScaledReal });
+                }
+            }
+
+            // Hide/show dataset 0 based on toggles
+            if (showTheory) {
+                distChart.data.datasets[0].data = lineData;
+                distChart.data.datasets[0].hidden = false;
+            } else {
+                distChart.data.datasets[0].data = [];
+                distChart.data.datasets[0].hidden = true;
+            }
+            
+            distChart.options.scales.x.max = maxSpeedX;
+            distChart.options.scales.x.min = 0;
+
+            // Generate Comparison Curves if toggled
+            if (showCompare) {
+                const temps = [150, 450, 800];
+                for (let tIdx = 0; tIdx < temps.length; tIdx++) {
+                    const tempVal = temps[tIdx];
+                    const compData = [];
+                    for (let v = 0; v <= maxSpeedX; v += step) {
+                        const val = maxwellBoltzmannPDF(v, tempVal, M) * N0 * binWidth;
+                        compData.push({ x: v, y: val });
+                        if (val > maxVal) {
+                            maxVal = val; // Factor comparison curves into locked max height
+                        }
+                    }
+                    distChart.data.datasets[2 + tIdx].data = compData;
+                    distChart.data.datasets[2 + tIdx].hidden = false;
+                }
+            } else {
+                // Clear and hide datasets
+                distChart.data.datasets[2].data = [];
+                distChart.data.datasets[3].data = [];
+                distChart.data.datasets[4].data = [];
+                distChart.data.datasets[2].hidden = true;
+                distChart.data.datasets[3].hidden = true;
+                distChart.data.datasets[4].hidden = true;
+            }
+
+            // LOCK Y AXIS MAX SCALE
+            if (maxVal > 0) {
+                const lockedMax = Math.ceil(maxVal * 1.25);
+                distChart.options.scales.y.max = lockedMax;
+
+                // Dynamically update Vertical Marker Lines to perfectly touch the curve!
+                const y_vmp = maxwellBoltzmannPDF(vmp, T, M) * N0 * binWidth;
+                const y_vavg = maxwellBoltzmannPDF(vavg, T, M) * N0 * binWidth;
+                const y_vrms = maxwellBoltzmannPDF(vrms, T, M) * N0 * binWidth;
+
+                // Point 1 (Bottom on X-axis) to Point 2 (Top on the Curve)
+                if (showTheory) {
+                    distChart.data.datasets[5].data = [{ x: vmp, y: 0 }, { x: vmp, y: y_vmp }];
+                    distChart.data.datasets[6].data = [{ x: vavg, y: 0 }, { x: vavg, y: y_vavg }];
+                    distChart.data.datasets[7].data = [{ x: vrms, y: 0 }, { x: vrms, y: y_vrms }];
+                    distChart.data.datasets[5].hidden = false;
+                    distChart.data.datasets[6].hidden = false;
+                    distChart.data.datasets[7].hidden = false;
+                } else {
+                    distChart.data.datasets[5].data = [];
+                    distChart.data.datasets[6].data = [];
+                    distChart.data.datasets[7].data = [];
+                    distChart.data.datasets[5].hidden = true;
+                    distChart.data.datasets[6].hidden = true;
+                    distChart.data.datasets[7].hidden = true;
+                }
+            } else {
+                distChart.options.scales.y.max = undefined;
+                // Hide speed indicators if theory is toggled off
+                distChart.data.datasets[5].data = [];
+                distChart.data.datasets[6].data = [];
+                distChart.data.datasets[7].data = [];
+                distChart.data.datasets[5].hidden = true;
+                distChart.data.datasets[6].hidden = true;
+                distChart.data.datasets[7].hidden = true;
+            }
+
+            distChart.update('none');
+        }
+
+        function updateChartHistogram() {
+            if (!distChart) return;
+
+            const vrms = calcVrms(T, M);
+            const maxSpeedX = distChart.options.scales.x.max || (vrms * 2.8);
+            
+            const numBins = 15;
+            const binWidth = maxSpeedX / numBins;
+            const bins = new Array(numBins).fill(0);
+
+            particles.forEach(p => {
+                const simSpeed = Math.sqrt(p.vx * p.vx + p.vy * p.vy + p.vz * p.vz);
+                const physicalSpeed = simSpeed * physicsPerSimSpeed;
+                const binIdx = Math.floor(physicalSpeed / binWidth);
+                if (binIdx >= 0 && binIdx < numBins) {
+                    bins[binIdx]++;
+                }
+            });
+
+            // Populate bar chart with raw molecule count
+            const barData = [];
+            for (let i = 0; i < numBins; i++) {
+                const centerSpeed = (i + 0.5) * binWidth;
+                barData.push({ x: centerSpeed, y: bins[i] });
+            }
+
+            // Only show histogram dataset if showHistogram is active
+            if (showHistogram) {
+                distChart.data.datasets[1].data = barData;
+                distChart.data.datasets[1].hidden = false;
+            } else {
+                distChart.data.datasets[1].data = [];
+                distChart.data.datasets[1].hidden = true;
+            }
+            
+            distChart.update('none');
+        }
+
+        function toggleTheoreticalCurve() {
+            showTheory = !showTheory;
+            const btn = document.getElementById('btn-toggle-theory');
+            if (showTheory) {
+                btn.textContent = "隱藏當前理論線";
+                btn.className = "text-[10px] px-2 py-1 rounded bg-pink-500/20 text-pink-300 border border-pink-500/30 hover:bg-pink-500/30 transition";
+            } else {
+                btn.textContent = "顯示當前理論線";
+                btn.className = "text-[10px] px-2 py-1 rounded bg-slate-800 text-slate-400 border border-slate-700 hover:bg-slate-700 hover:text-white transition";
+            }
+            updateCurveData();
+        }
+
+        // Toggle Histogram
+        function toggleHistogram() {
+            showHistogram = !showHistogram;
+            const btn = document.getElementById('btn-toggle-histogram');
+            if (showHistogram) {
+                btn.textContent = "隱藏模擬直方圖";
+                btn.className = "text-[10px] px-2 py-1 rounded bg-pink-500/20 text-pink-300 border border-pink-500/30 hover:bg-pink-500/30 transition";
+            } else {
+                btn.textContent = "顯示模擬直方圖";
+                btn.className = "text-[10px] px-2 py-1 rounded bg-slate-800 text-slate-400 border border-slate-700 hover:bg-slate-700 hover:text-white transition";
+            }
+            // Trigger redraw of the histogram dataset
+            updateChartHistogram();
+        }
+
+        // Toggle Compare Curves
+        function toggleCompareCurves() {
+            showCompare = !showCompare;
+            const btn = document.getElementById('btn-toggle-compare');
+            if (showCompare) {
+                btn.textContent = "隱藏對照組";
+                btn.className = "text-[10px] px-2 py-1 rounded bg-purple-500/20 text-purple-300 border border-purple-500/30 hover:bg-purple-500/30 transition";
+            } else {
+                btn.textContent = "顯示溫度對照";
+                btn.className = "text-[10px] px-2 py-1 rounded bg-slate-800 text-slate-400 border border-slate-700 hover:bg-slate-700 hover:text-white transition";
+            }
+            updateCurveData();
+        }
+    </script>
+</body>
+</html>
