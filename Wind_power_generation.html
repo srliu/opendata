@@ -1,0 +1,718 @@
+<!DOCTYPE html>
+<html lang="zh-TW" class="dark">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>台灣風力發電探索與地理資訊網 | Taiwan Wind Power Explorer</title>
+<script src="https://cdn.tailwindcss.com"></script>
+<script>
+tailwind.config = {
+darkMode: 'class',
+theme: {
+extend: {
+colors: {
+slate: { 850: '#111827', 900: '#0b0f19', 950: '#020617' },
+teal: { 400: '#2dd4bf', 500: '#0d9488' }
+}
+}
+}
+}
+</script>
+<link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css" crossorigin=""/>
+<script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js" crossorigin=""></script>
+<script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/katex@0.16.8/dist/katex.min.css">
+<script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.8/dist/katex.min.js"></script>
+<script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.8/dist/contrib/auto-render.min.js"></script>
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+<style>
+body { background-color: #020617; color: #f8fafc; font-family: system-ui, -apple-system, sans-serif; overflow: hidden; }
+::-webkit-scrollbar { width: 6px; height: 6px; }
+::-webkit-scrollbar-track { background: #020617; }
+::-webkit-scrollbar-thumb { background: #1e293b; border-radius: 3px; }
+::-webkit-scrollbar-thumb:hover { background: #14b8a6; }
+.glass-panel { background: rgba(15, 23, 42, 0.45); backdrop-filter: blur(16px); border: 1px solid rgba(51, 65, 85, 0.4); box-shadow: 0 8px 32px 0 rgba(0, 0, 0, 0.5); }
+.glass-panel:hover { border-color: rgba(20, 184, 166, 0.4); transition: border-color 0.3s ease; }
+.leaflet-container { background-color: #f1f5f9 !important; font-family: inherit; z-index: 10; border-radius: 0.75rem; }
+.leaflet-popup-content-wrapper { background: rgba(15, 23, 42, 0.95) !important; backdrop-filter: blur(8px); color: #f8fafc !important; border: 1px solid rgba(20, 184, 166, 0.4); border-radius: 0.75rem !important; }
+.leaflet-popup-tip { background: rgba(15, 23, 42, 0.95) !important; }
+
+/* 地圖風機 Marker 精細設計 */
+.turbine-marker { position: relative; width: 44px; height: 44px; display: flex; align-items: center; justify-content: center; }
+.beacon-ring { position: absolute; width: 32px; height: 32px; border-radius: 50%; border: 1.5px solid var(--marker-color); background: var(--marker-color-alpha); transform: scale(0.6); animation: pulse-ring 2s cubic-bezier(0.215, 0.610, 0.355, 1) infinite; bottom: -4px; }
+.turbine-tower { position: absolute; width: 3.5px; height: 26px; bottom: 4px; background: linear-gradient(180deg, #f8fafc 0%, #475569 100%); border-radius: 2px; box-shadow: 0 1px 3px rgba(0,0,0,0.6); }
+.rotor-system { position: absolute; width: 40px; height: 40px; top: -6px; display: flex; align-items: center; justify-content: center; animation: spin-turbine linear infinite; }
+.turbine-blade { position: absolute; width: 3.5px; height: 18px; background: linear-gradient(0deg, var(--marker-color) 0%, #ffffff 100%); border-radius: 30% 30% 50% 50%; transform-origin: bottom center; bottom: 50%; left: calc(50% - 1.75px); box-shadow: 0 0 8px var(--marker-color-glow); }
+.turbine-blade-1 { transform: rotate(0deg) translateY(-2px); }
+.turbine-blade-2 { transform: rotate(120deg) translateY(-2px); }
+.turbine-blade-3 { transform: rotate(240deg) translateY(-2px); }
+.hub-cap { position: absolute; width: 7px; height: 7px; background-color: #ffffff; border: 2px solid var(--marker-color); border-radius: 50%; z-index: 10; box-shadow: 0 1px 3px rgba(0,0,0,0.5); }
+
+@keyframes spin-turbine { from { transform: rotate(0deg); } to { transform: rotate(360deg); } }
+@keyframes pulse-ring { 0% { transform: scale(0.6); opacity: 0.9; } 100% { transform: scale(1.6); opacity: 0; } }
+
+.chart-container { position: relative; width: 100%; max-width: 100%; margin-left: auto; margin-right: auto; height: 280px; max-height: 350px; }
+@media (min-width: 768px) { .chart-container { height: 320px; } }
+@media (min-width: 1024px) { .chart-container { height: 350px; } }
+.blade { position: absolute; width: 4px; height: 18px; background: linear-gradient(to top, #2dd4bf, #0ea5e9); border-radius: 20% 20% 50% 50%; transform-origin: bottom center; bottom: 50%; left: calc(50% - 2px); box-shadow: 0 0 8px rgba(45, 212, 191, 0.4); }
+</style>
+</head>
+<body class="flex flex-col md:flex-row h-screen">
+<nav class="w-full md:w-64 bg-slate-900/80 backdrop-blur-md border-b md:border-b-0 md:border-r border-slate-800 flex flex-col shrink-0 z-50">
+<div class="p-5 border-b border-slate-800 flex items-center gap-3">
+<div class="bg-gradient-to-tr from-teal-500 to-sky-500 text-slate-950 p-2 rounded-xl flex items-center justify-center shadow-lg shadow-teal-500/20">
+<i class="fa-solid fa-wind text-xl animate-pulse"></i>
+</div>
+<div>
+<h1 class="font-black text-white text-md tracking-wider leading-tight bg-clip-text text-transparent bg-gradient-to-r from-white to-slate-300">台灣風力發電探索</h1>
+<p class="text-[10px] text-teal-400 font-semibold tracking-widest uppercase">Taiwan Wind Power Hub</p>
+</div>
+</div>
+<div class="flex flex-row md:flex-col gap-2.5 p-4 overflow-x-auto md:overflow-visible">
+<button onclick="switchTab('view-map')" id="btn-view-map" class="nav-btn w-full flex items-center gap-3.5 px-4.5 py-3.5 rounded-xl text-sm font-bold bg-teal-500/10 text-teal-400 border border-teal-500/20 transition-all shrink-0">
+<i class="fa-solid fa-earth-asia"></i> 綠能地理總覽
+</button>
+<button onclick="switchTab('view-physics')" id="btn-view-physics" class="nav-btn w-full flex items-center gap-3.5 px-4.5 py-3.5 rounded-xl text-sm font-bold text-slate-400 border border-transparent hover:bg-slate-800/50 hover:text-slate-200 transition-all shrink-0">
+<i class="fa-solid fa-gauge-high"></i> 物理動力模擬
+</button>
+<button onclick="switchTab('view-insights')" id="btn-view-insights" class="nav-btn w-full flex items-center gap-3.5 px-4.5 py-3.5 rounded-xl text-sm font-bold text-slate-400 border border-transparent hover:bg-slate-800/50 hover:text-slate-200 transition-all shrink-0">
+<i class="fa-solid fa-chart-pie"></i> 產業數據分析
+</button>
+</div>
+<div class="mt-auto p-4 hidden md:block">
+<div class="bg-slate-950 rounded-xl p-3.5 border border-slate-800">
+<p class="text-[10px] text-slate-500 uppercase font-semibold tracking-wider">系統同步狀態</p>
+<div class="flex items-center gap-2 mt-1.5 text-xs text-emerald-400 font-bold">
+<span class="w-2 h-2 rounded-full bg-emerald-500 animate-pulse shadow-lg shadow-emerald-500/50"></span> 2026年 即時連線
+</div>
+</div>
+</div>
+</nav>
+
+<main class="flex-grow bg-slate-950 overflow-y-auto relative p-4 md:p-6">
+<div id="view-map" class="spa-view flex flex-col h-full gap-6">
+<div>
+<h2 class="text-2xl font-extrabold text-white tracking-wide">台灣綠能地理總覽</h2>
+<p class="text-sm text-slate-400 mt-1 leading-relaxed">本區塊呈現台灣離岸與陸域風力發電的宏觀指標與地理分布。您可以操作下方的互動式地圖，點選個別風機標籤以查閱全台 15 大指標性風場。地名已原生支援 100% 繁體中文，搭配極光動態微縮模型標記。</p>
+</div>
+<div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4 shrink-0">
+<div class="glass-panel rounded-xl p-4 flex items-center justify-between">
+<div>
+<p class="text-[10px] text-slate-400 uppercase font-bold tracking-wider">總裝置容量</p>
+<h3 class="text-xl font-black text-white mt-1 bg-clip-text text-transparent bg-gradient-to-r from-white to-slate-200">4.8+ GW</h3>
+<p class="text-[10px] text-teal-400 mt-1"><i class="fa-solid fa-arrow-trend-up"></i> 年增幅 1.0 GW+</p>
+</div>
+<div class="bg-teal-500/10 p-2.5 rounded-lg border border-teal-500/20 text-teal-400">
+<i class="fa-solid fa-bolt text-xl"></i>
+</div>
+</div>
+<div class="glass-panel rounded-xl p-4 flex items-center justify-between">
+<div>
+<p class="text-[10px] text-slate-400 uppercase font-bold tracking-wider">2025總發電量</p>
+<h3 class="text-xl font-black text-white mt-1 bg-clip-text text-transparent bg-gradient-to-r from-white to-slate-200">122 億度</h3>
+<p class="text-[10px] text-emerald-400 mt-1"><i class="fa-solid fa-circle-check"></i> 首破百億大關</p>
+</div>
+<div class="bg-emerald-500/10 p-2.5 rounded-lg border border-emerald-500/20 text-emerald-400">
+<i class="fa-solid fa-lightbulb text-xl"></i>
+</div>
+</div>
+<div class="glass-panel rounded-xl p-4 flex items-center justify-between">
+<div>
+<p class="text-[10px] text-slate-400 uppercase font-bold tracking-wider">全球市場排名</p>
+<h3 class="text-xl font-black text-amber-400 mt-1">第 5 名</h3>
+<p class="text-[10px] text-amber-400/80 mt-1"><i class="fa-solid fa-star"></i> 亞洲強勢領先</p>
+</div>
+<div class="bg-amber-500/10 p-2.5 rounded-lg border border-amber-500/20 text-amber-400">
+<i class="fa-solid fa-globe text-xl"></i>
+</div>
+</div>
+<div class="glass-panel rounded-xl p-4 flex items-center justify-between">
+<div>
+<p class="text-[10px] text-slate-400 uppercase font-bold tracking-wider">約當減碳效益</p>
+<h3 class="text-xl font-black text-sky-400 mt-1">610 萬噸</h3>
+<p class="text-[10px] text-sky-400 mt-1"><i class="fa-solid fa-seedling"></i> CO₂e 排放減免</p>
+</div>
+<div class="bg-sky-500/10 p-2.5 rounded-lg border border-sky-500/20 text-sky-400">
+<i class="fa-solid fa-leaf text-xl"></i>
+</div>
+</div>
+</div>
+<div class="grid grid-cols-1 lg:grid-cols-3 gap-6 flex-grow min-h-[500px]">
+<div class="lg:col-span-2 glass-panel rounded-2xl flex flex-col overflow-hidden relative shadow-2xl">
+<div class="p-3.5 border-b border-slate-800/80 bg-slate-900/60 flex flex-wrap justify-between items-center gap-2.5 z-20">
+<div class="flex gap-2">
+<button onclick="filterMapType('all')" id="btn-type-all" class="text-xs px-3.5 py-1.5 rounded-lg bg-teal-500 text-slate-950 font-bold shadow-md shadow-teal-500/20 transition-all">全類型</button>
+<button onclick="filterMapType('offshore')" id="btn-type-offshore" class="text-xs px-3.5 py-1.5 rounded-lg bg-slate-800/50 text-slate-300 border border-slate-700 hover:bg-slate-700/50 transition-all">離岸風電</button>
+<button onclick="filterMapType('onshore')" id="btn-type-onshore" class="text-xs px-3.5 py-1.5 rounded-lg bg-slate-800/50 text-slate-300 border border-slate-700 hover:bg-slate-700/50 transition-all">陸上風力</button>
+</div>
+<div class="flex gap-2">
+<button onclick="filterMapStatus('all')" id="btn-status-all" class="text-xs px-3.5 py-1.5 rounded-lg bg-teal-500 text-slate-950 font-bold shadow-md shadow-teal-500/20 transition-all">全進度</button>
+<button onclick="filterMapStatus('operating')" id="btn-status-operating" class="text-xs px-3.5 py-1.5 rounded-lg bg-slate-800/50 text-slate-300 border border-slate-700 hover:bg-slate-700/50 transition-all">已商轉</button>
+<button onclick="filterMapStatus('pending')" id="btn-status-pending" class="text-xs px-3.5 py-1.5 rounded-lg bg-slate-800/50 text-slate-300 border border-slate-700 hover:bg-slate-700/50 transition-all">規劃興建</button>
+</div>
+</div>
+<div class="p-3 flex-grow relative bg-slate-950/80">
+<div id="map" class="w-full h-full min-h-[400px] rounded-xl border border-slate-800/80 shadow-inner z-10"></div>
+</div>
+</div>
+<div class="glass-panel rounded-2xl flex flex-col overflow-hidden shadow-2xl">
+<div class="p-4.5 border-b border-slate-800/80 bg-slate-900/30">
+<h3 class="font-extrabold text-white flex items-center gap-2"><i class="fa-solid fa-list text-teal-400"></i> 風場詳細資訊</h3>
+<div class="mt-3 relative">
+<i class="fa-solid fa-magnifying-glass absolute left-3.5 top-3 text-slate-500 text-xs"></i>
+<input type="text" id="farm-search" oninput="handleSearch()" placeholder="搜尋風場名稱或開發商..." class="w-full bg-slate-950/80 border border-slate-800 rounded-xl py-2 pl-9 pr-4 text-xs text-white focus:outline-none focus:border-teal-500 focus:ring-1 focus:ring-teal-500/30 transition-all">
+</div>
+</div>
+<div id="detail-panel" class="p-5 flex-grow overflow-y-auto hidden flex-col gap-4 bg-slate-900/10">
+<div class="border-b border-slate-850 pb-4">
+<div class="flex gap-2 mb-2.5">
+<span id="farm-type" class="text-[9px] tracking-wider font-extrabold px-2.5 py-1 rounded-md border uppercase"></span>
+<span id="farm-status" class="text-[9px] tracking-wider font-extrabold px-2.5 py-1 rounded-md border uppercase"></span>
+</div>
+<h4 id="farm-name" class="text-xl font-black text-white tracking-wide"></h4>
+<p id="farm-location" class="text-xs text-slate-400 mt-1.5"><i class="fa-solid fa-location-dot text-rose-500 mr-1"></i> <span></span></p>
+</div>
+<div class="grid grid-cols-2 gap-3">
+<div class="bg-slate-900/60 p-3 rounded-xl border border-slate-800/50 shadow-sm"><p class="text-[9px] text-slate-500 font-bold uppercase tracking-wider">裝置容量</p><p id="farm-capacity" class="font-extrabold text-teal-400 text-sm mt-1"></p></div>
+<div class="bg-slate-900/60 p-3 rounded-xl border border-slate-800/50 shadow-sm"><p class="text-[9px] text-slate-500 font-bold uppercase tracking-wider">風機數量</p><p id="farm-turbines" class="font-extrabold text-white text-sm mt-1"></p></div>
+<div class="bg-slate-900/60 p-3 rounded-xl border border-slate-800/50 shadow-sm"><p class="text-[9px] text-slate-500 font-bold uppercase tracking-wider">開發商</p><p id="farm-developer" class="font-bold text-slate-200 text-xs mt-1.5 truncate"></p></div>
+<div class="bg-slate-900/60 p-3 rounded-xl border border-slate-800/50 shadow-sm"><p class="text-[9px] text-slate-500 font-bold uppercase tracking-wider">建置年份</p><p id="farm-year" class="font-bold text-slate-200 text-xs mt-1.5"></p></div>
+</div>
+<div class="mt-2 bg-slate-950/50 p-4.5 rounded-xl border border-slate-800/50"><h5 class="text-[10px] font-black text-slate-500 uppercase tracking-wider mb-2">風場歷史與特色</h5><p id="farm-desc" class="text-xs text-slate-300 leading-relaxed"></p></div>
+<button onclick="closeDetail()" class="text-xs w-full text-center text-slate-400 py-2.5 rounded-lg border border-slate-800 hover:bg-slate-800/40 hover:text-white transition-all mt-2">返回風場列表</button>
+</div>
+<div id="list-panel" class="flex-grow overflow-y-auto flex flex-col divide-y divide-slate-800/60"></div>
+</div>
+</div>
+</div>
+
+<div id="view-physics" class="spa-view hidden flex flex-col h-full gap-6">
+<div>
+<h2 class="text-2xl font-extrabold text-white tracking-wide">物理動力模擬與貝茲極限</h2>
+<p class="text-sm text-slate-400 mt-1">本區塊旨在讓您深入理解風力發電的核心物理原理。上方為實時「發電機出力模擬器」，您可以調整風速、葉片大小等變數，觀察動態生成的數學算式與即時發電曲線；下方則透過流體畫布動畫，解析著名的「貝茲極限」，說明為何風機能量轉換效率存在物理上限。</p>
+</div>
+<div class="grid grid-cols-1 lg:grid-cols-12 gap-6">
+<div class="lg:col-span-4 flex flex-col gap-4">
+<div class="glass-panel p-5.5 rounded-2xl space-y-4 shadow-xl">
+<h3 class="font-extrabold text-white flex items-center gap-2"><i class="fa-solid fa-sliders text-teal-400"></i> 風力功率參數控制</h3>
+<div class="grid grid-cols-2 gap-2 mb-4">
+<button onclick="loadPreset('summer')" class="text-[10px] p-2 bg-slate-900/80 border border-slate-800 hover:border-teal-500/40 rounded-xl hover:bg-slate-800/60 text-left transition-all"><strong class="block text-amber-400 font-bold mb-0.5">夏日微風</strong>2.5 m/s</button>
+<button onclick="loadPreset('golden')" class="text-[10px] p-2 bg-slate-900/80 border border-slate-800 hover:border-teal-500/40 rounded-xl hover:bg-slate-800/60 text-left transition-all"><strong class="block text-teal-400 font-bold mb-0.5">最佳額定</strong>12.0 m/s</button>
+<button onclick="loadPreset('megaturbine')" class="text-[10px] p-2 bg-slate-900/80 border border-slate-800 hover:border-teal-500/40 rounded-xl hover:bg-slate-800/60 text-left transition-all"><strong class="block text-purple-400 font-bold mb-0.5">巨型風機</strong>222m 葉片</button>
+<button onclick="loadPreset('typhoon')" class="text-[10px] p-2 bg-slate-900/80 border border-slate-800 hover:border-teal-500/40 rounded-xl hover:bg-slate-800/60 text-left transition-all"><strong class="block text-rose-400 font-bold mb-0.5">颱風煞車</strong>26.5 m/s</button>
+</div>
+<div class="space-y-3.5 border-t border-slate-850 pt-4">
+<div>
+<div class="flex justify-between text-xs mb-1.5 text-slate-300 font-medium"><span>風速 $v$</span><span id="val-v" class="text-teal-400 font-bold"></span></div>
+<input type="range" id="sim-v" min="1" max="28" step="0.5" class="w-full accent-teal-500 h-1 bg-slate-800 rounded appearance-none cursor-pointer">
+</div>
+<div>
+<div class="flex justify-between text-xs mb-1.5 text-slate-300 font-medium"><span>直徑 $D$</span><span id="val-d" class="text-emerald-400 font-bold"></span></div>
+<input type="range" id="sim-d" min="50" max="250" step="5" class="w-full accent-emerald-500 h-1 bg-slate-800 rounded appearance-none cursor-pointer">
+</div>
+<div>
+<div class="flex justify-between text-xs mb-1.5 text-slate-300 font-medium"><span>效率 $C_p$</span><span id="val-cp" class="text-sky-400 font-bold"></span></div>
+<input type="range" id="sim-cp" min="0.1" max="0.55" step="0.01" class="w-full accent-sky-500 h-1 bg-slate-800 rounded appearance-none cursor-pointer">
+</div>
+<div>
+<div class="flex justify-between text-xs mb-1.5 text-slate-300 font-medium"><span>空氣密度 $\rho$</span><span id="val-rho" class="text-pink-400 font-bold"></span></div>
+<input type="range" id="sim-rho" min="1.1" max="1.32" step="0.005" class="w-full accent-pink-500 h-1 bg-slate-800 rounded appearance-none cursor-pointer">
+</div>
+</div>
+</div>
+<div class="glass-panel p-5 rounded-2xl text-center shadow-lg relative overflow-hidden">
+<div class="absolute inset-x-0 top-0 h-1 bg-gradient-to-r from-teal-500 to-sky-500"></div>
+<p class="text-[10px] text-slate-500 uppercase font-black tracking-widest">即時發電輸出功率</p>
+<div class="my-2.5"><span id="sim-mw" class="text-4xl font-black text-white tracking-tight bg-clip-text text-transparent bg-gradient-to-r from-white to-slate-200"></span><span class="text-sm text-teal-400 font-bold ml-1.5">MW</span></div>
+<div class="flex justify-center"><p id="sim-status" class="text-[11px] font-black px-3 py-1 rounded-full border shadow-sm"></p></div>
+<div class="mt-4 grid grid-cols-2 gap-2.5 text-left border-t border-slate-800/80 pt-4">
+<div class="text-[11px] text-slate-400 bg-slate-950/40 p-2.5 rounded-xl border border-slate-800/50"><i class="fa-solid fa-car-on text-teal-400 w-4.5"></i> 充飽 Tesla: <span id="conv-tesla" class="font-extrabold text-white text-xs"></span> 輛</div>
+<div class="text-[11px] text-slate-400 bg-slate-950/40 p-2.5 rounded-xl border border-slate-800/50"><i class="fa-solid fa-building text-sky-400 w-4.5"></i> 供 101 大樓: <span id="conv-101" class="font-extrabold text-white text-xs"></span>%</div>
+</div>
+</div>
+</div>
+<div class="lg:col-span-8 flex flex-col gap-4">
+<div class="glass-panel p-5 rounded-2xl flex flex-col md:flex-row gap-5 items-center shadow-lg">
+<div class="w-24 h-24 shrink-0 bg-slate-950/60 rounded-2xl border border-slate-850 flex items-center justify-center relative overflow-hidden shadow-inner">
+<div class="absolute bottom-0 w-1.5 h-12 bg-gradient-to-t from-slate-800 to-slate-600 rounded-t-sm"></div>
+<div id="html-spinner" class="w-16 h-16 relative dynamic-spin z-10">
+<div class="blade text-teal-400" style="transform: rotate(0deg) translateY(-9px);"></div>
+<div class="blade text-teal-400" style="transform: rotate(120deg) translateY(-9px);"></div>
+<div class="blade text-teal-400" style="transform: rotate(240deg) translateY(-9px);"></div>
+<div class="absolute top-1/2 left-1/2 w-4 h-4 bg-white border-2 border-teal-500 rounded-full -ml-2 -mt-2 shadow-md"></div>
+</div>
+</div>
+<div class="flex-grow w-full overflow-x-auto text-xs md:text-sm text-center md:text-left text-slate-300 font-mono flex items-center justify-center bg-slate-950/80 p-4.5 rounded-xl border border-slate-800 min-h-[90px]" id="katex-power"></div>
+</div>
+<div class="glass-panel p-5.5 rounded-2xl flex-grow flex flex-col shadow-lg relative bg-slate-900/20">
+<h4 class="text-xs text-slate-400 font-extrabold uppercase tracking-wider mb-2.5 flex items-center gap-2"><i class="fa-solid fa-chart-line text-teal-400"></i> 即時發電機出力曲線圖 (Power Curve)</h4>
+<div class="chart-container flex-grow w-full bg-slate-950/40 rounded-xl border border-slate-800/80 p-2"><canvas id="powerCurveCanvas" class="w-full h-full"></canvas></div>
+</div>
+</div>
+</div>
+<div class="glass-panel p-6 rounded-2xl grid grid-cols-1 lg:grid-cols-2 gap-8 items-center mt-2 shadow-2xl">
+<div>
+<h3 class="text-xl font-black text-white flex items-center gap-2"><i class="fa-solid fa-wind text-sky-400"></i> 貝茲極限流體動畫</h3>
+<p class="text-xs text-slate-400 mt-2 mb-4 leading-relaxed">誘導因子 $a$ 代表風速穿過葉片時的減速比例。根據物理法則，若試圖吸取 100% 能量，後方風速將為零並造成氣流堵塞。調整滑桿觀看流管膨脹，當 $a=0.333$ 時達到極限效率 59.3%。</p>
+<div class="mb-5 bg-slate-950/40 p-4.5 rounded-xl border border-slate-850">
+<div class="flex justify-between text-xs mb-2 text-slate-300 font-medium"><span>誘導因子 $a$ (Induction Factor)</span><span id="betz-val" class="text-sky-400 font-black"></span></div>
+<input type="range" id="betz-slider" min="0.01" max="0.49" step="0.01" value="0.33" class="w-full accent-sky-500 h-1 bg-slate-800 rounded appearance-none cursor-pointer">
+</div>
+<div class="chart-container h-[200px] w-full bg-slate-950/20 rounded-xl border border-slate-850 p-2"><canvas id="betzGraphCanvas" class="w-full h-full"></canvas></div>
+</div>
+<div class="bg-slate-950/80 rounded-2xl border border-slate-800 p-2 relative h-full min-h-[350px] shadow-inner overflow-hidden">
+<div class="absolute top-3 left-3 bg-slate-900/90 border border-slate-800 rounded-lg px-2.5 py-1 text-[9px] text-teal-400 font-mono tracking-widest uppercase z-20">風洞模擬 (Wind Tunnel)</div>
+<canvas id="betzSimCanvas" class="w-full h-full absolute inset-0 rounded-2xl z-10"></canvas>
+</div>
+</div>
+</div>
+
+<div id="view-insights" class="spa-view hidden flex flex-col h-full gap-6">
+<div>
+<h2 class="text-2xl font-extrabold text-white tracking-wide">產業數據分析與發展歷程</h2>
+<p class="text-sm text-slate-400 mt-1 leading-relaxed">本區塊統整了台灣風力發電的總體市場數據與歷史發展脈絡。上方圖表透過視覺化資料，對比離岸與陸域容量配比、歷年成長趨勢及季節性發電特徵；下方則列出國家能源政策的關鍵里程碑與常見科普問答，協助您快速掌握產業全貌。</p>
+</div>
+<div class="grid grid-cols-1 md:grid-cols-3 gap-6">
+<div class="glass-panel p-4.5 rounded-2xl flex flex-col shadow-lg bg-slate-900/20">
+<h4 class="text-sm font-extrabold text-white tracking-wide mb-1 flex items-center gap-1.5"><i class="fa-solid fa-chart-line text-cyan-400"></i> 容量成長趨勢</h4>
+<p class="text-[10px] text-slate-500 mb-3 uppercase tracking-wider font-bold">2018-2026年 累計裝置 (MW)</p>
+<div class="chart-container flex-grow bg-slate-950/40 p-2 rounded-xl border border-slate-850"><canvas id="chart-growth"></canvas></div>
+</div>
+<div class="glass-panel p-4.5 rounded-2xl flex flex-col shadow-lg bg-slate-900/20">
+<h4 class="text-sm font-extrabold text-white tracking-wide mb-1 flex items-center gap-1.5"><i class="fa-solid fa-chart-pie text-teal-400"></i> 海陸容量配比</h4>
+<p class="text-[10px] text-slate-500 mb-3 uppercase tracking-wider font-bold">當前總體結構佔比 (%)</p>
+<div class="chart-container flex-grow bg-slate-950/40 p-2 rounded-xl border border-slate-850"><canvas id="chart-share"></canvas></div>
+</div>
+<div class="glass-panel p-4.5 rounded-2xl flex flex-col shadow-lg bg-slate-900/20">
+<h4 class="text-sm font-extrabold text-white tracking-wide mb-1 flex items-center gap-1.5"><i class="fa-solid fa-chart-column text-sky-400"></i> 季節發電特徵</h4>
+<p class="text-[10px] text-slate-500 mb-3 uppercase tracking-wider font-bold">季度平均發電佔比 (%)</p>
+<div class="chart-container flex-grow bg-slate-950/40 p-2 rounded-xl border border-slate-850"><canvas id="chart-season"></canvas></div>
+</div>
+</div>
+<div class="grid grid-cols-1 lg:grid-cols-2 gap-6 mt-2">
+<div class="glass-panel p-6 rounded-2xl shadow-lg">
+<h3 class="font-extrabold text-white text-base mb-4 flex items-center gap-2"><i class="fa-solid fa-calendar-days text-teal-400"></i> 國家發展藍圖</h3>
+<div class="border-l-2 border-slate-850 pl-5.5 space-y-5.5 ml-2">
+<div class="relative">
+<div class="absolute -left-[29px] top-1 w-3 h-3 rounded-full bg-teal-500 border-4 border-slate-950 box-content shadow-lg shadow-teal-500/50"></div>
+<h4 class="text-sm font-extrabold text-white">2019 年 - 示範風場</h4><p class="text-xs text-slate-400 mt-1 leading-relaxed">海洋風電商轉 (128 MW)，為台灣首座商業規模離岸風場。</p>
+</div>
+<div class="relative">
+<div class="absolute -left-[29px] top-1 w-3 h-3 rounded-full bg-teal-500 border-4 border-slate-950 box-content shadow-lg shadow-teal-500/50"></div>
+<h4 class="text-sm font-extrabold text-white">2026 年 - 潛力場址併網</h4><p class="text-xs text-slate-400 mt-1 leading-relaxed">朝 5.6 GW 衝刺，發電量破百億度，躋身全球前五大市場。</p>
+</div>
+<div class="relative">
+<div class="absolute -left-[29px] top-1 w-3 h-3 rounded-full bg-slate-700 border-4 border-slate-950 box-content"></div>
+<h4 class="text-sm font-extrabold text-slate-300">2035 年 - 區塊開發</h4><p class="text-xs text-slate-400 mt-1 leading-relaxed">目標推向 20.6 GW，引入浮動式風電技術，深入海峽。</p>
+</div>
+<div class="relative">
+<div class="absolute -left-[29px] top-1 w-3 h-3 rounded-full bg-emerald-500 border-4 border-slate-950 box-content shadow-lg shadow-emerald-500/50 animate-pulse"></div>
+<h4 class="text-sm font-extrabold text-emerald-400">2050 年 - 淨零目標</h4><p class="text-xs text-slate-400 mt-1 leading-relaxed">總容量達 40-55 GW，成為無碳基載與氫能製造核心。</p>
+</div>
+</div>
+</div>
+<div class="glass-panel p-6 rounded-2xl shadow-lg space-y-3.5">
+<h3 class="font-bold text-white text-base mb-4 flex items-center gap-2"><i class="fa-solid fa-circle-question text-teal-400"></i> 常見科普問答</h3>
+<div class="bg-slate-950/60 p-4 rounded-xl border border-slate-850 hover:border-teal-500/20 transition-all">
+<h4 class="text-xs font-black text-teal-300 mb-1 flex items-center gap-1.5"><span class="bg-teal-500/20 text-teal-400 px-1.5 py-0.5 rounded text-[10px] font-mono">Q</span> 為何台灣西部是極佳風場？</h4><p class="text-[11px] text-slate-400 leading-relaxed mt-1.5">受武夷山脈與中央山脈的狹管效應擠壓，東北季風風速劇增，造就全球排名前段班的優良風能儲量。</p>
+</div>
+<div class="bg-slate-950/60 p-4 rounded-xl border border-slate-850 hover:border-teal-500/20 transition-all">
+<h4 class="text-xs font-black text-teal-300 mb-1 flex items-center gap-1.5"><span class="bg-teal-500/20 text-teal-400 px-1.5 py-0.5 rounded text-[10px] font-mono">Q</span> 夏天無風怎麼辦？</h4><p class="text-[11px] text-slate-400 leading-relaxed mt-1.5">風力與太陽能具高度季節互補性。夏季無風但日照強，太陽光電可完美承接空調尖峰；冬季則由風力接力。</p>
+</div>
+<div class="bg-slate-950/60 p-4 rounded-xl border border-slate-850 hover:border-teal-500/20 transition-all">
+<h4 class="text-xs font-black text-teal-300 mb-1 flex items-center gap-1.5"><span class="bg-teal-500/20 text-teal-400 px-1.5 py-0.5 rounded text-[10px] font-mono">Q</span> 如何克服颱風侵襲？</h4><p class="text-[11px] text-slate-400 leading-relaxed mt-1.5">採用抗颱型設計，風速超標時自動順槳煞車停轉。水下基礎則深打入海床，確保高強度抗震抗浪能力。</p>
+</div>
+</div>
+</div>
+</div>
+</main>
+
+<script>
+const windFarmsData = [
+{ id: "greater-changhua", name: "大彰化離岸風場", type: "offshore", status: "operating", capacity: "900 MW", turbines: "111 支", developer: "沃旭能源", year: "2024", lat: 24.08, lng: 120.15, location: "彰化外海", desc: "台灣最大離岸風電案場，全面併網商轉。" },
+{ id: "yunlin-offshore", name: "雲林離岸風場", type: "offshore", status: "operating", capacity: "640 MW", turbines: "80 支", developer: "天豐新能源", year: "2025", lat: 23.68, lng: 120.08, location: "雲林外海", desc: "高在地化採購比例，2024-2025陸續併網。" },
+{ id: "changfang-xidao", name: "彰芳暨西島風場", type: "offshore", status: "operating", capacity: "589 MW", turbines: "62 支", developer: "CIP", year: "2024", lat: 23.95, lng: 120.10, location: "彰化外海", desc: "國產化比率最高，建立本土供應鏈指標。" },
+{ id: "formosa-2", name: "海能離岸風場", type: "offshore", status: "operating", capacity: "376 MW", turbines: "47 支", developer: "捷熱、麥格理", year: "2023", lat: 24.65, lng: 120.65, location: "苗栗外海", desc: "採用套筒式水下基礎抵禦海峽地形。" },
+{ id: "zhongneng", name: "中能離岸風場", type: "offshore", status: "operating", capacity: "300 MW", turbines: "31 支", developer: "中鋼、CIP", year: "2024", lat: 23.98, lng: 120.05, location: "彰化外海", desc: "本土企業與國際開發商聯手推進之風場。" },
+{ id: "formosa-1", name: "海洋離岸風場", type: "offshore", status: "operating", capacity: "128 MW", turbines: "22 支", developer: "沃旭等", year: "2019", lat: 24.62, lng: 120.73, location: "苗栗外海", desc: "台灣首座商業規模示範風場。" },
+{ id: "taipower-phase1", name: "台電離岸一期", type: "offshore", status: "operating", capacity: "109 MW", turbines: "21 支", developer: "台灣電力公司", year: "2021", lat: 24.01, lng: 120.25, location: "彰化外海", desc: "台電自建示範風場，掌握運維技術。" },
+{ id: "hailong", name: "海龍離岸風場", type: "offshore", status: "pending", capacity: "1022 MW", turbines: "73 支", developer: "北陸、三井", year: "2026", lat: 24.12, lng: 119.98, location: "彰化深海", desc: "規模最大單一開發案，採14MW巨型風機。" },
+{ id: "taipower-phase2", name: "台電離岸二期", type: "offshore", status: "pending", capacity: "294 MW", turbines: "31 支", developer: "台電", year: "2025", lat: 24.04, lng: 120.18, location: "彰化鹿港外海", desc: "國家能源轉型指標自建案。" },
+{ id: "fengmiao", name: "渢妙離岸風場", type: "offshore", status: "pending", capacity: "500 MW", turbines: "36 支", developer: "CIP", year: "2027", lat: 24.15, lng: 120.01, location: "台中外海", desc: "區塊開發第一期獲配風場。" },
+{ id: "formosa-6", name: "海廣離岸風場", type: "offshore", status: "pending", capacity: "800 MW", turbines: "57 支", developer: "Synera", year: "2028", lat: 24.38, lng: 120.25, location: "苗栗外海", desc: "預定參與區塊開發第二階段。" },
+{ id: "yude", name: "又德離岸風場", type: "offshore", status: "pending", capacity: "700 MW", turbines: "50 支", developer: "天豐新能源", year: "2029", lat: 23.85, lng: 119.98, location: "彰化外海", desc: "區塊開發第二期規劃風場。" },
+{ id: "taichung-port", name: "台中港環港風場", type: "onshore", status: "operating", capacity: "50 MW", turbines: "20+ 支", developer: "台電等", year: "2010+", lat: 24.28, lng: 120.51, location: "台中港", desc: "防波堤地標，發電效率極佳。" },
+{ id: "guanyin", name: "觀音大園風力", type: "onshore", status: "operating", capacity: "42 MW", turbines: "21 支", developer: "台電等", year: "2008+", lat: 25.04, lng: 121.07, location: "桃園沿海", desc: "早期陸域風力開發示範區。" },
+{ id: "mailiao", name: "麥寮彰濱聚落", type: "onshore", status: "operating", capacity: "80 MW+", turbines: "40+ 支", developer: "多方", year: "2006+", lat: 23.80, lng: 120.19, location: "雲林彰化海堤", desc: "結合工業區海堤之密集陸上機組。" }
+];
+
+let map, markersGroup = [], filterType = 'all', filterStatus = 'all', searchQ = '';
+let chartGrowth, chartShare, chartSeason;
+let pCurveCanvas, pCurveCtx, bSimCanvas, bSimCtx, bGraphCanvas, bGraphCtx;
+let bAnimId, pAnimId;
+let simData = { v: 12, d: 174, cp: 0.42, rho: 1.225 };
+let betz_a = 0.33;
+let particles = [];
+let rotAngle = 0;
+
+function switchTab(viewId) {
+document.querySelectorAll('.spa-view').forEach(el => el.classList.add('hidden'));
+document.getElementById(viewId).classList.remove('hidden');
+document.querySelectorAll('.nav-btn').forEach(btn => {
+btn.className = "nav-btn w-full flex items-center gap-3.5 px-4.5 py-3.5 rounded-xl text-sm font-bold text-slate-400 border border-transparent hover:bg-slate-800/50 hover:text-slate-200 transition-all shrink-0";
+});
+const activeBtn = document.getElementById('btn-' + viewId);
+if(activeBtn) {
+activeBtn.className = "nav-btn w-full flex items-center gap-3.5 px-4.5 py-3.5 rounded-xl text-sm font-bold bg-teal-500/10 text-teal-400 border border-teal-500/20 transition-all shrink-0";
+}
+if(viewId === 'view-map' && map) setTimeout(() => map.invalidateSize(), 150);
+if(viewId === 'view-physics') {
+resizeCanvas();
+updateSim();
+if(!bAnimId) animateBetz();
+if(!pAnimId) animatePower();
+} else {
+cancelAnimationFrame(bAnimId); bAnimId = null;
+cancelAnimationFrame(pAnimId); pAnimId = null;
+}
+}
+
+function initMap() {
+map = L.map('map', { zoomControl: true, attributionControl: false }).setView([24.1, 120.3], 8);
+// 使用 OpenStreetMap 官方標準亮色圖層，台灣海陸區地名完全顯示為 100% 繁體中文
+L.tileLayer('https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png', { maxZoom: 19 }).addTo(map);
+renderMap();
+}
+
+function getIconHtml(type, status) {
+let col, colAlpha, colGlow, rotSpeed;
+if (status !== 'operating') {
+col = '#f97316'; // 規劃中橘色
+colAlpha = 'rgba(249, 115, 22, 0.15)';
+colGlow = 'rgba(249, 115, 22, 0.4)';
+rotSpeed = '0s'; // 規劃中靜止
+} else {
+if (type === 'offshore') {
+col = '#06b6d4'; // 離岸風電極光藍
+colAlpha = 'rgba(6, 182, 212, 0.15)';
+colGlow = 'rgba(6, 182, 212, 0.5)';
+rotSpeed = '2.2s'; // 離岸葉輪轉速較快
+} else {
+col = '#10b981'; // 陸域風電翡翠綠
+colAlpha = 'rgba(16, 185, 129, 0.15)';
+colGlow = 'rgba(16, 185, 129, 0.5)';
+rotSpeed = '4.5s'; // 陸域葉輪轉速較慢
+}
+}
+
+return `<div class="turbine-marker" style="--marker-color: ${col}; --marker-color-alpha: ${colAlpha}; --marker-color-glow: ${colGlow};">
+<div class="beacon-ring"></div>
+<div class="turbine-tower"></div>
+<div class="rotor-system" style="animation-duration: ${rotSpeed};">
+<div class="turbine-blade turbine-blade-1"></div>
+<div class="turbine-blade turbine-blade-2"></div>
+<div class="turbine-blade turbine-blade-3"></div>
+<div class="hub-cap"></div>
+</div>
+</div>`;
+}
+
+function renderMap() {
+markersGroup.forEach(m => map.removeLayer(m));
+markersGroup = [];
+const list = document.getElementById('list-panel');
+list.innerHTML = '';
+let html = '';
+windFarmsData.forEach(f => {
+if(filterType !== 'all' && f.type !== filterType) return;
+if(filterStatus === 'operating' && f.status !== 'operating') return;
+if(filterStatus === 'pending' && f.status === 'operating') return;
+if(searchQ && !(f.name.includes(searchQ) || f.developer.includes(searchQ) || f.location.includes(searchQ))) return;
+const icon = L.divIcon({ html: getIconHtml(f.type, f.status), className: 'bg-transparent border-none', iconSize: [44,44], iconAnchor: [22,34] });
+const m = L.marker([f.lat, f.lng], {icon}).addTo(map);
+m.on('click', () => showDetail(f));
+markersGroup.push(m);
+let c = f.status !== 'operating' ? 'text-orange-400 border-orange-500 bg-orange-500/10' : (f.type === 'offshore' ? 'text-cyan-400 border-cyan-500 bg-cyan-500/10' : 'text-emerald-400 border-emerald-500 bg-emerald-500/10');
+html += `<div class="p-4 cursor-pointer hover:bg-slate-900/60 transition-all border-l-4 border-transparent hover:border-teal-500 flex justify-between items-center" onclick="showDetailById('${f.id}')">
+<div>
+<div class="font-extrabold text-white text-xs leading-normal">${f.name}</div>
+<div class="text-[10px] text-slate-400 mt-1 flex items-center gap-1"><i class="fa-solid fa-map-location-dot"></i> ${f.location} | <span class="font-semibold text-slate-300">${f.developer}</span></div>
+</div>
+<span class="text-[9px] border px-2 py-0.5 font-bold rounded-md tracking-wider ${c}">${f.capacity}</span>
+</div>`;
+});
+list.innerHTML = html;
+}
+
+function showDetailById(id) { const f = windFarmsData.find(x => x.id === id); if(f) showDetail(f); }
+
+function showDetail(f) {
+document.getElementById('list-panel').classList.add('hidden');
+document.getElementById('detail-panel').classList.remove('hidden');
+document.getElementById('detail-panel').classList.add('flex');
+document.getElementById('farm-name').innerText = f.name;
+document.getElementById('farm-location').querySelector('span').innerText = f.location;
+document.getElementById('farm-capacity').innerText = f.capacity;
+document.getElementById('farm-turbines').innerText = f.turbines;
+document.getElementById('farm-developer').innerText = f.developer;
+document.getElementById('farm-year').innerText = f.year;
+document.getElementById('farm-desc').innerText = f.desc;
+let tc = f.type === 'offshore' ? 'text-cyan-400 border-cyan-500 bg-cyan-500/10' : 'text-emerald-400 border-emerald-500 bg-emerald-500/10';
+document.getElementById('farm-type').className = `text-[9px] font-black tracking-wider px-2.5 py-1 rounded-md border uppercase ${tc}`;
+document.getElementById('farm-type').innerText = f.type === 'offshore' ? '離岸風電' : '陸域風力';
+let sc = f.status === 'operating' ? 'text-emerald-400 border-emerald-500 bg-emerald-500/10' : 'text-orange-400 border-orange-500 bg-orange-500/10';
+document.getElementById('farm-status').className = `text-[9px] font-black tracking-wider px-2.5 py-1 rounded-md border uppercase ${sc}`;
+document.getElementById('farm-status').innerText = f.status === 'operating' ? '營運中' : '興建/規劃';
+if(map) map.panTo([f.lat, f.lng]);
+}
+
+function closeDetail() {
+document.getElementById('detail-panel').classList.add('hidden');
+document.getElementById('detail-panel').classList.remove('flex');
+document.getElementById('list-panel').classList.remove('hidden');
+}
+
+function filterMapType(t) { filterType = t; renderMap(); updateBtns('btn-type-', t); }
+function filterMapStatus(s) { filterStatus = s; renderMap(); updateBtns('btn-status-', s); }
+
+function updateBtns(prefix, active) {
+['all','offshore','onshore','operating','pending'].forEach(x => {
+let b = document.getElementById(prefix+x);
+if(b) b.className = x===active ? "text-xs px-3.5 py-1.5 rounded-lg bg-teal-500 text-slate-950 font-bold shadow-md shadow-teal-500/20 transition-all" : "text-xs px-3.5 py-1.5 rounded-lg bg-slate-800/50 text-slate-300 border border-slate-700 hover:bg-slate-700/50 transition-all";
+});
+}
+
+function handleSearch() { searchQ = document.getElementById('farm-search').value; renderMap(); }
+
+function initCharts() {
+const chartOptions = {
+responsive: true, maintainAspectRatio: false,
+plugins: { legend: { labels:{color:'#94a3b8', font:{size:10, weight:'bold'}}}},
+scales: {
+y: {grid:{color:'rgba(51,65,85,0.4)', drawBorder:false}, ticks:{color:'#64748b', font:{size:9}}},
+x:{grid:{color:'rgba(51,65,85,0.2)', drawBorder:false}, ticks:{color:'#64748b', font:{size:9}}}
+}
+};
+chartGrowth = new Chart(document.getElementById('chart-growth'), {
+type: 'line', data: { labels: ['2018','2020','2022','2024','2026'], datasets: [
+{ label: '離岸 (MW)', data: [15,128,745,2690,5300], borderColor: '#0ea5e9', backgroundColor: 'rgba(14,165,233,0.1)', fill: true, tension: 0.35, borderWidth: 2.5, pointRadius: 2 },
+{ label: '陸域 (MW)', data: [697,734,850,920,940], borderColor: '#10b981', backgroundColor: 'rgba(16,185,129,0.05)', fill: true, tension: 0.35, borderWidth: 2.5, pointRadius: 2 }
+]}, options: chartOptions
+});
+chartShare = new Chart(document.getElementById('chart-share'), {
+type: 'doughnut', data: { labels: ['離岸風電','陸上風力'], datasets: [{ data: [79.2, 20.8], backgroundColor: ['#0ea5e9', '#10b981'], borderColor: '#0b0f19', borderWidth: 3 }] },
+options: { responsive: true, maintainAspectRatio: false, cutout: '70%', plugins: { legend: { position: 'bottom', labels: {color:'#94a3b8', font:{size:10, weight:'bold'}}} } }
+});
+chartSeason = new Chart(document.getElementById('chart-season'), {
+type: 'bar', data: { labels: ['Q1春季','Q2夏季','Q3秋季','Q4冬季'], datasets: [{ data: [28,11,21,40], backgroundColor: ['rgba(56,189,248,0.85)','rgba(244,63,94,0.85)','rgba(56,189,248,0.85)','rgba(20,184,166,0.85)'], borderColor: 'transparent', borderWidth: 0, borderRadius: 6 }] },
+options: { responsive: true, maintainAspectRatio: false, plugins: { legend: {display:false} }, scales: { y: {grid:{color:'rgba(51,65,85,0.4)'}, ticks:{color:'#64748b', font:{size:9}}, max: 50}, x:{grid:{display:false}, ticks:{color:'#64748b', font:{size:9}}}} }
+});
+}
+
+function resizeCanvas() {
+[pCurveCanvas, bSimCanvas, bGraphCanvas].forEach(c => {
+if(c && c.parentElement) {
+const rect = c.parentElement.getBoundingClientRect();
+c.width = rect.width; c.height = rect.height;
+}
+});
+}
+
+function setupSim() {
+pCurveCanvas = document.getElementById('powerCurveCanvas'); pCurveCtx = pCurveCanvas.getContext('2d');
+bSimCanvas = document.getElementById('betzSimCanvas'); bSimCtx = bSimCanvas.getContext('2d');
+bGraphCanvas = document.getElementById('betzGraphCanvas'); bGraphCtx = bGraphCanvas.getContext('2d');
+['v','d','cp','rho'].forEach(k => {
+document.getElementById('sim-'+k).addEventListener('input', e => { simData[k] = parseFloat(e.target.value); updateSim(); });
+});
+document.getElementById('betz-slider').addEventListener('input', e => { betz_a = parseFloat(e.target.value); document.getElementById('betz-val').innerText = betz_a.toFixed(3); });
+for(let i=0; i<80; i++) particles.push({ p: Math.random(), l: Math.floor(Math.random()*7), s: 0.001+Math.random()*0.002, r: 1.2+Math.random()*1.5 });
+window.addEventListener('resize', () => { resizeCanvas(); updateSim(); });
+}
+
+function loadPreset(t) {
+let p = {summer: {v:2.5,d:174,cp:0.38,rho:1.14}, golden: {v:12,d:174,cp:0.44,rho:1.225}, megaturbine: {v:13.5,d:222,cp:0.46,rho:1.25}, typhoon: {v:26.5,d:174,cp:0.42,rho:1.225}}[t];
+if(p) { simData = p; ['v','d','cp','rho'].forEach(k => document.getElementById('sim-'+k).value = p[k]); updateSim(); }
+}
+
+function updateSim() {
+const {v,d,cp,rho} = simData;
+document.getElementById('val-v').innerText = v.toFixed(1) + " m/s";
+document.getElementById('val-d').innerText = d + " m";
+document.getElementById('val-cp').innerText = cp.toFixed(2);
+document.getElementById('val-rho').innerText = rho.toFixed(3) + " kg/m³";
+const a = Math.PI * Math.pow(d/2, 2);
+const maxMw = (a * 580) / 1e6;
+let mw = 0, stat = "最佳效能發電中", col = "text-emerald-400 border-emerald-500/20 bg-emerald-500/5", dr = "0s";
+if(v<3) { stat = "停轉 (低於切入風速)"; col = "text-rose-400 border-rose-500/20 bg-rose-500/5"; }
+else if(v>25) { stat = "停機煞車 (強風安全鎖定)"; col = "text-rose-500 border-rose-500/40 bg-rose-500/10 animate-pulse"; }
+else {
+mw = (0.5 * cp * rho * a * Math.pow(v,3)) / 1e6;
+if(mw > maxMw) { mw = maxMw; stat = "滿載限制 (發電機過載保護)"; col = "text-cyan-400 border-cyan-500/20 bg-cyan-500/5"; }
+else if(v<6) { stat = "低風速微弱發電"; col = "text-amber-400 border-amber-500/20 bg-amber-500/5"; }
+dr = Math.max(0.4, 4.5-(v*0.14)) + "s";
+}
+document.getElementById('sim-mw').innerText = mw.toFixed(2);
+const st = document.getElementById('sim-status'); st.innerText = stat; st.className = "text-[11px] font-black px-3 py-1 rounded-full border shadow-sm " + col;
+document.getElementById('html-spinner').style.animationDuration = dr;
+document.getElementById('conv-tesla').innerText = Math.round(mw * 12.5);
+document.getElementById('conv-101').innerText = ((mw/7.5)*100).toFixed(1);
+const fStr = `P = \\frac{1}{2} C_p \\rho A v^3 = 0.5 \\times ${cp.toFixed(2)} \\times ${rho.toFixed(3)} \\times ${Math.round(a)} \\times ${v.toFixed(1)}^3 = \\mathbf{${mw.toFixed(2)}\\text{MW}}`;
+if(typeof katex !== 'undefined') {
+try { katex.render(fStr, document.getElementById('katex-power'), {throwOnError:false, displayMode:true}); } catch(e){}
+}
+drawPowerCurve(mw, maxMw);
+}
+
+function drawPowerCurve(currMw, maxMw) {
+if(!pCurveCtx || !pCurveCanvas.width) return;
+const ctx = pCurveCtx; const w = pCurveCanvas.width; const h = pCurveCanvas.height;
+ctx.clearRect(0,0,w,h);
+const px=35, py=20, pw=w-px-10, ph=h-py-10;
+// 網格底圖
+ctx.strokeStyle='rgba(51,65,85,0.3)'; ctx.lineWidth=1;
+for(let i=1; i<=4; i++) {
+let gx = px + (i/5)*pw; let gy = h-py-(i/5)*ph;
+ctx.beginPath(); ctx.moveTo(gx,5); ctx.lineTo(gx,h-py); ctx.stroke();
+ctx.beginPath(); ctx.moveTo(px,gy); ctx.lineTo(w-10,gy); ctx.stroke();
+}
+// 軸線
+ctx.strokeStyle='#334155'; ctx.beginPath(); ctx.moveTo(px,5); ctx.lineTo(px,h-py); ctx.lineTo(w-10,h-py); ctx.stroke();
+ctx.fillStyle='#64748b'; ctx.font='bold 8px monospace';
+ctx.fillText(maxMw.toFixed(1)+' MW', 2, 10); ctx.fillText('25 m/s', w-35, h-4);
+// 功率曲線路徑
+ctx.strokeStyle='rgba(20,184,166,0.85)'; ctx.lineWidth=3.5;
+ctx.shadowColor='rgba(20,184,166,0.3)'; ctx.shadowBlur=8;
+ctx.beginPath();
+const {d,cp,rho} = simData; const a = Math.PI * Math.pow(d/2, 2);
+for(let x=0; x<=pw; x+=2) {
+let vx = (x/pw)*28; let pmw = 0;
+if(vx>=3 && vx<=25) pmw = Math.min(maxMw, (0.5*cp*rho*a*Math.pow(vx,3))/1e6);
+let sy = h-py-(pmw/Math.max(1,maxMw))*ph;
+if(x===0) ctx.moveTo(px+x, sy); else ctx.lineTo(px+x, sy);
+}
+ctx.stroke(); ctx.shadowBlur=0;
+// 漸層填滿
+const fillGrad = ctx.createLinearGradient(0,0,0,h);
+fillGrad.addColorStop(0, 'rgba(20,184,166,0.12)'); fillGrad.addColorStop(1, 'rgba(20,184,166,0.0)');
+ctx.fillStyle=fillGrad; ctx.beginPath(); ctx.moveTo(px, h-py);
+for(let x=0; x<=pw; x+=4) {
+let vx = (x/pw)*28; let pmw = 0;
+if(vx>=3 && vx<=25) pmw = Math.min(maxMw, (0.5*cp*rho*a*Math.pow(vx,3))/1e6);
+let sy = h-py-(pmw/Math.max(1,maxMw))*ph;
+ctx.lineTo(px+x, sy);
+}
+ctx.lineTo(px+pw, h-py); ctx.closePath(); ctx.fill();
+// 雙如同心圓指示點
+let cx = px + (simData.v/28)*pw; let cy = h-py-(currMw/Math.max(1,maxMw))*ph;
+cy = Math.max(5, Math.min(h-py, cy));
+ctx.fillStyle = currMw>0 ? '#14b8a6' : '#f43f5e';
+ctx.shadowColor = currMw>0 ? 'rgba(20,184,166,0.8)' : 'rgba(244,63,94,0.8)';
+ctx.shadowBlur = 12;
+ctx.beginPath(); ctx.arc(cx, cy, 6, 0, Math.PI*2); ctx.fill();
+ctx.fillStyle = '#fff'; ctx.shadowBlur = 0;
+ctx.beginPath(); ctx.arc(cx, cy, 2, 0, Math.PI*2); ctx.fill();
+}
+
+function animatePower() {
+if(document.getElementById('view-physics').classList.contains('hidden')) return;
+drawPowerCurve(parseFloat(document.getElementById('sim-mw').innerText) || 0, (Math.PI*Math.pow(simData.d/2,2)*580)/1e6);
+pAnimId = requestAnimationFrame(animatePower);
+}
+
+function animateBetz() {
+if(document.getElementById('view-physics').classList.contains('hidden')) return;
+if(!bSimCtx || !bSimCanvas.width) { bAnimId = requestAnimationFrame(animateBetz); return; }
+const ctx = bSimCtx; const w = bSimCanvas.width; const h = bSimCanvas.height;
+// 動態拖影發光效果
+ctx.fillStyle = 'rgba(2, 6, 23, 0.16)'; ctx.fillRect(0,0,w,h);
+const cy = h/2, tx = w/2-20, lines = [-70,-45,-20,0,20,45,70], exp = 1+(betz_a*2.4);
+
+// 風洞底網格
+ctx.strokeStyle='rgba(15,23,42,0.4)'; ctx.lineWidth=1;
+for(let gx=0; gx<w; gx+=40) { ctx.beginPath(); ctx.moveTo(gx,0); ctx.lineTo(gx,h); ctx.stroke(); }
+
+// 膨脹流管邊界 (隨誘導因子a膨脹)
+ctx.strokeStyle='rgba(14,165,233,0.35)'; ctx.lineWidth=2.5;
+ctx.shadowColor='rgba(14,165,233,0.2)'; ctx.shadowBlur=10;
+[-95, 95].forEach(o => {
+let y1 = cy+o, y2 = cy+o*(1+betz_a*0.9), y3 = cy+o*exp;
+ctx.beginPath(); ctx.moveTo(0, y1); ctx.bezierCurveTo(tx*0.5, y1, tx*0.8, y2, tx, y2); ctx.bezierCurveTo(tx*1.2, y2, tx*1.5, y3, w, y3); ctx.stroke();
+});
+ctx.shadowBlur=0;
+
+// 風機基座結構與高光
+const nacGrad = ctx.createLinearGradient(tx-6, cy-30, tx+12, cy+30);
+nacGrad.addColorStop(0, '#475569'); nacGrad.addColorStop(1, '#0f172a');
+ctx.fillStyle = nacGrad; ctx.fillRect(tx-3, cy, 6, h-cy-20);
+ctx.beginPath(); ctx.ellipse(tx, cy, 14, 8, 0, 0, Math.PI*2); ctx.fill();
+
+// 超精美 3D 自轉葉片
+rotAngle += Math.max(0.01, 5 * betz_a * Math.pow(1-betz_a, 2));
+for(let i=0; i<3; i++) {
+ctx.save(); ctx.translate(tx, cy); ctx.rotate(rotAngle + i*Math.PI*2/3);
+const bladeGrad = ctx.createLinearGradient(0,0, 0,-85);
+bladeGrad.addColorStop(0, '#ffffff'); bladeGrad.addColorStop(0.3, '#38bdf8'); bladeGrad.addColorStop(1, '#0ea5e9');
+ctx.fillStyle = bladeGrad;
+ctx.beginPath(); ctx.moveTo(-3, 0); ctx.quadraticCurveTo(4, -40, 5, -85); ctx.quadraticCurveTo(-2, -45, -4, 0); ctx.fill();
+ctx.restore();
+}
+
+// 動態極光拖尾粒子 (流經葉片後自然減速膨脹)
+particles.forEach(p => {
+let sp = p.p > 0.5 ? p.s*(1-2*betz_a*0.88) : p.s;
+p.p += sp; if(p.p>1) { p.p=0; p.l=Math.floor(Math.random()*7); }
+let o = lines[p.l]; let y1=cy+o, y2=cy+o*(1+betz_a*0.9), y3=cy+o*exp;
+let px, py, t;
+if(p.p<=0.5) { t=p.p*2; px=t*tx; py=Math.pow(1-t,3)*y1+3*Math.pow(1-t,2)*t*y1+3*(1-t)*t*t*y2+Math.pow(t,3)*y2; ctx.fillStyle='rgba(56,189,248,0.9)'; }
+else { t=(p.p-0.5)*2; px=tx+t*(w-tx); py=Math.pow(1-t,3)*y2+3*Math.pow(1-t,2)*t*y2+3*(1-t)*t*t*y3+Math.pow(t,3)*y3; ctx.fillStyle='rgba(16,185,129,0.85)'; }
+ctx.beginPath(); ctx.arc(px,py,p.r,0,Math.PI*2); ctx.fill();
+});
+
+// 貝茲極限效率曲線
+const gCtx = bGraphCtx; const gw = bGraphCanvas.width; const gh = bGraphCanvas.height;
+if(gCtx && gw) {
+gCtx.clearRect(0,0,gw,gh);
+const gpx=25, gpy=15, gpw=gw-gpx-10, gph=gh-gpy-10;
+gCtx.strokeStyle='rgba(51,65,85,0.3)'; gCtx.beginPath();
+for(let i=1; i<=4; i++) {
+let gx = gpx + (i/5)*gpw; let gy = gh-gpy-(i/5)*gph;
+gCtx.moveTo(gx, 5); gCtx.lineTo(gx, gh-gpy);
+gCtx.moveTo(gpx, gy); gCtx.lineTo(gw-10, gy);
+}
+gCtx.stroke();
+gCtx.strokeStyle='#334155'; gCtx.beginPath(); gCtx.moveTo(gpx,5); gCtx.lineTo(gpx,gh-gpy); gCtx.lineTo(gw-10,gh-gpy); gCtx.stroke();
+gCtx.fillStyle='#64748b'; gCtx.font='bold 7px monospace';
+gCtx.fillText('59.3% Cp', 2, 10); gCtx.fillText('a=0.5', gw-25, gh-3);
+gCtx.strokeStyle='rgba(14,165,233,0.85)'; gCtx.lineWidth=2.5; gCtx.beginPath();
+for(let x=0; x<=gpw; x+=2) {
+let a = (x/gpw)*0.5; let cp = 4*a*Math.pow(1-a,2); let y = gh-gpy-(cp/0.65)*gph;
+if(x===0) gCtx.moveTo(gpx+x,y); else gCtx.lineTo(gpx+x,y);
+}
+gCtx.stroke();
+let px3 = gpx + (0.3333/0.5)*gpw; let py3 = gh-gpy-(0.5926/0.65)*gph;
+gCtx.strokeStyle='rgba(16,185,129,0.4)'; gCtx.setLineDash([2,2]);
+gCtx.beginPath(); gCtx.moveTo(px3, gh-gpy); gCtx.lineTo(px3, py3); gCtx.lineTo(gpx, py3); gCtx.stroke();
+gCtx.setLineDash([]);
+let ax = gpx+(betz_a/0.5)*gpw; let acp = 4*betz_a*Math.pow(1-betz_a,2); let ay = gh-gpy-(acp/0.65)*gph;
+gCtx.fillStyle='#0ea5e9'; gCtx.shadowColor='rgba(14,165,233,0.8)'; gCtx.shadowBlur=8;
+gCtx.beginPath(); gCtx.arc(ax,ay,4.5,0,Math.PI*2); gCtx.fill();
+gCtx.fillStyle='#fff'; gCtx.shadowBlur=0;
+gCtx.beginPath(); gCtx.arc(ax,ay,1.5,0,Math.PI*2); gCtx.fill();
+}
+bAnimId = requestAnimationFrame(animateBetz);
+}
+
+window.onload = function() {
+initMap();
+initCharts();
+setupSim();
+updateSim();
+if (typeof renderMathInElement === 'function') {
+renderMathInElement(document.body, { delimiters: [{left:'$$', right:'$$', display:true}, {left:'$', right:'$', display:false}], throwOnError: false });
+}
+switchTab('view-map');
+};
+</script>
+</body>
+</html>
