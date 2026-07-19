@@ -184,7 +184,7 @@ button:focus-visible, a:focus-visible {
 </section>
 
 <section class="max-w-7xl mx-auto px-4 pt-8">
-    <!-- 絕密任務簡報框 (高閱讀字級、對齊排版) -->
+    <!-- 絕密任務簡報框 -->
     <div class="manga-box p-6 sm:p-8 bg-amber-50 border-black mb-8 relative overflow-hidden">
         <div class="absolute right-0 bottom-0 opacity-[0.08] pointer-events-none transform translate-y-8 translate-x-8 scale-150">
             <svg class="w-72 h-72" viewBox="0 0 100 100" fill="none" stroke="#000" stroke-width="1.5">
@@ -202,27 +202,37 @@ button:focus-visible, a:focus-visible {
 
     <!-- 特務家族並排看板：高度絕對工整對齊 -->
     <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-6 items-stretch">
+    <div class="grid grid-cols-1 md:grid-cols-4 gap-6 items-stretch">
         <!-- Panel 1: Loid -->
-        <div class="manga-box manga-box-hover p-5 border-black relative overflow-hidden flex flex-col justify-between bg-white">
+        <div class="manga-box manga-box-hover p-4 sm:p-5 border-black relative overflow-hidden flex flex-col justify-between bg-white">
             <div class="absolute top-0 right-0 bg-black text-white px-3 py-1 text-xs font-bold rounded-bl-lg">PANEL 01</div>
             <div>
                 <div class="flex items-center space-x-3 mb-4">
-                    <!-- Loid Forger SVG -->
-                    <svg class="w-14 h-14 border-2 border-black bg-emerald-50 rounded-full flex-shrink-0 shadow-[2px_2px_0px_0px_#000]" viewBox="0 0 100 100">
-                        <circle cx="50" cy="50" r="46" fill="#f0fdf4" stroke="#000" stroke-width="2"/>
-                        <path d="M35,35 Q50,25 65,35 C68,46 62,58 50,60 C38,58 32,46 35,35 Z" fill="#edd6b1" stroke="#000" stroke-width="1.5"/>
-                        <path d="M28,30 Q36,12 50,15 C54,10 68,14 74,28 C66,16 54,22 50,24 C42,18 32,22 28,30" fill="#eab308" stroke="#000" stroke-width="1.5"/>
-                        <ellipse cx="43" cy="40" r="3" ry="2" fill="#0d9488" stroke="#000" stroke-width="1"/>
-                        <ellipse cx="57" cy="40" r="3" ry="2" fill="#0d9488" stroke="#000" stroke-width="1"/>
-                        <path d="M39,36 Q43,33 47,36" stroke="#000" stroke-width="1.5" fill="none"/>
-                        <path d="M53,36 Q57,33 61,36" stroke="#000" stroke-width="1.5" fill="none"/>
-                        <path d="M50,44 L48,47 L51,47" stroke="#000" stroke-width="1.2" fill="none"/>
-                        <path d="M46,52 Q50,54 54,52" stroke="#000" stroke-width="1.5" fill="none"/>
-                        <path d="M24,76 L36,60 L50,64 L64,60 L76,76 L70,92 L30,92 Z" fill="#5f7e6a" stroke="#000" stroke-width="2"/>
-                        <path d="M40,63 L50,78 L60,63 Z" fill="#475569" stroke="#000" stroke-width="1"/>
-                        <path d="M45,63 L50,72 L55,63 Z" fill="#ffffff" stroke="#000" stroke-width="1"/>
-                        <polygon points="48,68 52,68 53,82 50,86 47,82" fill="#dc2626"/>
-                    </svg>
+                    <!-- Loid Forger IMG with referrerpolicy to bypass referer block -->
+                    <div class="relative w-14 h-14 flex-shrink-0">
+                        <img src="https://lh3.googleusercontent.com/d/1gNBE0S5OhExwqFqcwj1QElxkLW4s4Rpq" 
+                             alt="Loid Forger" 
+                             referrerpolicy="no-referrer"
+                             class="w-14 h-14 object-cover border-2 border-black bg-emerald-50 rounded-full shadow-[2px_2px_0px_0px_#000] absolute inset-0 z-10"
+                             id="loid-avatar-img"
+                             onerror="this.style.display='none'; document.getElementById('loid-avatar-svg').style.display='block';">
+                        
+                        <svg id="loid-avatar-svg" class="w-14 h-14 border-2 border-black bg-emerald-50 rounded-full flex-shrink-0 absolute inset-0" style="display: none;" viewBox="0 0 100 100">
+                            <circle cx="50" cy="50" r="46" fill="#f0fdf4" stroke="#000" stroke-width="2"/>
+                            <path d="M35,35 Q50,25 65,35 C68,46 62,58 50,60 C38,58 32,46 35,35 Z" fill="#edd6b1" stroke="#000" stroke-width="1.5"/>
+                            <path d="M28,30 Q36,12 50,15 C54,10 68,14 74,28 C66,16 54,22 50,24 C42,18 32,22 28,30" fill="#eab308" stroke="#000" stroke-width="1.5"/>
+                            <ellipse cx="43" cy="40" r="3" ry="2" fill="#0d9488" stroke="#000" stroke-width="1"/>
+                            <ellipse cx="57" cy="40" r="3" ry="2" fill="#0d9488" stroke="#000" stroke-width="1"/>
+                            <path d="M39,36 Q43,33 47,36" stroke="#000" stroke-width="1.5" fill="none"/>
+                            <path d="M53,36 Q57,33 61,36" stroke="#000" stroke-width="1.5" fill="none"/>
+                            <path d="M50,44 L48,47 L51,47" stroke="#000" stroke-width="1.2" fill="none"/>
+                            <path d="M46,52 Q50,54 54,52" stroke="#000" stroke-width="1.5" fill="none"/>
+                            <path d="M24,76 L36,60 L50,64 L64,60 L76,76 L70,92 L30,92 Z" fill="#5f7e6a" stroke="#000" stroke-width="2"/>
+                            <path d="M40,63 L50,78 L60,63 Z" fill="#475569" stroke="#000" stroke-width="1"/>
+                            <path d="M45,63 L50,72 L55,63 Z" fill="#ffffff" stroke="#000" stroke-width="1"/>
+                            <polygon points="48,68 52,68 53,82 50,86 47,82" fill="#dc2626"/>
+                        </svg>
+                    </div>
                     <div>
                         <h4 class="font-black text-lg text-black">洛伊德・佛傑</h4>
                         <span class="text-xs text-emerald-850 font-extrabold bg-emerald-50 border border-emerald-300 px-1.5 py-0.5 rounded">【情報員：黃昏】</span>
@@ -240,24 +250,33 @@ button:focus-visible, a:focus-visible {
             <div class="absolute top-0 right-0 bg-black text-white px-3 py-1 text-xs font-bold rounded-bl-lg">PANEL 02</div>
             <div>
                 <div class="flex items-center space-x-3 mb-4">
-                    <!-- Yor Forger SVG -->
-                    <svg class="w-14 h-14 border-2 border-black bg-rose-50 rounded-full flex-shrink-0 shadow-[2px_2px_0px_0px_#000]" viewBox="0 0 100 100">
-                        <circle cx="50" cy="50" r="46" fill="#fff5f5" stroke="#000" stroke-width="2"/>
-                        <path d="M35,34 Q50,24 65,34 C68,46 62,60 50,62 C38,60 32,46 35,34 Z" fill="#edd6b1" stroke="#000" stroke-width="1.5"/>
-                        <path d="M26,34 Q34,10 50,14 Q66,10 74,34 C64,24 58,24 50,28 C42,24 36,24 26,34 Z" fill="#1f293b" stroke="#000" stroke-width="1.5"/>
-                        <path d="M26,34 L29,64 M74,34 L71,64" stroke="#1f293b" stroke-width="4.5" stroke-linecap="round"/>
-                        <path d="M30,19 Q50,10 70,19" stroke="#d97706" stroke-width="3" fill="none"/>
-                        <circle cx="31" cy="19" r="3" fill="#e11d48" stroke="#000" stroke-width="1"/>
-                        <circle cx="69" cy="19" r="3" fill="#e11d48" stroke="#000" stroke-width="1"/>
-                        <ellipse cx="42" cy="40" r="3.5" ry="3" fill="#be185d" stroke="#000" stroke-width="1"/>
-                        <ellipse cx="58" cy="40" r="3.5" ry="3" fill="#be185d" stroke="#000" stroke-width="1"/>
-                        <path d="M38,36 Q42,33 46,36" stroke="#000" stroke-width="1.5" fill="none"/>
-                        <path d="M54,36 Q58,33 62,36" stroke="#000" stroke-width="1.5" fill="none"/>
-                        <path d="M47,50 Q50,52 53,50" stroke="#000" stroke-width="1.5" fill="none"/>
-                        <ellipse cx="37" cy="46" r="3" ry="1.5" fill="#f43f5e" opacity="0.4"/>
-                        <ellipse cx="63" cy="46" r="3" ry="1.5" fill="#f43f5e" opacity="0.4"/>
-                        <path d="M26,75 Q50,65 74,75 L70,92 L30,92 Z" fill="#111827" stroke="#000" stroke-width="2"/>
-                    </svg>
+                    <!-- Yor Forger SVG/Image Container with Fallback -->
+                    <div class="relative w-14 h-14 flex-shrink-0">
+                        <img src="https://nxsnjqfqtwiaoedulnpr.supabase.co/storage/v1/object/public/image/articles/download_1886c5a4-9109-42a7-8295-162b32213d14_93f0c6339819.jpg" 
+                             alt="Yor Forger" 
+                             referrerpolicy="no-referrer"
+                             class="w-14 h-14 object-cover border-2 border-black bg-rose-50 rounded-full shadow-[2px_2px_0px_0px_#000] absolute inset-0 z-10"
+                             id="yor-avatar-img"
+                             onerror="this.style.display='none'; document.getElementById('yor-avatar-svg').style.display='block';">
+                        
+                        <svg id="yor-avatar-svg" class="w-14 h-14 border-2 border-black bg-rose-50 rounded-full flex-shrink-0 absolute inset-0" style="display: none;" viewBox="0 0 100 100">
+                            <circle cx="50" cy="50" r="46" fill="#fff5f5" stroke="#000" stroke-width="2"/>
+                            <path d="M35,34 Q50,24 65,34 C68,46 62,60 50,62 C38,60 32,46 35,34 Z" fill="#edd6b1" stroke="#000" stroke-width="1.5"/>
+                            <path d="M26,34 Q34,10 50,14 Q66,10 74,34 C64,24 58,24 50,28 C42,24 36,24 26,34 Z" fill="#1f293b" stroke="#000" stroke-width="1.5"/>
+                            <path d="M26,34 L29,64 M74,34 L71,64" stroke="#1f293b" stroke-width="4.5" stroke-linecap="round"/>
+                            <path d="M30,19 Q50,10 70,19" stroke="#d97706" stroke-width="3" fill="none"/>
+                            <circle cx="31" cy="19" r="3" fill="#e11d48" stroke="#000" stroke-width="1"/>
+                            <circle cx="69" cy="19" r="3" fill="#e11d48" stroke="#000" stroke-width="1"/>
+                            <ellipse cx="42" cy="40" r="3.5" ry="3" fill="#be185d" stroke="#000" stroke-width="1"/>
+                            <ellipse cx="58" cy="40" r="3.5" ry="3" fill="#be185d" stroke="#000" stroke-width="1"/>
+                            <path d="M38,36 Q42,33 46,36" stroke="#000" stroke-width="1.5" fill="none"/>
+                            <path d="M54,36 Q58,33 62,36" stroke="#000" stroke-width="1.5" fill="none"/>
+                            <path d="M47,50 Q50,52 53,50" stroke="#000" stroke-width="1.5" fill="none"/>
+                            <ellipse cx="37" cy="46" r="3" ry="1.5" fill="#f43f5e" opacity="0.4"/>
+                            <ellipse cx="63" cy="46" r="3" ry="1.5" fill="#f43f5e" opacity="0.4"/>
+                            <path d="M26,75 Q50,65 74,75 L70,92 L30,92 Z" fill="#111827" stroke="#000" stroke-width="2"/>
+                        </svg>
+                    </div>
                     <div>
                         <h4 class="font-black text-lg text-black">約兒・佛傑</h4>
                         <span class="text-xs text-rose-600 font-extrabold bg-rose-50 border border-rose-200 px-1.5 py-0.5 rounded">【殺手：睡美人】</span>
@@ -271,55 +290,82 @@ button:focus-visible, a:focus-visible {
         </div>
 
         <!-- Panel 3: Anya -->
-        <div class="manga-box manga-box-hover p-5 border-black relative overflow-hidden flex flex-col justify-between bg-white">
-            <div class="absolute top-0 right-0 bg-black text-white px-3 py-1 text-xs font-bold rounded-bl-lg">PANEL 03</div>
+        <div class="manga-box manga-box-hover p-4 border-black relative overflow-hidden flex flex-col justify-between bg-white">
+            <div class="absolute top-0 right-0 bg-black text-white px-2 py-1 text-xs font-bold rounded-bl-lg">PANEL 03</div>
             <div>
-                <div class="flex items-center space-x-3 mb-4">
-                    <!-- Anya Forger SVG -->
-                    <svg class="w-14 h-14 border-2 border-black bg-pink-50 rounded-full flex-shrink-0 shadow-[2px_2px_0px_0px_#000]" viewBox="0 0 100 100">
-                        <circle cx="50" cy="50" r="46" fill="#fdf2f8" stroke="#000" stroke-width="2"/>
-                        <path d="M35,36 Q50,26 65,36 C68,48 62,60 50,62 C38,60 32,48 35,36 Z" fill="#edd6b1" stroke="#000" stroke-width="1.5"/>
-                        <path d="M26,36 Q34,14 50,18 Q66,14 74,36 C64,26 58,28 50,30 C42,28 36,26 26,36 Z" fill="#F592B3" stroke="#000" stroke-width="1.5"/>
-                        <path d="M27,36 L30,58 M73,36 L70,58" stroke="#F592B3" stroke-width="4.5" stroke-linecap="round"/>
-                        <polygon points="26,24 16,18 25,12" fill="#1e293b" stroke="#000" stroke-width="1.5"/>
-                        <polygon points="74,24 84,18 75,12" fill="#1e293b" stroke="#000" stroke-width="1.5"/>
-                        <ellipse cx="41" cy="44" r="2.5" ry="1.5" fill="#10b981" stroke="#000" stroke-width="0.8"/>
-                        <ellipse cx="59" cy="44" r="2.5" ry="1.5" fill="#10b981" stroke="#000" stroke-width="0.8"/>
-                        <path d="M43,51 Q49,56 55,51" stroke="#000" stroke-width="2.5" fill="none" stroke-linecap="round"/>
-                        <ellipse cx="36" cy="49" r="3" ry="1.5" fill="#f43f5e" opacity="0.4"/>
-                        <ellipse cx="64" cy="49" r="3" ry="1.5" fill="#f43f5e" opacity="0.4"/>
-                        <path d="M28,75 L38,64 L50,66 L62,64 L72,75 L66,92 L34,92 Z" fill="#1f2937" stroke="#000" stroke-width="2"/>
-                    </svg>
+                <div class="flex items-center space-x-3 mb-3">
+                    <!-- 安妮亞雙層備援頭像容器 -->
+                    <div class="relative w-14 h-14 flex-shrink-0">
+                        <img src="https://dramago.ptsplus.tv/wp-content/uploads/2024/02/%E9%96%93%E7%A2%9F%E5%AE%B6%E5%AE%B6%E9%85%92-spy-family-%E9%9B%BB%E5%BD%B1-code-white-cover.jpg" 
+                             alt="Anya Forger" 
+                             referrerpolicy="no-referrer"
+                             class="w-14 h-14 object-cover border-2 border-black bg-pink-50 rounded-full shadow-[2px_2px_0px_0px_#000] absolute inset-0 z-10"
+                             id="anya-avatar-img"
+                             onerror="this.style.display='none'; document.getElementById('anya-avatar-svg').style.display='block';">
+                        
+                        <svg id="anya-avatar-svg" class="w-14 h-14 border-2 border-black bg-pink-50 rounded-full flex-shrink-0 absolute inset-0" style="display: none;" viewBox="0 0 100 100">
+                            <circle cx="50" cy="50" r="46" fill="#fdf2f8" stroke="#000" stroke-width="2"/>
+                            <path d="M35,36 Q50,26 65,36 C68,48 62,60 50,62 C38,60 32,48 35,36 Z" fill="#edd6b1" stroke="#000" stroke-width="1.5"/>
+                            <path d="M26,36 Q34,14 50,18 Q66,14 74,36 C64,26 58,28 50,30 C42,28 36,26 26,36 Z" fill="#F592B3" stroke="#000" stroke-width="1.5"/>
+                            <path d="M27,36 L30,58 M73,36 L70,58" stroke="#F592B3" stroke-width="4.5" stroke-linecap="round"/>
+                            <polygon points="26,24 16,18 25,12" fill="#1e293b" stroke="#000" stroke-width="1.5"/>
+                            <polygon points="26,24 25,12 28,15" fill="#eab308" stroke="#000" stroke-width="1"/>
+                            <polygon points="74,24 84,18 75,12" fill="#1e293b" stroke="#000" stroke-width="1.5"/>
+                            <polygon points="74,24 75,12 72,15" fill="#eab308" stroke="#000" stroke-width="1"/>
+                            <path d="M36,41 Q42,36 45,40" stroke="#000" stroke-width="2" fill="none" stroke-linecap="round"/>
+                            <path d="M55,40 Q58,36 64,41" stroke="#000" stroke-width="2" fill="none" stroke-linecap="round"/>
+                            <ellipse cx="41" cy="44" r="2.5" ry="1.5" fill="#10b981" stroke="#000" stroke-width="0.8"/>
+                            <ellipse cx="59" cy="44" r="2.5" ry="1.5" fill="#10b981" stroke="#000" stroke-width="0.8"/>
+                            <path d="M43,51 Q49,56 55,51" stroke="#000" stroke-width="2.5" fill="none" stroke-linecap="round"/>
+                            <ellipse cx="36" cy="49" r="3" ry="1.5" fill="#f43f5e" opacity="0.4"/>
+                            <ellipse cx="64" cy="49" r="3" ry="1.5" fill="#f43f5e" opacity="0.4"/>
+                            <path d="M28,75 L38,64 L50,66 L62,64 L72,75 L66,92 L34,92 Z" fill="#1f2937" stroke="#000" stroke-width="2"/>
+                            <path d="M38,64 Q50,68 62,64" stroke="#eab308" stroke-width="2.5" fill="none"/>
+                            <polygon points="50,66 46,75 54,75" fill="#dc2626"/>
+                        </svg>
+                    </div>
                     <div>
                         <h4 class="font-black text-lg text-black">安妮亞・佛傑</h4>
-                        <span class="text-xs text-pink-600 font-extrabold bg-pink-50 border border-pink-200 px-1.5 py-0.5 rounded">【超能力者：女兒】</span>
+                        <span class="text-xs text-pink-500 font-bold">【超能力者：女兒】</span>
                     </div>
                 </div>
-                <div class="speech-bubble-left p-4 text-sm text-slate-800 leading-relaxed font-semibold">
-                    「安妮亞最喜歡會發光的碰撞分子了！產出高效率燃氣發電能效高達 60% 耶！父親，這就是科學的 <i>Waku Waku!</i> (𓁹‿𓁹)」
+                <div class="speech-bubble-left p-3 text-sm text-slate-800 leading-relaxed font-bold">
+                    「安妮亞最喜歡會發光、碰碰撞撞的分子了！產出高效率燃氣發電能效超過 60% 耶！父親，這就是發電廠的科學 <i>Waku Waku!</i> (𓁹‿𓁹)」
                 </div>
             </div>
-            <div class="mt-4 pt-3 border-t border-slate-100 text-xs font-mono text-pink-800 font-black">▶ 核心碰撞燃燒</div>
+            <div class="mt-4 pt-3 border-t border-slate-100 text-xs font-mono text-pink-700 font-black">▶ 核心碰撞燃燒</div>
         </div>
 
         <!-- Panel 4: Bond -->
-        <div class="manga-box manga-box-hover p-5 border-black relative overflow-hidden flex flex-col justify-between bg-white">
-            <div class="absolute top-0 right-0 bg-black text-white px-3 py-1 text-xs font-bold rounded-bl-lg">PANEL 04</div>
+        <div class="manga-box manga-box-hover p-4 border-black relative overflow-hidden flex flex-col justify-between bg-white">
+            <div class="absolute top-0 right-0 bg-black text-white px-2 py-1 text-xs font-bold rounded-bl-lg">PANEL 04</div>
             <div>
-                <div class="flex items-center space-x-3 mb-4">
-                    <!-- Bond Forger SVG -->
-                    <svg class="w-14 h-14 border-2 border-black bg-slate-100 rounded-full flex-shrink-0 shadow-[2px_2px_0px_0px_#000]" viewBox="0 0 100 100">
-                        <circle cx="50" cy="50" r="46" fill="#ffffff" stroke="#000" stroke-width="2"/>
-                        <path d="M22,50 Q16,68 34,74 Q50,80 66,74 Q84,68 78,50 Q75,32 50,30 Q25,32 22,50 Z" fill="#ffffff" stroke="#000" stroke-width="2"/>
-                        <path d="M24,34 Q15,40 24,55" fill="none" stroke="#000" stroke-width="1.5"/>
-                        <path d="M76,34 Q85,40 76,55" fill="none" stroke="#000" stroke-width="1.5"/>
-                        <circle cx="42" cy="46" r="2.5" fill="#111827"/>
-                        <circle cx="58" cy="46" r="2.5" fill="#111827"/>
-                        <ellipse cx="50" cy="52" r="5" ry="3" fill="#111827"/>
-                        <path d="M50,55 L50,60 Q47,62 45,60 M50,60 Q53,62 55,60" stroke="#000" stroke-width="1.5" fill="none"/>
-                        <path d="M36,73 Q50,80 64,73" stroke="#dc2626" stroke-width="3" fill="none"/>
-                        <path d="M40,86 Q50,82 60,86 L58,96 L42,96 Z" fill="#111827" stroke="#000" stroke-width="1.5"/>
-                    </svg>
+                <div class="flex items-center space-x-3 mb-3">
+                    <!-- Bond Forger SVG/Image Container with Fallback -->
+                    <div class="relative w-14 h-14 flex-shrink-0">
+                        <!-- 🚀 導入 referrerpolicy="no-referrer" 強制關閉 Referer 阻擋 -->
+                        <img src="https://lh3.googleusercontent.com/d/1w61x7mb2pqgERDJq8n4CCT4UNTgGav-M" 
+                             alt="Bond Forger" 
+                             referrerpolicy="no-referrer"
+                             class="w-14 h-14 object-cover border-2 border-black bg-slate-100 rounded-full shadow-[2px_2px_0px_0px_#000] absolute inset-0 z-10"
+                             id="bond-avatar-img"
+                             onerror="this.style.display='none'; document.getElementById('bond-avatar-svg').style.display='block';">
+                        
+                        <svg id="bond-avatar-svg" class="w-14 h-14 border-2 border-black bg-slate-100 rounded-full flex-shrink-0 absolute inset-0" style="display: none;" viewBox="0 0 100 100">
+                            <circle cx="50" cy="50" r="46" fill="#ffffff" stroke="#000" stroke-width="2"/>
+                            <path d="M22,50 Q16,68 34,74 Q50,80 66,74 Q84,68 78,50 Q75,32 50,30 Q25,32 22,50 Z" fill="#ffffff" stroke="#000" stroke-width="2"/>
+                            <path d="M24,34 Q15,40 24,55" fill="none" stroke="#000" stroke-width="1.5"/>
+                            <path d="M76,34 Q85,40 76,55" fill="none" stroke="#000" stroke-width="1.5"/>
+                            <circle cx="42" cy="46" r="2.5" fill="#111827"/>
+                            <circle cx="58" cy="46" r="2.5" fill="#111827"/>
+                            <ellipse cx="50" cy="52" r="5" ry="3" fill="#111827"/>
+                            <path d="M50,55 L50,60 Q47,62 45,60 M50,60 Q53,62 55,60" stroke="#000" stroke-width="1.5" fill="none"/>
+                            <path d="M36,73 Q50,80 64,73" stroke="#dc2626" stroke-width="3" fill="none"/>
+                            <polygon points="46,72 54,72 50,78" fill="#111827" stroke="#000" stroke-width="1"/>
+                            <polygon points="46,84 54,84 50,78" fill="#111827" stroke="#000" stroke-width="1"/>
+                            <path d="M40,86 Q50,82 60,86 L58,96 L42,96 Z" fill="#111827" stroke="#000" stroke-width="1.5"/>
+                        </svg>
+                    </div>
                     <div>
                         <h4 class="font-black text-lg text-black">彭德・佛傑</h4>
                         <span class="text-xs text-sky-600 font-extrabold bg-sky-50 border border-sky-200 px-1.5 py-0.5 rounded">【預知能力狗】</span>
@@ -337,117 +383,119 @@ button:focus-visible, a:focus-visible {
 <main class="flex-grow max-w-7xl w-full mx-auto px-4 sm:px-6 lg:px-8 py-6 space-y-12">
 
     <!-- ==================== 第 01 幕：微觀碰撞燃燒 ==================== -->
-    <section id="combustion-section" class="scroll-mt-24 manga-box p-6 sm:p-8 bg-white border-4 border-black relative overflow-hidden shadow-[8px_8px_0px_0px_#000]">
-        <!-- 速度線背景飾條 -->
-        <div class="absolute inset-y-0 right-0 w-24 speed-lines pointer-events-none opacity-40"></div>
-        
-        <!-- 統一標準標頭 -->
-        <div class="flex items-center space-x-3 border-b-4 border-black pb-4 mb-6">
-            <span class="px-4 py-1.5 bg-black text-white font-black text-lg sm:text-xl skew-x-[-6deg] border-2 border-black shadow-[3px_3px_0px_0px_#000] flex-shrink-0">第 01 幕</span>
-            <div>
-                <h2 class="text-2xl sm:text-3xl font-black text-black">微觀化學燃燒與大爆炸！</h2>
-                <p class="text-xs sm:text-sm text-slate-600 font-black tracking-widest uppercase font-mono mt-0.5">CH4 / CO2 MOLECULAR ENGAGEMENT</p>
-            </div>
-        </div>
-        
-        <div class="grid grid-cols-1 lg:grid-cols-12 gap-8 items-start">
-            <div class="lg:col-span-5 space-y-6">
-                <p class="text-slate-800 leading-relaxed text-base font-bold">
-                    火力發電的第一步就是<b>「把燃料的化學能轉成熱能」</b>！在極高溫的爐膛內，燃料分子與氧氣分子發生了每秒數億次的劇烈碰撞！
-                </p>
-                
-                <div class="p-5 rounded-2xl border-3 border-black bg-yellow-50 space-y-4 shadow-[4px_4px_0px_0px_rgba(0,0,0,1)]">
-                    <div class="text-sm text-black font-black uppercase tracking-wider flex items-center gap-1.5">
-                        <span>★ 安妮亞的重點抄寫小抄：</span>
-                    </div>
-                    <div class="py-2 text-slate-900 font-mono text-sm overflow-x-auto space-y-1.5 bg-white p-3 border-2 border-black rounded-lg">
-                        <div class="font-bold text-pink-600">① 天然氣 (甲烷 CH4)：</div>
-                        <div class="pl-3">CH₄ + 2O₂ → CO₂ + 2H₂O + 熱量 (890 kJ/mol)</div>
-                        <div class="font-bold text-amber-800 mt-2">② 燃煤發電 (主成分碳 C)：</div>
-                        <div class="pl-3">C + O₂ → CO₂ + 熱量 (394 kJ/mol)</div>
-                    </div>
-                    <p class="text-sm text-slate-800 leading-relaxed font-bold">
-                        安妮亞讀心筆記：天然氣產生的二氧化碳，足足比燃煤<b>少了大約 45%</b>。所以爸爸（黃昏）才說天然氣是減碳作戰的核心橋樑！
-                    </p>
-                </div>
-
-                <!-- 洛伊德的特務指導 -->
-                <div class="p-5 rounded-2xl border-3 border-black bg-emerald-50 text-sm text-slate-800 space-y-2">
-                    <h4 class="font-black text-emerald-800 text-base flex items-center gap-1.5">🕵️‍♂️ 黃昏的特務報告：碳捕集與封存 (CCUS)</h4>
-                    <p class="leading-relaxed font-bold">
-                        光是少排碳還不夠，我們還要把高濃度的 CO<sub>2</sub> 在煙道尾端以「胺類溶劑」吸收、進行加壓液化，埋入地底深層的鹽水層（地質封存），這就是實現煙囪零排放的最後防線。
-                    </p>
+    <section id="combustion-section" class="scroll-mt-24">
+        <div class="manga-box p-6 sm:p-8 bg-white border-4 border-black relative overflow-hidden shadow-[8px_8px_0px_0px_#000]">
+            <!-- 速度線背景飾條 -->
+            <div class="absolute inset-y-0 right-0 w-24 speed-lines pointer-events-none opacity-40"></div>
+            
+            <!-- 統一標準標頭 -->
+            <div class="flex items-center space-x-3 border-b-4 border-black pb-4 mb-6">
+                <span class="px-4 py-1.5 bg-black text-white font-black text-lg sm:text-xl skew-x-[-6deg] border-2 border-black shadow-[3px_3px_0px_0px_#000] flex-shrink-0">第 01 幕</span>
+                <div>
+                    <h2 class="text-2xl sm:text-3xl font-black text-black">微觀化學燃燒與大爆炸！</h2>
+                    <p class="text-xs sm:text-sm text-slate-600 font-black tracking-widest uppercase font-mono mt-0.5">CH4 / CO2 MOLECULAR ENGAGEMENT</p>
                 </div>
             </div>
-
-            <!-- 模擬器區域 -->
-            <div class="lg:col-span-7 manga-box p-5 sm:p-6 bg-amber-50 border-black relative overflow-hidden">
-                <div class="flex flex-col sm:flex-row justify-between items-start sm:items-center pb-4 mb-4 border-b-2 border-black gap-2">
-                    <div>
-                        <span class="px-2.5 py-0.5 text-xs font-black bg-pink-400 text-black border-2 border-black rounded">WAKU WAKU SIMULATOR</span>
-                        <h3 class="text-xl sm:text-2xl font-black text-black mt-1">微觀燃燒分子碰撞模擬爐</h3>
+            
+            <div class="grid grid-cols-1 lg:grid-cols-12 gap-8 items-start">
+                <div class="lg:col-span-5 space-y-6">
+                    <p class="text-slate-800 leading-relaxed text-base font-bold">
+                        火力發電的第一步就是<b>「把燃料的化學能轉成熱能」</b>！在極高溫的爐膛內，燃料分子與氧氣分子發生了每秒數億次的劇烈碰撞！
+                    </p>
+                    
+                    <div class="p-5 rounded-2xl border-3 border-black bg-yellow-50 space-y-4 shadow-[4px_4px_0px_0px_rgba(0,0,0,1)]">
+                        <div class="text-sm text-black font-black uppercase tracking-wider flex items-center gap-1.5">
+                            <span>★ 安妮亞的重點抄寫小抄：</span>
+                        </div>
+                        <div class="py-2 text-slate-900 font-mono text-sm overflow-x-auto space-y-1.5 bg-white p-3 border-2 border-black rounded-lg">
+                            <div class="font-bold text-pink-600">① 天然氣 (甲烷 CH4)：</div>
+                            <div class="pl-3">CH₄ + 2O₂ → CO₂ + 2H₂O + 熱量 (890 kJ/mol)</div>
+                            <div class="font-bold text-amber-800 mt-2">② 燃煤發電 (主成分碳 C)：</div>
+                            <div class="pl-3">C + O₂ → CO₂ + 熱量 (394 kJ/mol)</div>
+                        </div>
+                        <p class="text-sm text-slate-800 leading-relaxed font-bold">
+                            安妮亞讀心筆記：天然氣產生的二氧化碳，足足比燃煤<b>少了大約 45%</b>。所以爸爸（黃昏）才說天然氣是減碳作戰的核心橋樑！
+                        </p>
                     </div>
-                    <!-- 安妮亞表情回饋 -->
-                    <div class="px-3.5 py-1.5 border-2 border-black bg-white rounded-xl flex items-center gap-2 shadow-[2px_2px_0px_0px_#000]">
-                        <span class="text-xs sm:text-sm font-bold text-slate-700">安妮亞：</span>
-                        <span id="anya-status-emoji" class="font-black text-sm sm:text-base text-pink-600">𓁹‿𓁹 (CCS捕獲！)</span>
+
+                    <!-- 洛伊德的特務指導 -->
+                    <div class="p-5 rounded-2xl border-3 border-black bg-emerald-50 text-sm text-slate-800 space-y-2">
+                        <h4 class="font-black text-emerald-800 text-base flex items-center gap-1.5">🕵️‍♂️ 黃昏的特務報告：碳捕集與封存 (CCUS)</h4>
+                        <p class="leading-relaxed font-bold">
+                            光是少排碳還不夠，我們還要把高濃度的 CO<sub>2</sub> 在煙道尾端以「胺類溶劑」吸收、進行加壓液化，埋入地底深層的鹽水層（地質封存），這就是實現煙囪零排放的最後防線。
+                        </p>
                     </div>
                 </div>
 
-                <div class="grid grid-cols-1 md:grid-cols-12 gap-5">
-                    <!-- 左側控制 -->
-                    <div class="md:col-span-5 space-y-4 bg-white p-4 sm:p-5 rounded-2xl border-3 border-black">
+                <!-- 模擬器區域 -->
+                <div class="lg:col-span-7 manga-box p-5 sm:p-6 bg-amber-50 border-black relative overflow-hidden">
+                    <div class="flex flex-col sm:flex-row justify-between items-start sm:items-center pb-4 mb-4 border-b-2 border-black gap-2">
                         <div>
-                            <span class="block text-black font-black mb-2 text-sm">選擇反應燃料種類：</span>
-                            <div class="grid grid-cols-2 gap-2">
-                                <button id="btn-fuel-coal" class="py-2 rounded-xl text-sm font-black border-2 border-black bg-amber-300 text-black shadow-[3px_3px_0px_0px_#000] active:translate-y-[1px]">高熱值煤</button>
-                                <button id="btn-fuel-gas" class="py-2 rounded-xl text-sm font-bold border-2 border-black bg-slate-100 text-slate-600 shadow-[3px_3px_0px_0px_#000] active:translate-y-[1px]">液化天然氣</button>
+                            <span class="px-2.5 py-0.5 text-xs font-black bg-pink-400 text-black border-2 border-black rounded">WAKU WAKU SIMULATOR</span>
+                            <h3 class="text-xl sm:text-2xl font-black text-black mt-1">微觀燃燒分子碰撞模擬爐</h3>
+                        </div>
+                        <!-- 安妮亞表情回饋 -->
+                        <div class="px-3.5 py-1.5 border-2 border-black bg-white rounded-xl flex items-center gap-2 shadow-[2px_2px_0px_0px_#000]">
+                            <span class="text-xs sm:text-sm font-bold text-slate-700">安妮亞：</span>
+                            <span id="anya-status-emoji" class="font-black text-sm sm:text-base text-pink-600">𓁹‿𓁹 (CCS捕獲！)</span>
+                        </div>
+                    </div>
+
+                    <div class="grid grid-cols-1 md:grid-cols-12 gap-5">
+                        <!-- 左側控制 -->
+                        <div class="md:col-span-5 space-y-4 bg-white p-4 sm:p-5 rounded-2xl border-3 border-black">
+                            <div>
+                                <span class="block text-black font-black mb-2 text-sm">選擇反應燃料種類：</span>
+                                <div class="grid grid-cols-2 gap-2">
+                                    <button id="btn-fuel-coal" class="py-2 rounded-xl text-sm font-black border-2 border-black bg-amber-300 text-black shadow-[3px_3px_0px_0px_#000] active:translate-y-[1px]">高熱值煤</button>
+                                    <button id="btn-fuel-gas" class="py-2 rounded-xl text-sm font-bold border-2 border-black bg-slate-100 text-slate-600 shadow-[3px_3px_0px_0px_#000] active:translate-y-[1px]">液化天然氣</button>
+                                </div>
+                            </div>
+
+                            <div>
+                                <label class="block text-black font-black mb-1.5 flex justify-between text-sm">
+                                    <span>胺液碳捕集率 (CCS)：</span>
+                                    <span class="text-emerald-700 font-bold" id="ccs-efficiency-val">50%</span>
+                                </label>
+                                <input id="ccs-efficiency-slider" type="range" min="0" max="100" value="50" class="w-full h-2.5 bg-slate-200 border-2 border-black rounded-lg appearance-none cursor-pointer accent-black">
+                            </div>
+
+                            <div class="pt-3 border-t-2 border-slate-200 space-y-2.5 text-sm font-bold text-slate-700">
+                                <div class="flex justify-between items-center"><span>鍋爐爐膛溫度:</span><span class="font-mono font-black text-pink-600 text-base" id="boiler-temp">1400 °C</span></div>
+                                <div class="flex justify-between items-center"><span>已產出發電功:</span><span class="font-mono font-black text-emerald-700 text-base" id="power-counter">0 MWh</span></div>
+                                <div class="flex justify-between items-center"><span>尾煙碳逃逸率:</span><span class="font-mono font-black text-red-600 text-base" id="emission-rate">50.0 %</span></div>
+                            </div>
+
+                            <div class="pt-3 border-t-2 border-slate-200 space-y-2.5">
+                                <button id="btn-inject-fuel" class="w-full py-4 bg-pink-400 hover:bg-pink-300 text-black font-black rounded-xl transition-all border-3 border-black shadow-[3px_3px_0px_0px_#000] active:translate-y-[1px] text-sm tracking-wider">
+                                    🚀 注入高壓燃料與氧分子！
+                                </button>
+                                <div class="grid grid-cols-2 gap-2">
+                                    <button id="btn-pause-combustion" class="py-2 rounded-xl text-xs sm:text-sm font-black border-2 border-black bg-yellow-300 text-black shadow-[2px_2px_0px_0px_#000] active:translate-y-[1px]">
+                                        ⏸️ 暫停模擬
+                                    </button>
+                                    <button id="btn-clear-molecules" class="w-full py-2 bg-slate-100 hover:bg-slate-200 text-slate-700 font-bold border-2 border-black rounded-xl text-xs sm:text-sm">
+                                        重置爐膛環境
+                                    </button>
+                                </div>
                             </div>
                         </div>
 
-                        <div>
-                            <label class="block text-black font-black mb-1.5 flex justify-between text-sm">
-                                <span>胺液碳捕集率 (CCS)：</span>
-                                <span class="text-emerald-700 font-bold" id="ccs-efficiency-val">50%</span>
-                            </label>
-                            <input id="ccs-efficiency-slider" type="range" min="0" max="100" value="50" class="w-full h-2.5 bg-slate-200 border-2 border-black rounded-lg appearance-none cursor-pointer accent-black">
-                        </div>
-
-                        <div class="pt-3 border-t-2 border-slate-200 space-y-2.5 text-sm font-bold text-slate-700">
-                            <div class="flex justify-between items-center"><span>鍋爐爐膛溫度:</span><span class="font-mono font-black text-pink-600 text-base" id="boiler-temp">1400 °C</span></div>
-                            <div class="flex justify-between items-center"><span>已產出發電功:</span><span class="font-mono font-black text-emerald-700 text-base" id="power-counter">0 MWh</span></div>
-                            <div class="flex justify-between items-center"><span>尾煙碳逃逸率:</span><span class="font-mono font-black text-red-600 text-base" id="emission-rate">50.0 %</span></div>
-                        </div>
-
-                        <div class="pt-3 border-t-2 border-slate-200 space-y-2.5">
-                            <button id="btn-inject-fuel" class="w-full py-4 bg-pink-400 hover:bg-pink-300 text-black font-black rounded-xl transition-all border-3 border-black shadow-[3px_3px_0px_0px_#000] active:translate-y-[1px] text-sm tracking-wider">
-                                🚀 注入高壓燃料與氧分子！
-                            </button>
-                            <div class="grid grid-cols-2 gap-2">
-                                <button id="btn-pause-combustion" class="py-2 rounded-xl text-xs sm:text-sm font-black border-2 border-black bg-yellow-300 text-black shadow-[2px_2px_0px_0px_#000] active:translate-y-[1px]">
-                                    ⏸️ 暫停模擬
-                                </button>
-                                <button id="btn-clear-molecules" class="w-full py-2 bg-slate-100 hover:bg-slate-200 text-slate-700 font-bold border-2 border-black rounded-xl text-xs sm:text-sm">
-                                    重置爐膛環境
-                                </button>
+                        <!-- 右側 Canvas 畫布 -->
+                        <div class="md:col-span-7 relative bg-[#121620] rounded-2xl overflow-hidden border-3 border-black shadow-[4px_4px_0px_0px_rgba(0,0,0,1)]" style="height: 360px;">
+                            <canvas id="combustionCanvas" class="w-full h-full block cursor-pointer"></canvas>
+                            
+                            <!-- 二氧化碳吸收格柵視覺引導 -->
+                            <div id="ccs-absorber-graphic" class="absolute top-0 left-0 right-0 bg-emerald-500/10 border-b-4 border-emerald-400 flex justify-around pointer-events-none transition-all duration-200" style="height: 20%;">
+                                <div class="w-1.5 h-full bg-emerald-400/30"></div>
+                                <div class="w-1.5 h-full bg-emerald-400/30"></div>
+                                <div class="w-1.5 h-full bg-emerald-400/30"></div>
+                                <div class="w-1.5 h-full bg-emerald-400/30"></div>
+                                <div class="w-1.5 h-full bg-emerald-400/30"></div>
                             </div>
-                        </div>
-                    </div>
-
-                    <!-- 右側 Canvas 畫布 -->
-                    <div class="md:col-span-7 relative bg-[#121620] rounded-2xl overflow-hidden border-3 border-black shadow-[4px_4px_0px_0px_rgba(0,0,0,1)]" style="height: 360px;">
-                        <canvas id="combustionCanvas" class="w-full h-full block cursor-pointer"></canvas>
-                        
-                        <!-- 二氧化碳吸收格柵視覺引導 -->
-                        <div id="ccs-absorber-graphic" class="absolute top-0 left-0 right-0 bg-emerald-500/10 border-b-4 border-emerald-400 flex justify-around pointer-events-none transition-all duration-200" style="height: 20%;">
-                            <div class="w-1.5 h-full bg-emerald-400/30"></div>
-                            <div class="w-1.5 h-full bg-emerald-400/30"></div>
-                            <div class="w-1.5 h-full bg-emerald-400/30"></div>
-                            <div class="w-1.5 h-full bg-emerald-400/30"></div>
-                            <div class="w-1.5 h-full bg-emerald-400/30"></div>
-                        </div>
-                        <div class="absolute bottom-3 left-3 bg-black/80 px-3 py-1.5 text-xs text-white font-mono rounded-lg">
-                            分子數: <span id="hud-molecules" class="text-pink-400 font-bold">0</span> | MEA 吸附區 ↑
+                            <div class="absolute bottom-3 left-3 bg-black/80 px-3 py-1.5 text-xs text-white font-mono rounded-lg">
+                                分子數: <span id="hud-molecules" class="text-pink-400 font-bold">0</span> | MEA 吸附區 ↑
+                            </div>
                         </div>
                     </div>
                 </div>
@@ -456,157 +504,159 @@ button:focus-visible, a:focus-visible {
     </section>
 
     <!-- ==================== 第 02 幕：五重尾氣洗滌 ==================== -->
-    <section id="barrier-section" class="scroll-mt-24 manga-box p-6 sm:p-8 bg-white border-4 border-black relative overflow-hidden shadow-[8px_8px_0px_0px_#000]">
-        
-        <!-- 統一標準標頭 -->
-        <div class="flex items-center space-x-3 border-b-4 border-black pb-4 mb-6">
-            <span class="px-4 py-1.5 bg-black text-white font-black text-lg sm:text-xl skew-x-[-6deg] border-2 border-black shadow-[3px_3px_0px_0px_#000] flex-shrink-0">第 02 幕</span>
-            <div>
-                <h2 class="text-2xl sm:text-3xl font-black text-black">尾氣無情抹除：火力發電超低排放五重關卡</h2>
-                <p class="text-xs sm:text-sm text-slate-600 font-black tracking-widest uppercase font-mono mt-0.5">FIVE-STAGE FLUE GAS CLEANING SYSTEM</p>
+    <section id="barrier-section" class="scroll-mt-24">
+        <div class="manga-box p-6 sm:p-8 bg-white border-4 border-black relative overflow-hidden shadow-[8px_8px_0px_0px_#000]">
+            <!-- 統一標準標頭 -->
+            <div class="flex items-center space-x-3 border-b-4 border-black pb-4 mb-6">
+                <span class="px-4 py-1.5 bg-black text-white font-black text-lg sm:text-xl skew-x-[-6deg] border-2 border-black shadow-[3px_3px_0px_0px_#000] flex-shrink-0">第 02 幕</span>
+                <div>
+                    <h2 class="text-2xl sm:text-3xl font-black text-black">尾氣無情抹除：火力發電超低排放五重關卡</h2>
+                    <p class="text-xs sm:text-sm text-slate-600 font-black tracking-widest uppercase font-mono mt-0.5">FIVE-STAGE FLUE GAS CLEANING SYSTEM</p>
+                </div>
             </div>
-        </div>
 
-        <!-- 漫畫引導語 -->
-        <div class="flex flex-col sm:flex-row items-center gap-3 bg-rose-50 border-3 border-black rounded-xl p-4 mb-6 shadow-[3px_3px_0px_0px_#000]">
-            <div class="px-3 py-1.5 bg-rose-600 text-white font-black text-xs uppercase border-2 border-black rotate-[-1deg] shadow-[2px_2px_0px_0px_#000] flex-shrink-0">
-                約兒的除塵美學
+            <!-- 漫畫引導語 -->
+            <div class="flex flex-col sm:flex-row items-center gap-3 bg-rose-50 border-3 border-black rounded-xl p-4 mb-6 shadow-[3px_3px_0px_0px_#000]">
+                <div class="px-3 py-1.5 bg-rose-600 text-white font-black text-xs uppercase border-2 border-black rotate-[-1deg] shadow-[2px_2px_0px_0px_#000] flex-shrink-0">
+                    約兒的除塵美學
+                </div>
+                <p class="text-slate-800 text-sm sm:text-base font-bold">「要溫柔而徹底地，把所有有害顆粒與酸性氣體通通抹殺淨化喔！」</p>
             </div>
-            <p class="text-slate-800 text-sm sm:text-base font-bold">「要溫柔而徹底地，把所有有害顆粒與酸性氣體通通抹殺淨化喔！」</p>
-        </div>
 
-        <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-5 gap-5 items-stretch">
-            <!-- Barrier 1 -->
-            <div class="manga-box manga-box-hover p-5 border-black relative bg-slate-50 flex flex-col justify-between">
-                <div class="text-4xl font-black text-slate-200 absolute top-2 right-2 font-mono">01</div>
-                <div>
-                    <h3 class="text-base sm:text-lg font-black text-black mb-3 border-b-2 border-black pb-1.5">① Low-NOx 燃燒</h3>
-                    <p class="text-xs sm:text-sm text-slate-800 leading-relaxed font-bold">
-                        在鍋爐源頭利用「分級送風與燃料分級」，控制燃燒區域的局部氧氣濃度與火焰最高溫度，從根本上阻止大氣中的氮氣在高溫下被氧化為劇毒的<b>氮氧化物 (NO<sub>x</sub>)</b>。
-                    </p>
+            <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-5 gap-5 items-stretch">
+                <!-- Barrier 1 -->
+                <div class="manga-box manga-box-hover p-5 border-black relative bg-slate-50 flex flex-col justify-between">
+                    <div class="text-4xl font-black text-slate-200 absolute top-2 right-2 font-mono">01</div>
+                    <div>
+                        <h3 class="text-base sm:text-lg font-black text-black mb-3 border-b-2 border-black pb-1.5">① Low-NOx 燃燒</h3>
+                        <p class="text-xs sm:text-sm text-slate-800 leading-relaxed font-bold">
+                            在鍋爐源頭利用「分級送風與燃料分級」，控制燃燒區域的局部氧氣濃度與火焰最高溫度，從根本上阻止大氣中的氮氣在高溫下被氧化為劇毒的<b>氮氧化物 (NO<sub>x</sub>)</b>。
+                        </p>
+                    </div>
                 </div>
-            </div>
-            <!-- Barrier 2 -->
-            <div class="manga-box manga-box-hover p-5 border-black relative bg-slate-50 flex flex-col justify-between">
-                <div class="text-4xl font-black text-slate-200 absolute top-2 right-2 font-mono">02</div>
-                <div>
-                    <h3 class="text-base sm:text-lg font-black text-black mb-3 border-b-2 border-black pb-1.5">② SCR 觸媒脫硝</h3>
-                    <p class="text-xs sm:text-sm text-slate-800 leading-relaxed font-bold">
-                        在煙道中注入氨水 (NH<sub>3</sub>)，利用二氧化鈦與釩等貴重金屬催化板，將排出的有害 NO<sub>x</sub> 迅速化解、還原為對人體大氣完全無害的<b>氮氣與水蒸氣</b>！
-                    </p>
+                <!-- Barrier 2 -->
+                <div class="manga-box manga-box-hover p-5 border-black relative bg-slate-50 flex flex-col justify-between">
+                    <div class="text-4xl font-black text-slate-200 absolute top-2 right-2 font-mono">02</div>
+                    <div>
+                        <h3 class="text-base sm:text-lg font-black text-black mb-3 border-b-2 border-black pb-1.5">② SCR 觸媒脫硝</h3>
+                        <p class="text-xs sm:text-sm text-slate-800 leading-relaxed font-bold">
+                            在煙道中注入氨水 (NH<sub>3</sub>)，利用二氧化鈦與釩等貴重金屬催化板，將排出的有害 NO<sub>x</sub> 迅速化解、還原為對人體大氣完全無害的<b>氮氣與水蒸氣</b>！
+                        </p>
+                    </div>
                 </div>
-            </div>
-            <!-- Barrier 3 -->
-            <div class="manga-box manga-box-hover p-5 border-black relative bg-slate-50 flex flex-col justify-between">
-                <div class="text-4xl font-black text-slate-200 absolute top-2 right-2 font-mono">03</div>
-                <div>
-                    <h3 class="text-base sm:text-lg font-black text-black mb-3 border-b-2 border-black pb-1.5">③ EP 靜電集塵</h3>
-                    <p class="text-xs sm:text-sm text-slate-800 leading-relaxed font-bold">
-                        釋放數萬伏特的直流高壓電，讓漫天飛舞的微塵飛灰微粒帶上負電，隨即被帶正電的集塵極板牢牢吸住，集塵率高達 <b>99.9%</b>，杜絕落塵！
-                    </p>
+                <!-- Barrier 3 -->
+                <div class="manga-box manga-box-hover p-5 border-black relative bg-slate-50 flex flex-col justify-between">
+                    <div class="text-4xl font-black text-slate-200 absolute top-2 right-2 font-mono">03</div>
+                    <div>
+                        <h3 class="text-base sm:text-lg font-black text-black mb-3 border-b-2 border-black pb-1.5">③ EP 靜電集塵</h3>
+                        <p class="text-xs sm:text-sm text-slate-800 leading-relaxed font-bold">
+                            釋放數萬伏特的直流高壓電，讓漫天飛舞的微塵飛灰微粒帶上負電，隨即被帶正電的集塵極板牢牢吸住，集塵率高達 <b>99.9%</b>，杜絕落塵！
+                        </p>
+                    </div>
                 </div>
-            </div>
-            <!-- Barrier 4 -->
-            <div class="manga-box manga-box-hover p-5 border-black relative bg-slate-50 flex flex-col justify-between">
-                <div class="text-4xl font-black text-slate-200 absolute top-2 right-2 font-mono">04</div>
-                <div>
-                    <h3 class="text-base sm:text-lg font-black text-black mb-3 border-b-2 border-black pb-1.5">④ FGD 排煙脫硫</h3>
-                    <p class="text-xs sm:text-sm text-slate-800 leading-relaxed font-bold">
-                        把酸性的二氧化硫（SO<sub>2</sub>）引進巨大的噴淋洗滌塔，用鹼性的石灰石泥漿高壓逆流噴淋進行中和，最後將其固化轉化成有用的建築副產品<b>副產石膏</b>。
-                    </p>
+                <!-- Barrier 4 -->
+                <div class="manga-box manga-box-hover p-5 border-black relative bg-slate-50 flex flex-col justify-between">
+                    <div class="text-4xl font-black text-slate-200 absolute top-2 right-2 font-mono">04</div>
+                    <div>
+                        <h3 class="text-base sm:text-lg font-black text-black mb-3 border-b-2 border-black pb-1.5">④ FGD 排煙脫硫</h3>
+                        <p class="text-xs sm:text-sm text-slate-800 leading-relaxed font-bold">
+                            把酸性的二氧化硫（SO<sub>2</sub>）引進巨大的噴淋洗滌塔，用鹼性的石灰石泥漿高壓逆流噴淋進行中和，最後將其固化轉化成有用的建築副產品<b>副產石膏</b>。
+                        </p>
+                    </div>
                 </div>
-            </div>
-            <!-- Barrier 5 -->
-            <div class="manga-box manga-box-hover p-5 border-black relative bg-slate-50 flex flex-col justify-between">
-                <div class="text-4xl font-black text-slate-200 absolute top-2 right-2 font-mono">05</div>
-                <div>
-                    <h3 class="text-base sm:text-lg font-black text-black mb-3 border-b-2 border-black pb-1.5">⑤ CCUS 碳捕集</h3>
-                    <p class="text-xs sm:text-sm text-slate-800 leading-relaxed font-bold">
-                        將最終尾氣導通進胺液化學反應塔，高度化學吸附二氧化碳，經高熱再生脫附後進行加壓液化，注入地底深部封存，完成火力發電綠色零碳化的究極拼圖！
-                    </p>
+                <!-- Barrier 5 -->
+                <div class="manga-box manga-box-hover p-5 border-black relative bg-slate-50 flex flex-col justify-between">
+                    <div class="text-4xl font-black text-slate-200 absolute top-2 right-2 font-mono">05</div>
+                    <div>
+                        <h3 class="text-base sm:text-lg font-black text-black mb-3 border-b-2 border-black pb-1.5">⑤ CCUS 碳捕集</h3>
+                        <p class="text-xs sm:text-sm text-slate-800 leading-relaxed font-bold">
+                            將最終尾氣導通進胺液化學反應塔，高度化學吸附二氧化碳，經高熱再生脫附後進行加壓液化，注入地底深部封存，完成火力發電綠色零碳化的究極拼圖！
+                        </p>
+                    </div>
                 </div>
             </div>
         </div>
     </section>
 
     <!-- ==================== 第 03 幕：雙重熱力系統 ==================== -->
-    <section id="thermo-section" class="scroll-mt-24 manga-box p-6 sm:p-8 bg-white border-4 border-black relative overflow-hidden shadow-[8px_8px_0px_0px_#000]">
-        
-        <!-- 統一標準標頭 -->
-        <div class="flex items-center space-x-3 border-b-4 border-black pb-4 mb-6">
-            <span class="px-4 py-1.5 bg-black text-white font-black text-lg sm:text-xl skew-x-[-6deg] border-2 border-black shadow-[3px_3px_0px_0px_#000] flex-shrink-0">第 03 幕</span>
-            <div>
-                <h2 class="text-2xl sm:text-3xl font-black text-black">雙重熱力工藝：發電廠實體結構藍圖</h2>
-                <p class="text-xs sm:text-sm text-slate-600 font-black tracking-widest uppercase font-mono mt-0.5">DUAL THERMODYNAMIC CYCLE BLUEPRINT</p>
-            </div>
-        </div>
-
-        <p class="text-slate-800 text-sm sm:text-base font-bold mb-6">點選切換熱力循環！將滑鼠懸停於管線、反應箱或標籤上，即可觀看對應組件之特務遙測情報與發電運轉邏輯：</p>
-
-        <!-- 漫畫式工整頁籤 -->
-        <div class="flex border-4 border-black rounded-xl overflow-hidden font-black text-sm sm:text-base mb-6 shadow-[3px_3px_0px_0px_#000]">
-            <button id="tab-usc" class="flex-1 py-3 text-center bg-yellow-300 text-black border-r-4 border-black flex justify-center items-center space-x-2">
-                <span>⚡ 超超臨界燃煤 (USC) 發電系統</span>
-            </button>
-            <button id="tab-ngcc" class="flex-1 py-3 text-center bg-white text-slate-500 hover:text-black flex justify-center items-center space-x-2">
-                <span>🌀 天然氣複循環 (NGCC) 發電系統</span>
-            </button>
-        </div>
-
-        <div class="grid grid-cols-1 lg:grid-cols-12 gap-6">
-            <!-- 左側熱力流體動態圖 -->
-            <div class="lg:col-span-8 bg-[#0b1a2a] rounded-2xl overflow-hidden border-3 border-black p-2 relative shadow-[4px_4px_0px_0px_#000]">
-                <div class="absolute top-3 left-3 z-10 bg-black/90 border-2 border-yellow-300 px-3.5 py-1.5 rounded-lg text-xs sm:text-sm flex items-center space-x-2">
-                    <span class="w-3 h-3 rounded-full bg-yellow-300 animate-ping"></span>
-                    <span class="font-black text-yellow-300 font-mono tracking-wider animate-pulse" id="thermo-visualizer-title">USC 超超臨界動態工藝藍圖</span>
+    <section id="thermo-section" class="scroll-mt-24">
+        <div class="manga-box p-6 sm:p-8 bg-white border-4 border-black relative overflow-hidden shadow-[8px_8px_0px_0px_#000]">
+            <!-- 統一標準標頭 -->
+            <div class="flex items-center space-x-3 border-b-4 border-black pb-4 mb-6">
+                <span class="px-4 py-1.5 bg-black text-white font-black text-lg sm:text-xl skew-x-[-6deg] border-2 border-black shadow-[3px_3px_0px_0px_#000] flex-shrink-0">第 03 幕</span>
+                <div>
+                    <h2 class="text-2xl sm:text-3xl font-black text-black">雙重熱力工藝：發電廠實體結構藍圖</h2>
+                    <p class="text-xs sm:text-sm text-slate-600 font-black tracking-widest uppercase font-mono mt-0.5">DUAL THERMODYNAMIC CYCLE BLUEPRINT</p>
                 </div>
-                <!-- 畫布 -->
-                <canvas id="thermoCanvas" class="w-full block bg-[#0b1a2a]" style="min-height: 540px;"></canvas>
             </div>
 
-            <!-- 右側特務解密看板 -->
-            <div class="lg:col-span-4 flex flex-col justify-between space-y-4">
-                <div class="bg-amber-50 border-3 border-black rounded-2xl p-5 space-y-3.5 relative overflow-hidden shadow-[3px_3px_0px_0px_rgba(0,0,0,1)]">
-                    <!-- 對話框形式 -->
-                    <div class="flex items-center space-x-2 border-b-2 border-black pb-2.5">
-                        <span class="w-3.5 h-3.5 rounded-full bg-black" id="info-node-status"></span>
-                        <h4 class="text-base font-black text-black uppercase tracking-wider" id="info-node-name">滑鼠懸停組件探索</h4>
+            <p class="text-slate-800 text-sm sm:text-base font-bold mb-6">點選切換熱力循環！將滑鼠懸停於管線、反應箱或標籤上，即可觀看對應組件之特務遙測情報與發電運轉邏輯：</p>
+
+            <!-- 漫畫式工整頁籤 -->
+            <div class="flex border-4 border-black rounded-xl overflow-hidden font-black text-sm sm:text-base mb-6 shadow-[3px_3px_0px_0px_#000]">
+                <button id="tab-usc" class="flex-1 py-3 text-center bg-yellow-300 text-black border-r-4 border-black flex justify-center items-center space-x-2">
+                    <span>⚡ 超超臨界燃煤 (USC) 發電系統</span>
+                </button>
+                <button id="tab-ngcc" class="flex-1 py-3 text-center bg-white text-slate-500 hover:text-black flex justify-center items-center space-x-2">
+                    <span>🌀 天然氣複循環 (NGCC) 發電系統</span>
+                </button>
+            </div>
+
+            <div class="grid grid-cols-1 lg:grid-cols-12 gap-6">
+                <!-- 左側熱力流體動態圖 -->
+                <div class="lg:col-span-8 bg-[#0b1a2a] rounded-2xl overflow-hidden border-3 border-black p-2 relative shadow-[4px_4px_0px_0px_#000]">
+                    <div class="absolute top-3 left-3 z-10 bg-black/90 border-2 border-yellow-300 px-3.5 py-1.5 rounded-lg text-xs sm:text-sm flex items-center space-x-2">
+                        <span class="w-3 h-3 rounded-full bg-yellow-300 animate-ping"></span>
+                        <span class="font-black text-yellow-300 font-mono tracking-wider animate-pulse" id="thermo-visualizer-title">USC 超超臨界動態工藝藍圖</span>
                     </div>
-                    <p class="text-[15px] text-slate-900 leading-relaxed min-h-[160px] font-bold" id="info-node-desc">
-                        請在左側流程圖上移動滑鼠，觸碰任何管道、汽機、發電機或手繪標籤。我會在此為您解說該節點的運作機制、與傳統發電廠能效之差異。
-                    </p>
+                    <!-- 畫布 -->
+                    <canvas id="thermoCanvas" class="w-full block bg-[#0b1a2a]" style="min-height: 540px;"></canvas>
                 </div>
 
-                <div class="space-y-3 flex-grow">
-                    <!-- USC 簡介 -->
-                    <div id="thermo-info-usc" class="p-5 border-3 border-black bg-white rounded-2xl space-y-2.5 shadow-[3px_3px_0px_0px_rgba(0,0,0,1)]">
-                        <span class="font-black text-pink-600 uppercase font-mono text-xs sm:text-sm tracking-widest block">USC TECHNOLOGY OVERVIEW</span>
-                        <p class="text-sm sm:text-[15px] text-slate-800 leading-relaxed font-bold">
-                            <b>超超臨界 (Ultra-Supercritical)：</b> 指主蒸汽壓力高達 28 MPa 以上、溫度在 580 °C 以上的狀態。在這種超臨界狀態下，水會瞬間直接汽化而不產生沸騰氣泡，使熱轉換效率逼近 45% 的物理極極限！
+                <!-- 右側特務解密看板 -->
+                <div class="lg:col-span-4 flex flex-col justify-between space-y-4">
+                    <div class="bg-amber-50 border-3 border-black rounded-2xl p-5 space-y-3.5 relative overflow-hidden shadow-[3px_3px_0px_0px_rgba(0,0,0,1)]">
+                        <!-- 對話框形式 -->
+                        <div class="flex items-center space-x-2 border-b-2 border-black pb-2.5">
+                            <span class="w-3.5 h-3.5 rounded-full bg-black" id="info-node-status"></span>
+                            <h4 class="text-base font-black text-black uppercase tracking-wider" id="info-node-name">滑鼠懸停組件探索</h4>
+                        </div>
+                        <p class="text-[15px] text-slate-900 leading-relaxed min-h-[160px] font-bold" id="info-node-desc">
+                            請在左側流程圖上移動滑鼠，觸碰任何管道、汽機、發電機或手繪標籤。我會在此為您解說該節點的運作機制、與傳統發電廠能效之差異。
                         </p>
                     </div>
-                    <!-- NGCC 簡介 -->
-                    <div id="thermo-info-ngcc" class="p-5 border-3 border-black bg-white rounded-2xl space-y-2.5 shadow-[3px_3px_0px_0px_rgba(0,0,0,1)] hidden">
-                        <span class="font-black text-emerald-700 uppercase font-mono text-xs sm:text-sm tracking-widest block">NGCC TECHNOLOGY OVERVIEW</span>
-                        <p class="text-sm sm:text-[15px] text-slate-800 leading-relaxed font-bold">
-                            <b>天然氣複循環 (NGCC)：</b> 將「氣渦輪發電（布雷頓循環）」與「蒸汽發電（朗肯循環）」串聯。先燃燒天然氣驅動高溫氣機，再用其 600°C 尾氣熱量二次燒水產生蒸汽發電，總熱效率一舉突破 60%！
-                        </p>
-                    </div>
-                </div>
 
-                <!-- 遙測數據 -->
-                <div class="bg-black text-white p-5 rounded-2xl border-3 border-black space-y-3 shadow-[4px_4px_0px_0px_rgba(0,0,0,1)]">
-                    <div class="flex justify-between items-center text-xs uppercase font-mono text-slate-400">
-                        <span>OPERATIONAL TELEMETRY LOG</span>
-                        <span class="text-yellow-300 font-bold">即時遙測</span>
+                    <div class="space-y-3 flex-grow">
+                        <!-- USC 簡介 -->
+                        <div id="thermo-info-usc" class="p-5 border-3 border-black bg-white rounded-2xl space-y-2.5 shadow-[3px_3px_0px_0px_rgba(0,0,0,1)]">
+                            <span class="font-black text-pink-600 uppercase font-mono text-xs sm:text-sm tracking-widest block">USC TECHNOLOGY OVERVIEW</span>
+                            <p class="text-sm sm:text-[15px] text-slate-800 leading-relaxed font-bold">
+                                <b>超超臨界 (Ultra-Supercritical)：</b> 指主蒸汽壓力高達 28 MPa 以上、溫度在 580 °C 以上 the 狀態。在這種超臨界狀態下，水會瞬間直接汽化而不產生沸騰氣泡，使熱轉換效率逼近 45% 的物理極極限！
+                            </p>
+                        </div>
+                        <!-- NGCC 簡介 -->
+                        <div id="thermo-info-ngcc" class="p-5 border-3 border-black bg-white rounded-2xl space-y-2.5 shadow-[3px_3px_0px_0px_rgba(0,0,0,1)] hidden">
+                            <span class="font-black text-emerald-700 uppercase font-mono text-xs sm:text-sm tracking-widest block">NGCC TECHNOLOGY OVERVIEW</span>
+                            <p class="text-sm sm:text-[15px] text-slate-800 leading-relaxed font-bold">
+                                <b>天然氣複循環 (NGCC)：</b> 將「氣渦輪發電（布雷頓循環）」與「蒸汽發電（朗肯循環）」串聯。先燃燒天然氣驅動高溫氣機，再用其 600°C 尾氣熱量二次燒水產生蒸汽發電，總熱效率一舉突破 60%！
+                            </p>
+                        </div>
                     </div>
-                    <div class="grid grid-cols-3 gap-2 text-center">
-                        <div class="p-2 bg-slate-900 border border-slate-700 rounded-lg"><span class="text-[10px] sm:text-xs text-slate-400 block font-medium">蒸氣壓力</span><span class="font-black text-yellow-300 text-sm sm:text-base font-mono" id="stat-pressure">~28.5 MPa</span></div>
-                        <div class="p-2 bg-slate-900 border border-slate-700 rounded-lg"><span class="text-[10px] sm:text-xs text-slate-400 block font-medium">主汽溫度</span><span class="font-black text-yellow-300 text-sm sm:text-base font-mono" id="stat-temp">~600 °C</span></div>
-                        <div class="p-2 bg-slate-900 border border-slate-700 rounded-lg"><span class="text-[10px] sm:text-xs text-slate-400 block font-medium">熱能效</span><span class="font-black text-yellow-300 text-sm sm:text-base font-mono" id="stat-eff">~44.5 %</span></div>
-                    </div>
-                    <div class="relative h-11 bg-slate-950 rounded-lg overflow-hidden border border-slate-800">
-                        <canvas id="telemetryCanvas" class="w-full h-full block"></canvas>
+
+                    <!-- 遙測數據 -->
+                    <div class="bg-black text-white p-5 rounded-2xl border-3 border-black space-y-3 shadow-[4px_4px_0px_0px_rgba(0,0,0,1)]">
+                        <div class="flex justify-between items-center text-xs uppercase font-mono text-slate-400">
+                            <span>OPERATIONAL TELEMETRY LOG</span>
+                            <span class="text-yellow-300 font-bold">即時遙測</span>
+                        </div>
+                        <div class="grid grid-cols-3 gap-2 text-center">
+                            <div class="p-2 bg-slate-900 border border-slate-700 rounded-lg"><span class="text-[10px] sm:text-xs text-slate-400 block font-medium">蒸氣壓力</span><span class="font-black text-yellow-300 text-sm sm:text-base font-mono" id="stat-pressure">~28.5 MPa</span></div>
+                            <div class="p-2 bg-slate-900 border border-slate-700 rounded-lg"><span class="text-[10px] sm:text-xs text-slate-400 block font-medium">主汽溫度</span><span class="font-black text-yellow-300 text-sm sm:text-base font-mono" id="stat-temp">~600 °C</span></div>
+                            <div class="p-2 bg-slate-900 border border-slate-700 rounded-lg"><span class="text-[10px] sm:text-xs text-slate-400 block font-medium">熱能效</span><span class="font-black text-yellow-300 text-sm sm:text-base font-mono" id="stat-eff">~44.5 %</span></div>
+                        </div>
+                        <div class="relative h-11 bg-slate-950 rounded-lg overflow-hidden border border-slate-800">
+                            <canvas id="telemetryCanvas" class="w-full h-full block"></canvas>
+                        </div>
                     </div>
                 </div>
             </div>
@@ -614,178 +664,184 @@ button:focus-visible, a:focus-visible {
     </section>
 
     <!-- ==================== 第 04 幕：八大電廠 GIS 雷達 ==================== -->
-    <section id="taiwan-section" class="scroll-mt-24 manga-box p-6 sm:p-8 bg-white border-black relative shadow-[8px_8px_0px_0px_#000]">
-        <div class="absolute inset-y-0 left-0 w-16 speed-lines pointer-events-none opacity-20"></div>
+    <section id="taiwan-section" class="scroll-mt-24">
+        <div class="manga-box p-6 sm:p-8 bg-white border-black relative shadow-[8px_8px_0px_0px_#000]">
+            <div class="absolute inset-y-0 left-0 w-16 speed-lines pointer-events-none opacity-20"></div>
 
-        <!-- 統一標準標頭 (修正原先誤植的第 02 幕標籤為正確的第 04 幕) -->
-        <div class="flex items-center space-x-3 border-b-4 border-black pb-4 mb-6">
-            <span class="px-4 py-1.5 bg-black text-white font-black text-lg sm:text-xl skew-x-[-6deg] border-2 border-black shadow-[3px_3px_0px_0px_#000] flex-shrink-0">第 04 幕</span>
-            <div>
-                <h2 class="text-2xl sm:text-3xl font-black text-black">台灣八大主力火力發電廠部署雷達</h2>
-                <p class="text-xs sm:text-sm text-slate-600 font-black tracking-widest uppercase font-mono mt-0.5">TAIWAN GIS RADAR MONITORING GRID</p>
-            </div>
-        </div>
-
-        <p class="text-slate-800 text-sm sm:text-base font-bold mb-6">點擊地圖上的雷達信號標或右側快速卡，查閱發電廠的轉型、空污防治與混氫、混氨綠能戰略：</p>
-
-        <div class="grid grid-cols-1 lg:grid-cols-12 gap-6 items-stretch">
-            <!-- Left Column GIS Map -->
-            <div class="lg:col-span-5 bg-amber-50 border-3 border-black rounded-2xl p-4 sm:p-5 flex flex-col justify-between shadow-[4px_4px_0px_0px_#000]">
-                <div class="flex justify-between items-center mb-3">
-                    <span class="px-3 py-1 bg-black text-yellow-300 text-xs sm:text-sm rounded-lg font-black tracking-wider font-mono">GRID TRACKING</span>
-                    <span class="text-xs sm:text-sm text-slate-850 font-bold">TAIWAN GEOGRAPHIC GIS</span>
-                </div>
-
-                <div class="relative rounded-2xl overflow-hidden border-3 border-black shadow-inner my-2" style="height: 440px;">
-                    <div class="absolute top-3 left-3 z-[1000] flex flex-col space-y-1.5">
-                        <button id="btn-zoom-in" class="w-9 h-9 bg-white hover:bg-slate-100 text-black font-black text-xl rounded-xl border-2 border-black shadow-[3px_3px_0px_0px_#000] flex items-center justify-center">+</button>
-                        <button id="btn-zoom-out" class="w-9 h-9 bg-white hover:bg-slate-100 text-black font-black text-xl rounded-xl border-2 border-black shadow-[3px_3px_0px_0px_#000] flex items-center justify-center">-</button>
-                    </div>
-                    <div id="taiwanMap" class="w-full h-full"></div>
-                </div>
-
-                <!-- 電廠快速熱鍵 -->
-                <div class="grid grid-cols-4 gap-2 pt-3">
-                    <button id="map-btn-taichung" class="py-2.5 rounded-lg bg-slate-100 hover:bg-slate-200 text-xs sm:text-sm font-black border-2 border-black">台中</button>
-                    <button id="map-btn-hsinta" class="py-2.5 rounded-lg bg-slate-100 hover:bg-slate-200 text-xs sm:text-sm font-black border-2 border-black">興達</button>
-                    <button id="map-btn-tatan" class="py-2.5 rounded-lg bg-slate-100 hover:bg-slate-200 text-xs sm:text-sm font-black border-2 border-black">大潭</button>
-                    <button id="map-btn-talin" class="py-2.5 rounded-lg bg-slate-100 hover:bg-slate-200 text-xs sm:text-sm font-black border-2 border-black">大林</button>
-                    <button id="map-btn-linkou" class="py-2.5 rounded-lg bg-slate-100 hover:bg-slate-200 text-xs sm:text-sm font-black border-2 border-black">林口</button>
-                    <button id="map-btn-tunghsiao" class="py-2.5 rounded-lg bg-slate-100 hover:bg-slate-200 text-xs sm:text-sm font-black border-2 border-black">通霄</button>
-                    <button id="map-btn-hsiehho" class="py-2.5 rounded-lg bg-slate-100 hover:bg-slate-200 text-xs sm:text-sm font-black border-2 border-black">協和</button>
-                    <button id="map-btn-mailiao" class="py-2.5 rounded-lg bg-slate-100 hover:bg-slate-200 text-xs sm:text-sm font-black border-2 border-black">麥寮</button>
+            <!-- 統一標準標頭 -->
+            <div class="flex items-center space-x-3 border-b-4 border-black pb-4 mb-6">
+                <span class="px-4 py-1.5 bg-black text-white font-black text-lg sm:text-xl skew-x-[-6deg] border-2 border-black shadow-[3px_3px_0px_0px_#000] flex-shrink-0">第 04 幕</span>
+                <div>
+                    <h2 class="text-2xl sm:text-3xl font-black text-black">台灣八大主力火力發電廠部署雷達</h2>
+                    <p class="text-xs sm:text-sm text-slate-600 font-black tracking-widest uppercase font-mono mt-0.5">TAIWAN GIS RADAR MONITORING GRID</p>
                 </div>
             </div>
 
-            <!-- Right Column Info Panels -->
-            <div class="lg:col-span-7 manga-box p-6 sm:p-7 bg-white border-black flex flex-col justify-between">
-                <div class="space-y-4">
-                    <div class="flex flex-wrap justify-between items-start gap-2 pb-3.5 border-b-3 border-black">
-                        <div>
-                            <span id="plant-loc-label" class="text-xs sm:text-sm text-slate-500 font-extrabold block">偵監目標定位中...</span>
-                            <h3 id="plant-title-display" class="text-2xl sm:text-3xl font-black text-black mt-1">電廠載入中</h3>
-                        </div>
-                        <span id="plant-status-badge" class="px-3.5 py-1.5 border-3 border-black text-xs sm:text-sm font-black rounded-xl">狀態</span>
+            <p class="text-slate-800 text-sm sm:text-base font-bold mb-6">點擊地圖上的雷達信號標或右側快速卡，查閱發電廠的轉型、空污防治與混氫、混氨綠能戰略：</p>
+
+            <div class="grid grid-cols-1 lg:grid-cols-12 gap-6 items-stretch">
+                <!-- Left Column GIS Map -->
+                <div class="lg:col-span-5 bg-amber-50 border-3 border-black rounded-2xl p-4 sm:p-5 flex flex-col justify-between shadow-[4px_4px_0px_0px_#000]">
+                    <div class="flex justify-between items-center mb-3">
+                        <span class="px-3 py-1 bg-black text-yellow-300 text-xs sm:text-sm rounded-lg font-black tracking-wider font-mono">GRID TRACKING</span>
+                        <span class="text-xs sm:text-sm text-slate-850 font-bold">TAIWAN GEOGRAPHIC GIS</span>
                     </div>
 
-                    <!-- 基礎參數 -->
-                    <div class="grid grid-cols-3 gap-3 text-sm font-bold bg-slate-50 p-4 rounded-xl border-2 border-black shadow-[2px_2px_0px_0px_#000]">
-                        <div><span class="text-slate-500 block text-xs mb-1">機組型式</span><span id="stat-val-reactor" class="text-black font-black">亞臨界 / 超臨界發電</span></div>
-                        <div><span class="text-slate-500 block text-xs mb-1">主燃料類型</span><span id="stat-val-containment" class="text-black font-black">煙煤與次煙煤</span></div>
-                        <div><span class="text-slate-500 block text-xs mb-1">裝置總容量</span><span id="stat-val-power" class="text-black font-black">-- 兆瓦</span></div>
+                    <div class="relative rounded-2xl overflow-hidden border-3 border-black shadow-inner my-2" style="height: 440px;">
+                        <div class="absolute top-3 left-3 z-[1000] flex flex-col space-y-1.5">
+                            <button id="btn-zoom-in" class="w-9 h-9 bg-white hover:bg-slate-100 text-black font-black text-xl rounded-xl border-2 border-black shadow-[3px_3px_0px_0px_#000] flex items-center justify-center">+</button>
+                            <button id="btn-zoom-out" class="w-9 h-9 bg-white hover:bg-slate-100 text-black font-black text-xl rounded-xl border-2 border-black shadow-[3px_3px_0px_0px_#000] flex items-center justify-center">-</button>
+                        </div>
+                        <div id="taiwanMap" class="w-full h-full"></div>
                     </div>
 
-                    <div class="space-y-4 text-sm sm:text-base leading-relaxed text-slate-900">
-                        <p id="plant-history-desc" class="font-bold">載入歷史資訊與電網貢獻...</p>
-                        
-                        <!-- 警示/轉型焦點區 -->
-                        <div class="p-4 sm:p-5 bg-rose-50 border-2 border-black rounded-2xl space-y-2 shadow-[2px_2px_0px_0px_#000]">
-                            <span id="plant-warn-title" class="font-black text-rose-700 block text-sm flex items-center gap-1.5">⚠️ 轉型衝突焦點</span>
-                            <p id="plant-warn-desc" class="text-slate-800 font-bold leading-relaxed">正在獲取本區域轉型策略與空污對抗情報...</p>
-                        </div>
+                    <!-- 電廠快速熱鍵 -->
+                    <div class="grid grid-cols-4 gap-2 pt-3">
+                        <button id="map-btn-taichung" class="py-2.5 rounded-lg bg-slate-100 hover:bg-slate-200 text-xs sm:text-sm font-black border-2 border-black">台中</button>
+                        <button id="map-btn-hsinta" class="py-2.5 rounded-lg bg-slate-100 hover:bg-slate-200 text-xs sm:text-sm font-black border-2 border-black">興達</button>
+                        <button id="map-btn-tatan" class="py-2.5 rounded-lg bg-slate-100 hover:bg-slate-200 text-xs sm:text-sm font-black border-2 border-black">大潭</button>
+                        <button id="map-btn-talin" class="py-2.5 rounded-lg bg-slate-100 hover:bg-slate-200 text-xs sm:text-sm font-black border-2 border-black">大林</button>
+                        <button id="map-btn-linkou" class="py-2.5 rounded-lg bg-slate-100 hover:bg-slate-200 text-xs sm:text-sm font-black border-2 border-black">林口</button>
+                        <button id="map-btn-tunghsiao" class="py-2.5 rounded-lg bg-slate-100 hover:bg-slate-200 text-xs sm:text-sm font-black border-2 border-black">通霄</button>
+                        <button id="map-btn-hsiehho" class="py-2.5 rounded-lg bg-slate-100 hover:bg-slate-200 text-xs sm:text-sm font-black border-2 border-black">協和</button>
+                        <button id="map-btn-mailiao" class="py-2.5 rounded-lg bg-slate-100 hover:bg-slate-200 text-xs sm:text-sm font-black border-2 border-black">麥寮</button>
                     </div>
                 </div>
 
-                <!-- 下方統計圖 (調整文字對比度高於4.5:1，以利無障礙辨識) -->
-                <div id="plant-analytic-section" class="mt-4 pt-4 border-t-2 border-slate-200">
-                    <span class="text-xs sm:text-sm text-slate-800 font-black block uppercase mb-2">★ 該廠運轉效益診斷圖：</span>
-                    <div id="plant-analytic-chart-container" class="bg-slate-50 rounded-xl p-4 border-2 border-black min-h-[70px] flex items-center"></div>
+                <!-- Right Column Info Panels -->
+                <div class="lg:col-span-7 manga-box p-6 sm:p-7 bg-white border-black flex flex-col justify-between">
+                    <div class="space-y-4">
+                        <div class="flex flex-wrap justify-between items-start gap-2 pb-3.5 border-b-3 border-black">
+                            <div>
+                                <span id="plant-loc-label" class="text-xs sm:text-sm text-slate-500 font-extrabold block">偵監目標定位中...</span>
+                                <h3 id="plant-title-display" class="text-2xl sm:text-3xl font-black text-black mt-1">電廠載入中</h3>
+                            </div>
+                            <span id="plant-status-badge" class="px-3.5 py-1.5 border-3 border-black text-xs sm:text-sm font-black rounded-xl">狀態</span>
+                        </div>
+
+                        <!-- 基礎參數 -->
+                        <div class="grid grid-cols-3 gap-3 text-sm font-bold bg-slate-50 p-4 rounded-xl border-2 border-black shadow-[2px_2px_0px_0px_#000]">
+                            <div><span class="text-slate-500 block text-xs mb-1">機組型式</span><span id="stat-val-reactor" class="text-black font-black">亞臨界 / 超臨界發電</span></div>
+                            <div><span class="text-slate-500 block text-xs mb-1">主燃料類型</span><span id="stat-val-containment" class="text-black font-black">煙煤與次煙煤</span></div>
+                            <div><span class="text-slate-500 block text-xs mb-1">裝置總容量</span><span id="stat-val-power" class="text-black font-black">-- 兆瓦</span></div>
+                        </div>
+
+                        <div class="space-y-4 text-sm sm:text-base leading-relaxed text-slate-900">
+                            <p id="plant-history-desc" class="font-bold">載入歷史資訊與電網貢獻...</p>
+                            
+                            <!-- 警示/轉型焦點區 -->
+                            <div class="p-4 sm:p-5 bg-rose-50 border-2 border-black rounded-2xl space-y-2 shadow-[2px_2px_0px_0px_#000]">
+                                <span id="plant-warn-title" class="font-black text-rose-700 block text-sm flex items-center gap-1.5">⚠️ 轉型衝突焦點</span>
+                                <p id="plant-warn-desc" class="text-slate-800 font-bold leading-relaxed">正在獲取本區域轉型策略與空污對抗情報...</p>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- 下方統計圖 -->
+                    <div id="plant-analytic-section" class="mt-4 pt-4 border-t-2 border-slate-200">
+                        <span class="text-xs sm:text-sm text-slate-800 font-black block uppercase mb-2">★ 該廠運轉效益診斷圖：</span>
+                        <div id="plant-analytic-chart-container" class="bg-slate-50 rounded-xl p-4 border-2 border-black min-h-[70px] flex items-center"></div>
+                    </div>
                 </div>
             </div>
         </div>
     </section>
 
     <!-- ==================== 第 05 幕：彭德氫能未來 ==================== -->
-    <section id="future-section" class="scroll-mt-24 manga-box p-6 sm:p-8 bg-white border-4 border-black relative overflow-hidden shadow-[8px_8px_0px_0px_#000]">
-        
-        <!-- 統一標準標頭 -->
-        <div class="flex items-center space-x-3 border-b-4 border-black pb-4 mb-6">
-            <span class="px-4 py-1.5 bg-black text-white font-black text-lg sm:text-xl skew-x-[-6deg] border-2 border-black shadow-[3px_3px_0px_0px_#000] flex-shrink-0">第 05 幕</span>
-            <div>
-                <h2 class="text-2xl sm:text-3xl font-black text-black">未來無碳電力：氫氣與氨氣混燒測試</h2>
-                <p class="text-xs sm:text-sm text-slate-600 font-black tracking-widest uppercase font-mono mt-0.5">FUTURE HYDROGEN & AMMONIA ZERO-EMISSION LAB</p>
-            </div>
-        </div>
-
-        <!-- 漫畫引導語 -->
-        <div class="flex flex-col sm:flex-row items-center gap-3 bg-pink-50 border-3 border-black rounded-xl p-4 mb-6 shadow-[3px_3px_0px_0px_#000]">
-            <div class="px-3 py-1.5 bg-pink-500 text-black font-black text-xs uppercase border-2 border-black rotate-[1deg] shadow-[2px_2px_0px_0px_#000] flex-shrink-0">
-                彭德的未來視
-            </div>
-            <p class="text-slate-800 text-sm sm:text-base font-bold">「波夫！預見了不含二氧化碳、完全綠色無黑煙的福爾摩沙電網未來！」</p>
-        </div>
-
-        <!-- 頁籤選單 -->
-        <div class="flex flex-col sm:flex-row border-4 border-black rounded-xl overflow-hidden font-black text-sm mb-6 shadow-[3px_3px_0px_0px_#000]">
-            <button id="future-tab-hydrogen" class="flex-1 py-3 text-center bg-yellow-300 text-black border-b-2 sm:border-b-0 sm:border-r-4 border-black flex justify-center items-center space-x-2">
-                <span>🧪 ① 燃氣機組混燒氫氣 (H2)</span>
-            </button>
-            <button id="future-tab-ammonia" class="flex-1 py-3 text-center bg-white text-slate-500 hover:text-black border-b-2 sm:border-b-0 sm:border-r-4 border-black flex justify-center items-center space-x-2">
-                <span>🌾 ② 燃煤機組混燒氨氣 (NH3)</span>
-            </button>
-            <button id="future-tab-ccs-adv" class="flex-1 py-3 text-center bg-white text-slate-500 hover:text-black flex justify-center items-center space-x-2">
-                <span>🏢 ③ 先進胺法碳捕捉</span>
-            </button>
-        </div>
-
-        <div class="p-0 grid grid-cols-1 lg:grid-cols-12 gap-6">
-            <!-- Left Column Future Canvas -->
-            <div class="lg:col-span-7 bg-[#050e18] rounded-2xl overflow-hidden border-3 border-black p-2 relative flex flex-col justify-between shadow-[4px_4px_0px_0px_#000]">
-                <div class="absolute top-3 left-3 z-10 bg-black/90 border-2 border-pink-400 px-3.5 py-1.5 rounded-lg text-xs sm:text-sm flex items-center space-x-2">
-                    <span class="w-3 h-3 rounded-full bg-pink-400 animate-ping"></span>
-                    <span class="font-black text-pink-400 font-mono tracking-widest" id="future-visualizer-title">混氫氣渦輪轉軸高速運行</span>
-                </div>
-                
-                <canvas id="futureCanvas" class="w-full flex-grow block bg-[#050e18] rounded-lg" style="height: 300px;"></canvas>
-                
-                <!-- Quick Interactions -->
-                <div class="mt-3 p-4 bg-black rounded-xl border border-slate-800 flex flex-col sm:flex-row justify-between items-center gap-3">
-                    <div class="text-xs sm:text-sm text-slate-300 font-bold">
-                        運行參數：<span id="future-hud-stats" class="text-yellow-300 font-mono font-black">氫氣混燒比: 20% | CO2 排放減幅: 7%</span>
-                    </div>
-                    <div class="flex space-x-2.5 relative z-50">
-                        <button id="future-btn-action" class="px-4 py-2 bg-pink-400 hover:bg-pink-300 text-black font-black rounded-lg border-2 border-black text-xs sm:text-sm transition-colors shadow-[2px_2px_0px_0px_#000] active:translate-y-[1px]">
-                            提升混燒比至50%！
-                        </button>
-                        <button id="future-btn-reset" class="px-3 py-2 bg-slate-800 hover:bg-slate-700 text-white font-bold rounded-lg border-2 border-slate-600 text-xs sm:text-sm transition-colors active:translate-y-[1px]">
-                            回歸標準
-                        </button>
-                    </div>
+    <section id="future-section" class="scroll-mt-24">
+        <div class="manga-box p-6 sm:p-8 bg-white border-4 border-black relative overflow-hidden shadow-[8px_8px_0px_0px_#000]">
+            <!-- 速度線背景飾條 -->
+            <div class="absolute inset-y-0 right-0 w-24 speed-lines pointer-events-none opacity-40"></div>
+            
+            <!-- 統一標準標頭 -->
+            <div class="flex items-center space-x-3 border-b-4 border-black pb-4 mb-6">
+                <span class="px-4 py-1.5 bg-black text-white font-black text-lg sm:text-xl skew-x-[-6deg] border-2 border-black shadow-[3px_3px_0px_0px_#000] flex-shrink-0">第 05 幕</span>
+                <div>
+                    <h2 class="text-2xl sm:text-3xl font-black text-black">未來無碳電力：氫氣與氨氣混燒測試</h2>
+                    <p class="text-xs sm:text-sm text-slate-600 font-black tracking-widest uppercase font-mono mt-0.5">FUTURE HYDROGEN & AMMONIA ZERO-EMISSION LAB</p>
                 </div>
             </div>
 
-            <!-- Right Column Info Panels -->
-            <div class="lg:col-span-5 flex flex-col justify-between space-y-4">
-                <div class="space-y-3.5">
-                    <div id="future-info-hydrogen" class="p-5 border-3 border-black bg-yellow-50 rounded-2xl space-y-3 shadow-[3px_3px_0px_0px_rgba(0,0,0,1)]">
-                        <span class="inline-flex px-2.5 py-1 text-xs font-black bg-pink-400 text-black border border-black rounded">H2 COMBUSTION SYSTEM</span>
-                        <h3 class="text-lg sm:text-xl font-black text-black">氣渦輪機組 混燒/專燒氫氣 🚀</h3>
-                        <p class="text-sm text-slate-800 leading-relaxed font-bold">
-                            氫氣燃燒只會產生<b>無害的水蒸氣 (H<sub>2</sub>O)</b>！不過因為氫氣燃燒速度快了甲烷5倍，稍有不慎容易發生「回火」與局部超溫。目前黃昏與科學家們研發了專用的多噴嘴 DLN 燃燒器，可以安全進行混燒，踏向全氫氣零碳發電之路。
-                        </p>
+            <!-- 漫畫引導語 -->
+            <div class="flex flex-col sm:flex-row items-center gap-3 bg-pink-50 border-3 border-black rounded-xl p-4 mb-6 shadow-[3px_3px_0px_0px_#000]">
+                <div class="px-3 py-1.5 bg-pink-500 text-black font-black text-xs uppercase border-2 border-black rotate-[1deg] shadow-[2px_2px_0px_0px_#000] flex-shrink-0">
+                    彭德的未來視
+                </div>
+                <p class="text-slate-800 text-sm sm:text-base font-bold">「波夫！預見了不含二氧化碳、完全綠色無黑煙的福爾摩沙電網未來！」</p>
+            </div>
+
+            <!-- 頁籤選單 -->
+            <div class="flex flex-col sm:flex-row border-4 border-black rounded-xl overflow-hidden font-black text-sm mb-6 shadow-[3px_3px_0px_0px_#000]">
+                <button id="future-tab-hydrogen" class="flex-1 py-3 text-center bg-yellow-300 text-black border-b-2 sm:border-b-0 sm:border-r-4 border-black flex justify-center items-center space-x-2">
+                    <span>🧪 ① 燃氣機組混燒氫氣 (H2)</span>
+                </button>
+                <button id="future-tab-ammonia" class="flex-1 py-3 text-center bg-white text-slate-500 hover:text-black border-b-2 sm:border-b-0 sm:border-r-4 border-black flex justify-center items-center space-x-2">
+                    <span>🌾 ② 燃煤機組混燒氨氣 (NH3)</span>
+                </button>
+                <button id="future-tab-ccs-adv" class="flex-1 py-3 text-center bg-white text-slate-500 hover:text-black flex justify-center items-center space-x-2">
+                    <span>🏢 ③ 先進胺法碳捕捉</span>
+                </button>
+            </div>
+
+            <div class="p-0 grid grid-cols-1 lg:grid-cols-12 gap-6">
+                <!-- Left Column Future Canvas -->
+                <div class="lg:col-span-7 bg-[#050e18] rounded-2xl overflow-hidden border-3 border-black p-2 relative flex flex-col justify-between shadow-[4px_4px_0px_0px_#000]">
+                    <div class="absolute top-3 left-3 z-10 bg-black/90 border-2 border-pink-400 px-3.5 py-1.5 rounded-lg text-xs sm:text-sm flex items-center space-x-2">
+                        <span class="w-3 h-3 rounded-full bg-pink-400 animate-ping"></span>
+                        <span class="font-black text-pink-400 font-mono tracking-widest" id="future-visualizer-title">混氫氣渦輪轉軸高速運行</span>
                     </div>
-                    <div id="future-info-ammonia" class="p-5 border-3 border-black bg-purple-50 rounded-2xl space-y-3 shadow-[3px_3px_0px_0px_rgba(0,0,0,1)] hidden">
-                        <span class="inline-flex px-2.5 py-1 text-xs font-black bg-purple-500 text-white border border-black rounded">NH3 AMMONIA CO-FIRING</span>
-                        <h3 class="text-lg sm:text-xl font-black text-black">燃煤汽力發電機組 混燒氨氣 🌾</h3>
-                        <p class="text-sm text-slate-800 leading-relaxed font-bold">
-                            由於液態氨（NH<sub>3</sub>）分子中不含碳原子，比超低溫液態氫（-253°C）更容易在大氣環境下加壓液化儲存運送。直接將氨氣注入傳統燃煤鍋爐混燒，是老舊火力廠最省經費的減煤轉型綠能手段。
-                        </p>
-                    </div>
-                    <div id="future-info-ccs-adv" class="p-5 border-3 border-black bg-emerald-50 rounded-2xl space-y-3 shadow-[3px_3px_0px_0px_rgba(0,0,0,1)] hidden">
-                        <span class="inline-flex px-2.5 py-1 text-xs font-black bg-emerald-500 text-white border border-black rounded">ADVANCED HEAT INTEGRATION</span>
-                        <h3 class="text-lg sm:text-xl font-black text-black">先進胺法化學吸收熱整合 🏢</h3>
-                        <p class="text-sm text-slate-800 leading-relaxed font-bold">
-                            傳統碳捕捉非常消耗蒸汽熱能。黃昏特務室與台電規劃將發電廠汽機排出的超低壓蒸汽直接輸送給碳捕捉再生塔，進行高度熱整合，大幅度降低額外能耗！
-                        </p>
+                    
+                    <canvas id="futureCanvas" class="w-full flex-grow block bg-[#050e18] rounded-lg" style="height: 300px;"></canvas>
+                    
+                    <!-- Quick Interactions -->
+                    <div class="mt-3 p-4 bg-black rounded-xl border border-slate-800 flex flex-col sm:flex-row justify-between items-center gap-3">
+                        <div class="text-xs sm:text-sm text-slate-300 font-bold">
+                            運行參數：<span id="future-hud-stats" class="text-yellow-300 font-mono font-black">氫氣混燒比: 20% | CO2 排放減幅: 7%</span>
+                        </div>
+                        <div class="flex space-x-2.5 relative z-50">
+                            <button id="future-btn-action" class="px-4 py-2 bg-pink-400 hover:bg-pink-300 text-black font-black rounded-lg border-2 border-black text-xs sm:text-sm transition-colors shadow-[2px_2px_0px_0px_#000] active:translate-y-[1px]">
+                                提升混燒比至50%！
+                            </button>
+                            <button id="future-btn-reset" class="px-3 py-2 bg-slate-800 hover:bg-slate-700 text-white font-bold rounded-lg border-2 border-slate-600 text-xs sm:text-sm transition-colors active:translate-y-[1px]">
+                                回歸標準
+                            </button>
+                        </div>
                     </div>
                 </div>
 
-                <!-- Telemetries -->
-                <div class="p-5 bg-slate-900 text-white border-3 border-black rounded-2xl space-y-3 text-sm shadow-[4px_4px_0px_0px_rgba(0,0,0,1)]">
-                    <div class="flex justify-between items-center"><span class="text-xs text-slate-400 font-bold uppercase">FUTURE LAB SIMULATOR STATUS</span><span id="future-telemetry-pill" class="text-pink-400 font-black animate-pulse">氫氣注入正常</span></div>
-                    <div class="grid grid-cols-2 gap-4">
-                        <div class="p-3 bg-slate-950 rounded-xl border border-slate-800"><span id="lbl-fut-telemetry-1" class="text-xs text-slate-400 block font-bold mb-1">燃氣噴嘴溫度</span><span id="val-fut-telemetry-1" class="font-black text-yellow-300 font-mono text-base">~1430 °C</span></div>
-                        <div class="p-3 bg-slate-950 rounded-xl border border-slate-800"><span id="lbl-fut-telemetry-2" class="text-xs text-slate-400 block font-bold mb-1">反應安全度</span><span id="val-fut-telemetry-2" class="font-black text-emerald-400 font-mono text-base">運轉穩定</span></div>
+                <!-- Right Column Info Panels -->
+                <div class="lg:col-span-5 flex flex-col justify-between space-y-4">
+                    <div class="space-y-3.5">
+                        <div id="future-info-hydrogen" class="p-5 border-3 border-black bg-yellow-50 rounded-2xl space-y-3 shadow-[3px_3px_0px_0px_rgba(0,0,0,1)]">
+                            <span class="inline-flex px-2.5 py-1 text-xs font-black bg-pink-400 text-black border border-black rounded">H2 COMBUSTION SYSTEM</span>
+                            <h3 class="text-lg sm:text-xl font-black text-black">氣渦輪機組 混燒/專燒氫氣 🚀</h3>
+                            <p class="text-sm text-slate-800 leading-relaxed font-bold">
+                                氫氣燃燒只會產生<b>無害的水蒸氣 (H<sub>2</sub>O)</b>！不過因為氫氣燃燒速度快了甲烷5倍，稍有不慎容易發生「回火」與局部超溫。目前黃昏與科學家們研發了專用的多噴嘴 DLN 燃燒器，可以安全進行混燒，踏向全氫氣零碳發電之路。
+                            </p>
+                        </div>
+                        <div id="future-info-ammonia" class="p-5 border-3 border-black bg-purple-50 rounded-2xl space-y-3 shadow-[3px_3px_0px_0px_rgba(0,0,0,1)] hidden">
+                            <span class="inline-flex px-2.5 py-1 text-xs font-black bg-purple-500 text-white border border-black rounded">NH3 AMMONIA CO-FIRING</span>
+                            <h3 class="text-lg sm:text-xl font-black text-black">燃煤機組 混燒氨氣 🌾</h3>
+                            <p class="text-sm text-slate-800 leading-relaxed font-bold">
+                                由於液態氨（NH<sub>3</sub>）分子中不含碳原子，比超低溫液態氫（-253°C）更容易在大氣環境下加壓液化儲存運送。直接將氨氣注入傳統燃煤鍋爐混燒，是老舊火力廠最省經費的減煤轉型綠能手段。
+                            </p>
+                        </div>
+                        <div id="future-info-ccs-adv" class="p-5 border-3 border-black bg-emerald-50 rounded-2xl space-y-3 shadow-[3px_3px_0px_0px_rgba(0,0,0,1)] hidden">
+                            <span class="inline-flex px-2.5 py-1 text-xs font-black bg-emerald-500 text-white border border-black rounded">ADVANCED HEAT INTEGRATION</span>
+                            <h3 class="text-lg sm:text-xl font-black text-black">先進胺法化學吸收熱整合 🏢</h3>
+                            <p class="text-sm text-slate-800 leading-relaxed font-bold">
+                                傳統碳捕捉非常消耗蒸汽熱能。黃昏特務室與台電規劃將發電廠汽機排出的超低壓蒸汽直接輸送給碳捕捉再生塔，進行高度熱整合，大幅度降低額外能耗！
+                            </p>
+                        </div>
+                    </div>
+
+                    <!-- Telemetries -->
+                    <div class="p-5 bg-slate-900 text-white border-3 border-black rounded-2xl space-y-3 text-sm shadow-[4px_4px_0px_0px_rgba(0,0,0,1)]">
+                        <div class="flex justify-between items-center"><span class="text-xs text-slate-400 font-bold uppercase">FUTURE LAB SIMULATOR STATUS</span><span id="future-telemetry-pill" class="text-pink-400 font-black animate-pulse">氫氣注入正常</span></div>
+                        <div class="grid grid-cols-2 gap-4">
+                            <div class="p-3 bg-slate-950 rounded-xl border border-slate-800"><span id="lbl-fut-telemetry-1" class="text-xs text-slate-400 block font-bold mb-1">燃氣噴嘴溫度</span><span id="val-fut-telemetry-1" class="font-black text-yellow-300 font-mono text-base">~1430 °C</span></div>
+                            <div class="p-3 bg-slate-950 rounded-xl border border-slate-800"><span id="lbl-fut-telemetry-2" class="text-xs text-slate-400 block font-bold mb-1">反應安全度</span><span id="val-fut-telemetry-2" class="font-black text-emerald-400 font-mono text-base">運轉穩定</span></div>
+                        </div>
                     </div>
                 </div>
             </div>
@@ -793,113 +849,114 @@ button:focus-visible, a:focus-visible {
     </section>
 
     <!-- ==================== 第 06 幕：燃煤vs燃氣終極評比 ==================== -->
-    <section id="eval-section" class="scroll-mt-24 manga-box p-6 sm:p-8 bg-white border-4 border-black relative overflow-hidden shadow-[8px_8px_0px_0px_#000]">
-        
-        <!-- 統一標準標頭 -->
-        <div class="flex items-center space-x-3 border-b-4 border-black pb-4 mb-6">
-            <span class="px-4 py-1.5 bg-black text-white font-black text-lg sm:text-xl skew-x-[-6deg] border-2 border-black shadow-[3px_3px_0px_0px_#000] flex-shrink-0">第 06 幕</span>
-            <div>
-                <h2 class="text-2xl sm:text-3xl font-black text-black">國家級大對決：燃煤 vs 燃氣 戰力大評比</h2>
-                <p class="text-xs sm:text-sm text-slate-600 font-black tracking-widest uppercase font-mono mt-0.5">COAL VS GAS STRATEGIC BATTLE REPORT</p>
-            </div>
-        </div>
-
-        <!-- 漫畫引導語 -->
-        <div class="flex flex-col sm:flex-row items-center gap-3 bg-yellow-50 border-3 border-black rounded-xl p-4 mb-6 shadow-[3px_3px_0px_0px_#000]">
-            <div class="px-3 py-1.5 bg-yellow-400 text-black font-black text-xs uppercase border-2 border-black rotate-[-1deg] shadow-[2px_2px_0px_0px_#000] flex-shrink-0">
-                特務戰略評比
-            </div>
-            <p class="text-slate-800 text-sm sm:text-base font-bold">守護台灣基載用電與防範地緣政治斷氣危機的兩難棋局。</p>
-        </div>
-
-        <div class="grid grid-cols-1 lg:grid-cols-12 gap-8 items-stretch">
-            <!-- Left Side: Coal Power (燃煤發電) -->
-            <div class="lg:col-span-5 bg-stone-50 border-3 border-black rounded-2xl p-5 shadow-[4px_4px_0px_0px_#000] flex flex-col justify-between">
+    <section id="eval-section" class="scroll-mt-24">
+        <div class="manga-box p-6 sm:p-8 bg-white border-4 border-black relative overflow-hidden shadow-[8px_8px_0px_0px_#000]">
+            <!-- 統一標準標頭 -->
+            <div class="flex items-center space-x-3 border-b-4 border-black pb-4 mb-6">
+                <span class="px-4 py-1.5 bg-black text-white font-black text-lg sm:text-xl skew-x-[-6deg] border-2 border-black shadow-[3px_3px_0px_0px_#000] flex-shrink-0">第 06 幕</span>
                 <div>
-                    <div class="flex items-center justify-between border-b-3 border-black pb-3 mb-4">
-                        <span class="px-3 py-1 bg-amber-300 border-2 border-black font-black text-sm">基載重裝兵</span>
-                        <h3 class="text-xl sm:text-2xl font-black text-black">⚡ 燃煤發電 (Coal Power)</h3>
-                    </div>
-                    
-                    <div class="space-y-4">
-                        <!-- 優點 -->
-                        <div class="p-4 sm:p-5 bg-emerald-50 border-2 border-black rounded-2xl shadow-inner">
-                            <span class="font-black text-emerald-800 text-sm sm:text-base block mb-2">👍 戰略優點（高防禦/低成本）</span>
-                            <ul class="list-disc list-inside text-sm text-slate-900 font-bold space-y-2 leading-relaxed">
-                                <li><strong>安全存量期極長</strong>：依政府規定，燃煤火力電廠應儲存至少 <span class="text-pink-600 font-black text-base">30-40 天</span> 的平均使用量！具備極高國防防禦性，不畏運輸斷鏈。</li>
-                                <li><strong>發電成本低廉</strong>：燃料取得渠道廣泛，價格相對平穩。</li>
-                                <li><strong>料源多國化</strong>：自印尼、澳洲等多國進口，不依賴單一海上航線。</li>
-                            </ul>
+                    <h2 class="text-2xl sm:text-3xl font-black text-black">國家級大對決：燃煤 vs 燃氣 戰力大評比</h2>
+                    <p class="text-xs sm:text-sm text-slate-600 font-black tracking-widest uppercase font-mono mt-0.5">COAL VS GAS STRATEGIC BATTLE REPORT</p>
+                </div>
+            </div>
+
+            <!-- 漫畫引導語 -->
+            <div class="flex flex-col sm:flex-row items-center gap-3 bg-yellow-50 border-3 border-black rounded-xl p-4 mb-6 shadow-[3px_3px_0px_0px_#000]">
+                <div class="px-3 py-1.5 bg-yellow-400 text-black font-black text-xs uppercase border-2 border-black rotate-[-1deg] shadow-[2px_2px_0px_0px_#000] flex-shrink-0">
+                    特務戰略評比
+                </div>
+                <p class="text-slate-800 text-sm sm:text-base font-bold">守護台灣基載用電與防範地緣政治斷氣危機的兩難棋局。</p>
+            </div>
+
+            <div class="grid grid-cols-1 lg:grid-cols-12 gap-8 items-stretch">
+                <!-- Left Side: Coal Power (燃煤發電) -->
+                <div class="lg:col-span-5 bg-stone-50 border-3 border-black rounded-2xl p-5 shadow-[4px_4px_0px_0px_#000] flex flex-col justify-between">
+                    <div>
+                        <div class="flex items-center justify-between border-b-3 border-black pb-3 mb-4">
+                            <span class="px-3 py-1 bg-amber-300 border-2 border-black font-black text-sm">基載重裝兵</span>
+                            <h3 class="text-xl sm:text-2xl font-black text-black">⚡ 燃煤發電 (Coal Power)</h3>
                         </div>
                         
-                        <!-- 缺點 -->
-                        <div class="p-4 sm:p-5 bg-rose-50 border-2 border-black rounded-2xl shadow-inner">
-                            <span class="font-black text-rose-800 text-sm sm:text-base block mb-2">👎 環保與效能缺點（高污染/熱效低）</span>
-                            <ul class="list-disc list-inside text-sm text-slate-900 font-bold space-y-2 leading-relaxed">
-                                <li><strong>熱轉換效率低</strong>：常規燃煤熱效僅約 35%~38%，即便引進最先進的「超超臨界 (USC)」發電，極限熱能轉換效率也僅能達到 <span class="text-red-600 font-black">43%~45%</span>。</li>
-                                <li><strong>空氣污染壓力大</strong>：排放懸浮微粒 (PM2.5)、硫氧化物 (SOx)、氮氧化物 (NOx)，容易增加居民健康風險與社會爭議。</li>
-                                <li><strong>溫室氣體排碳之首</strong>：每度電二氧化碳排放強度高（0.8~0.9 kg），嚴重阻礙全球淨零排放路徑。</li>
-                                <li><strong>固體殘留與重金屬</strong>：產生大量煤灰與底渣，且排放物含極微量地質殘留重金屬。</li>
-                            </ul>
+                        <div class="space-y-4">
+                            <!-- 優點 -->
+                            <div class="p-4 sm:p-5 bg-emerald-50 border-2 border-black rounded-2xl shadow-inner">
+                                <span class="font-black text-emerald-800 text-sm sm:text-base block mb-2">👍 戰略優點（高防禦/低成本）</span>
+                                <ul class="list-disc list-inside text-sm text-slate-900 font-bold space-y-2 leading-relaxed">
+                                    <li><strong>安全存量期極長</strong>：依政府規定，燃煤火力電廠應儲存至少 <span class="text-pink-600 font-black text-base">30-40 天</span> 的平均使用量！具備極高國防防禦性，不畏運輸斷鏈。</li>
+                                    <li><strong>發電成本低廉</strong>：燃料取得渠道廣泛，價格相對平穩。</li>
+                                    <li><strong>料源多國化</strong>：自印尼、澳洲等多國進口，不依賴單一海上航線。</li>
+                                </ul>
+                            </div>
+                            
+                            <!-- 缺點 -->
+                            <div class="p-4 sm:p-5 bg-rose-50 border-2 border-black rounded-2xl shadow-inner">
+                                <span class="font-black text-rose-800 text-sm sm:text-base block mb-2">👎 環保與效能缺點（高污染/熱效低）</span>
+                                <ul class="list-disc list-inside text-sm text-slate-900 font-bold space-y-2 leading-relaxed">
+                                    <li><strong>熱轉換效率低</strong>：常規燃煤熱效僅約 35%~38%，即便引進最先進的「超超臨界 (USC)」發電，極限熱能轉換效率也僅能達到 <span class="text-red-600 font-black">43%~45%</span>。</li>
+                                    <li><strong>空氣污染壓力大</strong>：排放懸浮微粒 (PM2.5)、硫氧化物 (SOx)、氮氧化物 (NOx)，容易增加居民健康風險與社會爭議。</li>
+                                    <li><strong>溫室氣體排碳之首</strong>：每度電二氧化碳排放強度高（0.8~0.9 kg），嚴重阻礙全球淨零排放路徑。</li>
+                                    <li><strong>固體殘留與重金屬</strong>：產生大量煤灰與底渣，且排放物含極微量地質殘留重金屬。</li>
+                                </ul>
+                            </div>
                         </div>
-                    </div>
-                </div>
-                
-                <div class="mt-6 pt-4 border-t border-stone-300 font-mono text-xs sm:text-sm text-stone-600 font-bold">
-                    [ 戰略定位 ]：守護電網安全底線的重型護盾，然而熱效率偏低且對環境與空污極度不友善。
-                </div>
-            </div>
-
-            <!-- Middle Column: SpYxFamily Family Meeting Comic Strip -->
-            <div class="lg:col-span-2 flex flex-col justify-center items-center py-6 lg:py-0">
-                <div class="manga-box bg-yellow-100 border-black p-5 text-center max-w-sm rotate-[-2deg] shadow-[4px_4px_0px_0px_#000]">
-                    <span class="text-xs font-black tracking-widest text-pink-600 uppercase block mb-1">CONFIDENTIAL TALK</span>
-                    <h4 class="font-black text-lg text-black mb-2">佛傑特務家族<br>「能源家庭會議」</h4>
-                    <p class="text-xs sm:text-sm text-slate-800 leading-relaxed font-bold mt-2 text-left space-y-1.5">
-                        黃昏：「從國防看，燃煤可撐 40 天，但燃氣複循環熱效率超過 60% 極為優秀，可惜存量僅二週是軟肋。」<br>
-                        約兒：「燃煤不僅熱效率差，排放的黑煙與 PM2.5 還特別難掃除，真討厭呢！」<br>
-                        安妮亞：「安妮亞(𓁹‿𓁹)不想要空污黑煙，只要 waku waku 發電效能！」<br>
-                        彭德：「波夫！(混氫才是發電極致)」
-                    </p>
-                </div>
-                <div class="h-12 w-0.5 bg-black border-l-2 border-black my-4 hidden lg:block"></div>
-                <div class="w-10 h-10 rounded-full bg-red-600 text-white flex items-center justify-center font-black border-3 border-black shadow-[3px_3px_0px_0px_rgba(0,0,0,1)] text-sm">VS</div>
-            </div>
-
-            <!-- Right Side: Gas Power (燃氣發電) -->
-            <div class="lg:col-span-5 bg-stone-100 border-3 border-black rounded-2xl p-5 shadow-[4px_4px_0px_0px_#000] flex flex-col justify-between">
-                <div>
-                    <div class="flex items-center justify-between border-b-3 border-black pb-3 mb-4">
-                        <span class="px-3 py-1 bg-sky-300 border-2 border-black font-black text-sm">開路先鋒</span>
-                        <h3 class="text-xl sm:text-2xl font-black text-black">🌀 燃氣發電 (Gas Power)</h3>
                     </div>
                     
-                    <div class="space-y-4">
-                        <!-- 優點 -->
-                        <div class="p-4 sm:p-5 bg-emerald-50 border-2 border-black rounded-2xl shadow-inner">
-                            <span class="font-black text-emerald-800 text-sm sm:text-base block mb-2">👍 環保與高能效優點（低排碳/極高熱效）</span>
-                            <ul class="list-disc list-inside text-sm text-slate-900 font-bold space-y-2 leading-relaxed">
-                                <li><strong>極高發電熱效率</strong>：採用燃氣與蒸汽雙循環的「天然氣複循環 (NGCC)」發電，總熱轉換效率高達 <span class="text-emerald-700 font-black text-base">60% ~ 62%</span>！相同能量輸入下釋放更多電力。</li>
-                                <li><strong>空污排放極度潔淨</strong>：幾乎不排放 PM2.5 與硫氧化物（SOx），為近年改善空品、對抗空污的頭號功臣。</li>
-                                <li><strong>溫室氣體大幅減量</strong>：二氧化碳排碳量僅約燃煤發電的 <span class="text-emerald-700 font-black text-base">55%</span>。</li>
-                                <li><strong>秒級極速升降載</strong>：15 分鐘內即可滿載發電，是配合風力、太陽能等間歇性再生能源的「最完美救援捕手」。</li>
-                            </ul>
-                        </div>
-                        
-                        <!-- 缺點 -->
-                        <div class="p-4 sm:p-5 bg-rose-50 border-2 border-black rounded-2xl shadow-inner">
-                            <span class="font-black text-rose-800 text-sm sm:text-base block mb-2">👎 戰略安全缺點（高成本/脆弱存量）</span>
-                            <ul class="list-disc list-inside text-sm text-slate-900 font-bold space-y-2 leading-relaxed">
-                                <li><strong>安全存量期極短脆弱</strong>：液化天然氣 (LNG) 儲存需要超低溫。台灣目前天然氣安全存量目標僅有 <span class="text-red-600 font-black text-base">11 至 12 天</span> 左右！</li>
-                                <li><strong>極易受惡劣天候中斷</strong>：遭遇強烈颱風滯留、冬季惡劣海象導致 LNG 船無法靠港，或面臨地緣軍事封鎖，電網隨時面臨斷氣停擺。</li>
-                                <li><strong>發電成本昂貴</strong>：氣價成本較高，且易受國際地緣政治衝突影響而劇烈震盪。</li>
-                            </ul>
-                        </div>
+                    <div class="mt-6 pt-4 border-t border-stone-300 font-mono text-xs sm:text-sm text-stone-600 font-bold">
+                        [ 戰略定位 ]：守護電網安全底線的重型護盾，然而熱效率偏低且對環境與空污極度不友善。
                     </div>
                 </div>
-                
-                <div class="mt-6 pt-4 border-t border-stone-300 font-mono text-xs sm:text-sm text-stone-600 font-bold">
-                    [ 戰略定位 ]：清潔低碳、高效率且調度極具彈性的環保王牌，但安全儲存天數短是電網的致命軟肋。
+
+                <!-- Middle Column: SpYxFamily Family Meeting Comic Strip -->
+                <div class="lg:col-span-2 flex flex-col justify-center items-center py-6 lg:py-0">
+                    <div class="manga-box bg-yellow-100 border-black p-5 text-center max-w-sm rotate-[-2deg] shadow-[4px_4px_0px_0px_#000]">
+                        <span class="text-xs font-black tracking-widest text-pink-600 uppercase block mb-1">CONFIDENTIAL TALK</span>
+                        <h4 class="font-black text-lg text-black mb-2">佛傑特務家族<br>「能源家庭會議」</h4>
+                        <p class="text-xs sm:text-sm text-slate-800 leading-relaxed font-bold mt-2 text-left space-y-1.5">
+                            黃昏：「從國防看，燃煤可撐 40 天，但燃氣複循環熱效率超過 60% 極為優秀，可惜存量僅二週是軟肋。」<br>
+                            約兒：「燃煤體現不了除塵的美學，排放的黑煙與 PM2.5 還特別難掃除，真討厭呢！」<br>
+                            安妮亞：「安妮亞(𓁹‿𓁹)不想要空污黑煙，只要 waku waku 發電效能！」<br>
+                            彭德：「波夫！(混氫才是發電極致)」
+                        </p>
+                    </div>
+                    <div class="h-12 w-0.5 bg-black border-l-2 border-black my-4 hidden lg:block"></div>
+                    <div class="w-10 h-10 rounded-full bg-red-600 text-white flex items-center justify-center font-black border-3 border-black shadow-[3px_3px_0px_0px_rgba(0,0,0,1)] text-sm">VS</div>
+                </div>
+
+                <!-- Right Side: Gas Power (燃氣發電) -->
+                <div class="lg:col-span-5 bg-stone-100 border-3 border-black rounded-2xl p-5 shadow-[4px_4px_0px_0px_#000] flex flex-col justify-between">
+                    <div>
+                        <div class="flex items-center justify-between border-b-3 border-black pb-3 mb-4">
+                            <span class="px-3 py-1 bg-sky-300 border-2 border-black font-black text-sm">開路先鋒</span>
+                            <h3 class="text-xl sm:text-2xl font-black text-black">🌀 燃氣發電 (Gas Power)</h3>
+                        </div>
+                        
+                        <div class="space-y-4">
+                            <!-- 優點 -->
+                            <div class="p-4 sm:p-5 bg-emerald-50 border-2 border-black rounded-2xl shadow-inner">
+                                <span class="font-black text-emerald-800 text-sm sm:text-base block mb-2">👍 環保與高能效優點（低排碳/極高熱效）</span>
+                                <ul class="list-disc list-inside text-sm text-slate-900 font-bold space-y-2 leading-relaxed">
+                                    <li><strong>極高發電熱效率</strong>：採用燃氣與蒸汽雙循環的「天然氣複循環 (NGCC)」發電，總熱轉換效率高達 <span class="text-emerald-700 font-black text-base">60% ~ 62%</span>！相同能量輸入下釋放更多電力。</li>
+                                    <li><strong>空污排放極度潔淨</strong>：幾乎不排放 PM2.5 與硫氧化物（SOx），為近年改善空品、對抗空污的頭號功臣。</li>
+                                    <li><strong>溫室氣體大幅減量</strong>：二氧化碳排碳量僅約燃煤發電的 <span class="text-emerald-700 font-black text-base">55%</span>。</li>
+                                    <li><strong>秒級極速升降載</strong>：15 分鐘內即可滿載發電，是配合風力、太陽能等間歇性再生能源的「最完美救援捕手」。</li>
+                                </ul>
+                            </div>
+                            
+                            <!-- 缺點 -->
+                            <div class="p-4 sm:p-5 bg-rose-50 border-2 border-black rounded-2xl shadow-inner">
+                                <span class="font-black text-rose-800 text-sm sm:text-base block mb-2">👎 戰略安全缺點（高成本/脆弱存量）</span>
+                                <ul class="list-disc list-inside text-sm text-slate-900 font-bold space-y-2 leading-relaxed">
+                                    <li><strong>安全存量期極短脆弱</strong>：液化天然氣 (LNG) 儲存需要超低溫。台灣目前天然氣安全存量目標僅有 <span class="text-red-600 font-black text-base">11 至 12 天</span> 左右！</li>
+                                    <li><strong>極易受惡劣天候中斷</strong>：遭遇強烈颱風滯留、冬季惡劣海象導致 LNG 船無法靠港， or 面臨地緣軍事封鎖，電網隨時面臨斷氣停擺。</li>
+                                    <li><strong>發電成本昂貴</strong>：氣價成本較高，且易受國際地緣政治衝突影響而劇烈震盪。</li>
+                                </ul>
+                            </div>
+                        </div>
+                    </div>
+                    
+                    <div class="mt-6 pt-4 border-t border-stone-300 font-mono text-xs sm:text-sm text-stone-600 font-bold">
+                        [ 戰略定位 ]：清潔低碳、高效率且調度極具彈性的環保王牌，但安全儲存天數短是電網的致命軟肋。
+                    </div>
                 </div>
             </div>
         </div>
@@ -1257,7 +1314,7 @@ function loopCombustion() {
     
     const absH = combCanvas.h * 0.20;
     combCtx.fillStyle = 'rgba(16, 185, 129, 0.1)'; combCtx.fillRect(0, 0, combCanvas.w, absH);
-    combCtx.strokeStyle = '#10b981'; combCtx.lineWidth = 3.5; combCtx.beginPath(); combCtx.moveTo(0, absH); combCtx.lineTo(combCanvas.w, absH); combCtx.stroke();
+    combCtx.strokeStyle = '#10b981'; combCtx.lineWidth = 3; combCtx.beginPath(); combCtx.moveTo(0, absH); combCtx.lineTo(combCanvas.w, absH); combCtx.stroke();
     
     molecules = molecules.filter(m => m.active);
     molecules.forEach(m => { 
@@ -1888,7 +1945,7 @@ const plantsData = {
         history: "<strong>電網戰略地位：</strong> 興建於 1980 年代末期，十部巨大燃煤發電機組長年撐起台灣中北部大半精密製造業、大肚山科技園區與科學園區用電。是台電大電網系統中無可替代的基載頂樑柱。",
         warnTitle: "⚠️ 減煤轉氣與防塵室內煤倉工程",
         warnDesc: "長年承載空污壓力，台電正在推動「新建燃氣複循環機組」替代舊有燃煤，並在環評承諾中逐步將舊燃煤發電機組轉為緊急備用。同時，兩座巨型圓筒「室內煤倉」已完工啟用，徹底杜絕露天煤粉逸散。",
-        chartHTML: `<div class="w-full space-y-2"><div class="flex justify-between text-sm font-bold text-slate-850"><span>中火近年自主減排進度</span><span class="text-pink-650 font-black">已減排約 60%</span></div><div class="w-full bg-slate-200 rounded-full h-4 border-2 border-black overflow-hidden relative"><div class="bg-gradient-to-r from-red-400 to-emerald-400 h-full" style="width: 60%;"></div></div><p class="text-xs text-slate-700 font-bold">※ 經由持續改善燃煤機組脫硫脫硝性能與調度策略，空污總排放量獲得大幅壓低。</p></div>`
+        chartHTML: `<div class="w-full space-y-2"><div class="flex justify-between text-sm font-bold text-slate-850"><span>中火近年自主減排進度</span><span class="text-pink-655 font-black">已減排約 60%</span></div><div class="w-full bg-slate-200 rounded-full h-4 border-2 border-black overflow-hidden relative"><div class="bg-gradient-to-r from-red-400 to-emerald-400 h-full" style="width: 60%;"></div></div><p class="text-xs text-slate-700 font-bold">※ 經由持續改善燃煤機組脫硫脫硝性能與調度策略，空污總排放量獲得大幅壓低。</p></div>`
     },
     hsinta: {
         title: "興達發電廠",
@@ -1901,7 +1958,7 @@ const plantsData = {
         history: "<strong>南台重工業心臟：</strong> 1982 年起陸續投入商轉，供應臨海工業區、中鋼與大林煉油廠龐大動力用電，是保障南台灣電氣網平穩的鋼鐵衛士。",
         warnTitle: "⚠️ 興達雀鳥濕地融合與增氣減煤計畫",
         warnDesc: "廠區周邊緊鄰著名的永安濕地，台電為此縮減新建複循環機組的開發面積，保留候鳥棲息地，是工業發展與生態和諧共生的典範。目前正加速推動最先進、高熱效率的 GE HA 燃氣機組，實現南台灣減煤藍圖。",
-        chartHTML: `<div class="w-full space-y-2 flex items-center gap-4"><div class="relative w-14 h-14 flex items-center justify-center bg-white rounded-full border-2 border-black flex-shrink-0"><span class="text-sm font-black text-emerald-800">55%</span></div><div class="flex-grow text-xs space-y-1"><span class="font-bold text-slate-700 text-sm">燃氣發電占比目標</span><p class="text-slate-800 font-bold">新燃氣機組落成後，燃氣發發電佔比將大幅超越燃煤，使空污指標落入極低範圍。</p></div></div>`
+        chartHTML: `<div class="w-full space-y-2 flex items-center gap-4"><div class="relative w-14 h-14 flex items-center justify-center bg-white rounded-full border-2 border-black flex-shrink-0"><span class="text-sm font-black text-emerald-800">55%</span></div><div class="flex-grow text-xs space-y-1"><span class="font-bold text-slate-700 text-sm">燃氣發電占比目標</span><p class="text-slate-800 font-bold">新燃氣機組落成後，燃氣發電佔比將大幅超越燃煤，使空污指標落入極低範圍。</p></div></div>`
     },
     tatan: {
         title: "大潭發電廠",
@@ -2129,7 +2186,7 @@ bindPress(document.getElementById('map-btn-hsiehho'), () => selectPlant('hsiehho
 bindPress(document.getElementById('map-btn-mailiao'), () => selectPlant('mailiao'));
 
 // ==========================================
-// 4. FUTURE ZERO-EMISSION LAB (彭德未來實驗室)
+// 4. FUTURE ZERO-EMISSION LAB (彭德實驗室)
 // ==========================================
 const fCanvas = document.getElementById('futureCanvas');
 const fCtx = fCanvas.getContext('2d');
@@ -2387,8 +2444,8 @@ fBtnReset.addEventListener('touchstart', triggerResetTestAction, { passive: fals
 
 bindPress(fTabHydrogen, () => {
     currentFutureTech = 'HYDROGEN';
-    fTabHydrogen.className = "flex-1 py-3 text-center bg-yellow-300 text-black font-black text-sm border-b-2 sm:border-b-0 sm:border-r-4 border-black";
-    fTabAmmonia.className = "flex-1 py-3 text-center bg-white text-slate-500 hover:text-black font-bold text-sm border-b-2 sm:border-b-0 sm:border-r-4 border-black";
+    fTabHydrogen.className = "flex-1 py-3 text-center bg-yellow-300 text-black border-b-2 sm:border-b-0 sm:border-r-4 border-black font-black text-sm";
+    fTabAmmonia.className = "flex-1 py-3 text-center bg-white text-slate-500 hover:text-black border-b-2 sm:border-b-0 sm:border-r-4 border-black font-bold text-sm";
     fTabCCSAdv.className = "flex-1 py-3 text-center bg-white text-slate-500 hover:text-black font-bold text-sm";
     fVisualTitle.innerText = "氣渦輪發電機組 氫氣混燒模擬";
     fInfoHydrogen.classList.remove('hidden'); fInfoAmmonia.classList.add('hidden'); fInfoCCSAdv.classList.add('hidden');
@@ -2398,8 +2455,8 @@ bindPress(fTabHydrogen, () => {
 
 bindPress(fTabAmmonia, () => {
     currentFutureTech = 'AMMONIA';
-    fTabAmmonia.className = "flex-1 py-3 text-center bg-yellow-300 text-black font-black text-sm border-b-2 sm:border-b-0 sm:border-r-4 border-black";
-    fTabHydrogen.className = "flex-1 py-3 text-center bg-white text-slate-500 hover:text-black font-bold text-sm border-b-2 sm:border-b-0 sm:border-r-4 border-black";
+    fTabAmmonia.className = "flex-1 py-3 text-center bg-yellow-300 text-black border-b-2 sm:border-b-0 sm:border-r-4 border-black font-black text-sm";
+    fTabHydrogen.className = "flex-1 py-3 text-center bg-white text-slate-500 hover:text-black border-b-2 sm:border-b-0 sm:border-r-4 border-black font-bold text-sm";
     fTabCCSAdv.className = "flex-1 py-3 text-center bg-white text-slate-500 hover:text-black font-bold text-sm";
     fVisualTitle.innerText = "燃煤鍋爐機組 氨氣混燒模擬器";
     fInfoHydrogen.classList.add('hidden'); fInfoAmmonia.classList.remove('hidden'); fInfoCCSAdv.classList.add('hidden');
@@ -2410,8 +2467,8 @@ bindPress(fTabAmmonia, () => {
 bindPress(fTabCCSAdv, () => {
     currentFutureTech = 'CCS_ADV';
     fTabCCSAdv.className = "flex-1 py-3 text-center bg-yellow-300 text-black font-black text-sm";
-    fTabHydrogen.className = "flex-1 py-3 text-center bg-white text-slate-500 hover:text-black font-bold text-sm border-b-2 sm:border-b-0 sm:border-r-4 border-black";
-    fTabAmmonia.className = "flex-1 py-3 text-center bg-white text-slate-500 hover:text-black font-bold text-sm border-b-2 sm:border-b-0 sm:border-r-4 border-black";
+    fTabHydrogen.className = "flex-1 py-3 text-center bg-white text-slate-500 hover:text-black border-b-2 sm:border-b-0 sm:border-r-4 border-black font-bold text-sm";
+    fTabAmmonia.className = "flex-1 py-3 text-center bg-white text-slate-500 hover:text-black border-b-2 sm:border-b-0 sm:border-r-4 border-black font-bold text-sm";
     fVisualTitle.innerText = "先進胺液 碳捕集雙循環系統";
     fInfoHydrogen.classList.add('hidden'); fInfoAmmonia.classList.add('hidden'); fInfoCCSAdv.classList.remove('hidden');
     fBtnAction.innerText = "開啟高能熱整合捕捉"; fBtnAction.className = "px-4 py-2 bg-pink-400 hover:bg-pink-300 text-black font-black rounded-lg text-sm transition-colors shadow shadow-pink-500/20 border-2 border-black shadow-[3px_3px_0px_0px_#000]";
