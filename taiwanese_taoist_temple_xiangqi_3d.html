@@ -1,28 +1,31 @@
 <!DOCTYPE html>
-<html lang="en">
+<html lang="zh-Hant">
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
-    <title>Taiwanese Taoist Temple Xiangqi 3D</title>
+    <title>台灣道壇 • 陣頭象棋 3D (Taiwanese Taoist Temple Xiangqi)</title>
     <!-- Tailwind CSS -->
     <script src="https://cdn.tailwindcss.com"></script>
     <!-- Three.js r128 -->
     <script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
-    <!-- Tone.js for procedural Taoist temple bells, wooden fish, and thunder spells -->
+    <!-- Tone.js for Temple Bells, Beiguan Drums, Cymbals & Guqin Music -->
     <script src="https://cdnjs.cloudflare.com/ajax/libs/tone/14.8.49/Tone.js"></script>
-    <!-- Google Fonts: Cinzel & Noto Serif TC for authentic Taiwanese Temple calligraphy feel -->
-    <link href="https://fonts.googleapis.com/css2?family=Cinzel:wght@600;700;900&family=Noto+Serif+TC:wght@600;700;900&display=swap" rel="stylesheet">
+    <!-- Google Fonts: Noto Serif TC & Inter -->
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;600;700&family=Noto+Serif+TC:wght@600;700;900&display=swap" rel="stylesheet">
     <style>
-        body, html {
+        * {
+            box-sizing: border-box;
+            user-select: none;
+            -webkit-user-select: none;
+        }
+        html, body {
             margin: 0;
             padding: 0;
             width: 100%;
             height: 100%;
             overflow: hidden;
-            background-color: #0d0705;
-            font-family: 'Noto Serif TC', 'Cinzel', serif;
-            user-select: none;
-            -webkit-user-select: none;
+            background-color: #120907;
+            font-family: 'Noto Serif TC', 'Inter', serif;
         }
         #game-canvas {
             display: block;
@@ -31,27 +34,26 @@
             touch-action: none;
         }
         .temple-panel {
-            background: linear-gradient(145deg, rgba(28, 12, 8, 0.88), rgba(14, 7, 5, 0.94));
-            border: 1.5px solid rgba(212, 175, 55, 0.55);
-            box-shadow: 0 8px 32px rgba(0, 0, 0, 0.85), inset 0 0 15px rgba(212, 175, 55, 0.15);
+            background: linear-gradient(145deg, rgba(36, 14, 11, 0.90), rgba(18, 12, 14, 0.94));
+            border: 1px solid rgba(217, 160, 74, 0.48);
+            box-shadow: 0 10px 30px rgba(0, 0, 0, 0.78), inset 0 0 16px rgba(217, 119, 6, 0.16);
             backdrop-filter: blur(8px);
         }
         .gold-text {
-            background: linear-gradient(to bottom, #fde08d, #d4af37, #996515);
+            background: linear-gradient(to bottom, #fef08a, #f59e0b, #b45309);
             -webkit-background-clip: text;
             -webkit-text-fill-color: transparent;
-            text-shadow: 0 2px 10px rgba(212, 175, 55, 0.25);
         }
         .cinnabar-btn {
-            background: linear-gradient(180deg, #9e1b14 0%, #630d09 100%);
-            border: 1px solid #d4af37;
-            box-shadow: 0 4px 12px rgba(158, 27, 20, 0.45), inset 0 1px 0 rgba(255, 220, 150, 0.3);
-            transition: all 0.2s cubic-bezier(0.22, 1, 0.36, 1);
+            background: linear-gradient(180deg, #b91c1c 0%, #7f1d1d 100%);
+            border: 1px solid #f59e0b;
+            box-shadow: 0 4px 12px rgba(185, 28, 28, 0.48);
+            transition: all 0.2s ease;
         }
         .cinnabar-btn:hover:not(:disabled) {
+            background: linear-gradient(180deg, #dc2626 0%, #991b1b 100%);
             transform: translateY(-1px);
-            background: linear-gradient(180deg, #b8221a 0%, #78110c 100%);
-            box-shadow: 0 6px 16px rgba(212, 175, 55, 0.4), inset 0 1px 0 rgba(255, 230, 170, 0.5);
+            box-shadow: 0 6px 16px rgba(245, 158, 11, 0.45);
         }
         .cinnabar-btn:active:not(:disabled) {
             transform: translateY(1px);
@@ -61,60 +63,68 @@
             cursor: not-allowed;
         }
         .obsidian-btn {
-            background: linear-gradient(180deg, #25282c 0%, #121417 100%);
-            border: 1px solid rgba(212, 175, 55, 0.45);
+            background: linear-gradient(180deg, #292524 0%, #1c1917 100%);
+            border: 1px solid rgba(217, 160, 74, 0.45);
             transition: all 0.2s ease;
         }
         .obsidian-btn:hover:not(:disabled) {
-            border-color: #fde08d;
-            background: linear-gradient(180deg, #32363b 0%, #1a1c20 100%);
+            border-color: #fbbf24;
+            background: linear-gradient(180deg, #44403c 0%, #292524 100%);
+            transform: translateY(-1px);
+        }
+        .obsidian-btn:disabled {
+            opacity: 0.45;
+            cursor: not-allowed;
         }
         @keyframes pulseGlow {
-            0%, 100% { box-shadow: 0 0 12px rgba(212, 175, 55, 0.35); }
-            50% { box-shadow: 0 0 24px rgba(253, 224, 141, 0.75); }
+            0%, 100% { box-shadow: 0 0 12px rgba(245, 158, 11, 0.35); }
+            50% { box-shadow: 0 0 24px rgba(245, 158, 11, 0.75); }
         }
         .active-turn-glow {
             animation: pulseGlow 2.2s infinite ease-in-out;
         }
-        /* Custom Scrollbar for logs if needed */
-        ::-webkit-scrollbar { width: 4px; }
-        ::-webkit-scrollbar-track { background: rgba(0,0,0,0.3); }
-        ::-webkit-scrollbar-thumb { background: #d4af37; border-radius: 4px; }
+        ::-webkit-scrollbar {
+            width: 4px;
+        }
+        ::-webkit-scrollbar-thumb {
+            background: #b45309;
+            border-radius: 4px;
+        }
     </style>
 </head>
-<body class="relative text-amber-100">
+<body class="relative text-amber-50">
 
-    <!-- 3D Viewport Canvas -->
+    <!-- 3D Temple Canvas -->
     <canvas id="game-canvas"></canvas>
 
-    <!-- Top Header HUD -->
-    <header class="fixed top-0 left-0 right-0 z-20 pointer-events-none p-3 sm:p-4 flex flex-col sm:flex-row justify-between items-start sm:items-center gap-2">
-        <!-- Title & Temple Emblem -->
-        <div class="temple-panel rounded-xl px-4 py-2.5 pointer-events-auto flex items-center gap-3">
-            <div class="w-10 h-10 rounded-full border-2 border-amber-400/80 bg-red-950/90 flex items-center justify-center shadow-inner shrink-0">
-                <span class="text-amber-300 font-black text-xl">道</span>
+    <!-- Top Header: Temple Plaque & Taoist Master AI Dialogue -->
+    <header class="fixed top-0 left-0 right-0 z-20 pointer-events-none p-3 sm:p-4 flex flex-col sm:flex-row items-center justify-between gap-2">
+        <!-- Temple Title Plaque -->
+        <div class="temple-panel rounded-2xl px-4 py-2 pointer-events-auto flex items-center gap-3">
+            <div class="w-9 h-9 rounded-xl bg-gradient-to-br from-amber-500 to-red-800 border border-amber-300 flex items-center justify-center shadow-inner">
+                <span class="text-lg font-black text-amber-100">道</span>
             </div>
             <div>
-                <h1 class="text-base sm:text-xl font-black tracking-wider gold-text leading-tight">
+                <h1 class="text-base sm:text-lg font-black tracking-wider gold-text leading-tight">
                     台灣道壇 • 陣頭象棋
                 </h1>
-                <p class="text-[11px] sm:text-xs text-amber-300/75 tracking-widest uppercase">
-                    Minnan Temple 3D Xiangqi
+                <p class="text-[11px] text-amber-300/80 tracking-widest">
+                    MINNAN TEMPLE XIANGQI 3D
                 </p>
             </div>
         </div>
 
         <!-- Taoist Master AI Status & Atmospheric Dialogue -->
-        <div id="master-panel" class="temple-panel rounded-xl px-4 py-2.5 pointer-events-auto max-w-md w-full sm:w-auto flex items-center gap-3 transition-all duration-300">
-            <div class="relative shrink-0">
-                <div id="master-avatar" class="w-10 h-10 rounded-lg border border-emerald-400/60 bg-stone-900 flex items-center justify-center text-emerald-300 font-bold text-lg shadow-md">
-                    真人
+        <div id="master-panel" class="temple-panel rounded-2xl px-4 py-2 pointer-events-auto max-w-md w-full sm:w-auto flex items-center gap-3">
+            <div class="relative flex-shrink-0">
+                <div class="w-10 h-10 rounded-full bg-gradient-to-b from-emerald-900 to-stone-900 border-2 border-amber-400 flex items-center justify-center text-amber-300 font-bold text-sm shadow-md">
+                    玄師
                 </div>
-                <span id="ai-thinking-dot" class="hidden absolute -top-1 -right-1 w-3 h-3 rounded-full bg-amber-400 animate-ping"></span>
+                <span id="ai-thinking-dot" class="hidden absolute -top-0.5 -right-0.5 w-3 h-3 rounded-full bg-amber-400 animate-ping"></span>
             </div>
             <div class="min-w-0 flex-1">
                 <div class="flex items-center justify-between gap-2">
-                    <span class="text-xs font-bold text-emerald-300 tracking-wide">玄天道長 (Taoist Master)</span>
+                    <span id="opponent-title" class="text-xs font-bold text-emerald-300 tracking-wide">玄天道長 (Taoist Master)</span>
                     <span id="turn-badge" class="text-[11px] px-2 py-0.5 rounded-full bg-red-900/90 border border-amber-400/60 text-amber-200 font-bold">
                         紅方行棋 (Your Turn)
                     </span>
@@ -126,7 +136,7 @@
         </div>
     </header>
 
-    <!-- Check / Capture Dramatic Banner -->
+    <!-- Check / Capture / Jiaobei Dramatic Banner -->
     <div id="dramatic-banner" class="fixed inset-x-0 top-24 sm:top-28 z-30 pointer-events-none flex justify-center opacity-0 transform -translate-y-4 transition-all duration-300">
         <div class="px-8 py-2.5 rounded-full bg-gradient-to-r from-transparent via-red-950/95 to-transparent border-y-2 border-amber-400 shadow-2xl">
             <span id="dramatic-text" class="text-2xl sm:text-4xl font-black tracking-[0.25em] gold-text">
@@ -135,15 +145,36 @@
         </div>
     </div>
 
+    <!-- Taoist Ritual Treasures (道壇法寶錦囊: 天眼開光 & 擲筊問卜) -->
+    <div id="ritual-treasures" class="fixed right-3 sm:right-4 top-24 sm:top-28 z-20 pointer-events-auto flex flex-col gap-2">
+        <button id="btn-sky-eye" class="obsidian-btn rounded-xl px-3 py-2 text-xs font-bold text-amber-200 flex items-center gap-2 shadow-lg" title="天師開天眼：消耗一柱清香指引最佳走法">
+            <span class="text-base">👁️</span>
+            <div class="text-left">
+                <div class="leading-tight">開天眼</div>
+                <div id="sky-eye-count" class="text-[10px] text-amber-400">剩 2 柱香</div>
+            </div>
+        </button>
+        <button id="btn-jiaobei" class="cinnabar-btn rounded-xl px-3 py-2 text-xs font-bold text-amber-100 flex items-center gap-2 shadow-lg" title="擲筊問卜：聖筊賜福（恢復悔棋與天眼次數）">
+            <span class="text-base">🌙</span>
+            <div class="text-left">
+                <div class="leading-tight">擲筊問卜</div>
+                <div id="jiaobei-count" class="text-[10px] text-amber-300">剩 2 次</div>
+            </div>
+        </button>
+    </div>
+
     <!-- Selected Piece & Faction Legend Floating Pill (Desktop/Tablet) -->
     <div id="piece-inspector" class="fixed left-4 bottom-24 z-20 pointer-events-none hidden md:block">
-        <div class="temple-panel rounded-xl p-3.5 w-64 transition-all duration-200">
-            <div class="flex items-center justify-between border-b border-amber-500/25 pb-2 mb-2">
-                <span id="insp-title" class="text-sm font-bold text-amber-300">點擊棋子檢視神將</span>
-                <span id="insp-faction" class="text-[11px] px-2 py-0.5 rounded bg-amber-950/80 text-amber-200 border border-amber-500/30">陣頭法相</span>
+        <div class="temple-panel rounded-2xl p-3.5 max-w-xs">
+            <div class="flex items-center gap-2.5 mb-1.5">
+                <span id="inspector-char" class="w-8 h-8 rounded-full bg-red-900 border border-amber-400 flex items-center justify-center font-black text-amber-200 text-base">帥</span>
+                <div>
+                    <div id="inspector-name" class="text-sm font-bold text-amber-200">道壇大天尊 (帥)</div>
+                    <div id="inspector-faction" class="text-[11px] text-amber-400/80">朱金陣營 • 樟木貼金</div>
+                </div>
             </div>
-            <p id="insp-desc" class="text-xs text-amber-100/80 leading-relaxed">
-                朱金陣營 (Vermilion-Gold) 對陣 玄石陣營 (Obsidian-Stone)。點選己方神將以顯現天罡步法符印。
+            <p id="inspector-desc" class="text-xs text-stone-300 leading-relaxed">
+                點擊棋盤上的朱金神將棋子，點亮八卦法陣落點。拖曳旋轉視角，滾輪縮放法壇。
             </p>
         </div>
     </div>
@@ -151,8 +182,16 @@
     <!-- Bottom Action Control Bar -->
     <footer class="fixed bottom-0 left-0 right-0 z-20 pointer-events-none p-3 sm:p-4 flex justify-center">
         <div class="temple-panel rounded-2xl px-3 py-2 sm:px-5 sm:py-2.5 pointer-events-auto flex flex-wrap items-center justify-center gap-2 sm:gap-3">
-            <!-- Difficulty Selector -->
+            <!-- Game Mode Selector (AI vs 2-Player Local) -->
             <div class="flex items-center gap-1.5 bg-black/40 rounded-xl px-2.5 py-1.5 border border-amber-500/30">
+                <select id="game-mode" class="bg-transparent text-xs sm:text-sm text-emerald-300 font-bold focus:outline-none cursor-pointer">
+                    <option value="ai" selected class="bg-stone-900 text-emerald-300">單人鬥法</option>
+                    <option value="pvp" class="bg-stone-900 text-amber-200">雙人同樂</option>
+                </select>
+            </div>
+
+            <!-- Difficulty Selector -->
+            <div id="difficulty-box" class="flex items-center gap-1.5 bg-black/40 rounded-xl px-2.5 py-1.5 border border-amber-500/30">
                 <label for="ai-difficulty" class="text-xs text-amber-300/90 font-semibold hidden sm:inline">道行:</label>
                 <select id="ai-difficulty" class="bg-transparent text-xs sm:text-sm text-amber-200 font-bold focus:outline-none cursor-pointer">
                     <option value="1" class="bg-stone-900 text-amber-200">道童 (Novice)</option>
@@ -170,13 +209,13 @@
             <!-- Undo Move -->
             <button id="btn-undo" class="obsidian-btn rounded-xl px-3 py-2 text-xs sm:text-sm font-bold text-amber-200 flex items-center gap-1.5" title="Undo Move">
                 <span>↩️</span>
-                <span>悔棋</span>
+                <span>悔棋 (<span id="undo-count">2</span>)</span>
             </button>
 
             <!-- Audio Toggle -->
             <button id="btn-audio" class="obsidian-btn rounded-xl px-3 py-2 text-xs sm:text-sm font-bold text-amber-200 flex items-center gap-1.5" title="Toggle Temple Acoustics">
                 <span id="audio-icon">🔔</span>
-                <span class="hidden sm:inline">法器音效</span>
+                <span class="hidden sm:inline">仙樂法音</span>
             </button>
 
             <!-- New Ritual / Reset -->
@@ -187,73 +226,54 @@
         </div>
     </footer>
 
-    <!-- End-of-Match / Intro Modal Overlay -->
-    <div id="modal-overlay" class="fixed inset-0 z-40 bg-black/75 backdrop-blur-sm flex items-center justify-center p-4 transition-opacity duration-300">
-        <div class="temple-panel rounded-2xl max-w-lg w-full p-6 sm:p-8 text-center relative overflow-hidden">
-            <!-- Decorative corner accents -->
-            <div class="absolute top-2 left-2 w-6 h-6 border-t-2 border-l-2 border-amber-400/70 rounded-tl-md"></div>
-            <div class="absolute top-2 right-2 w-6 h-6 border-t-2 border-r-2 border-amber-400/70 rounded-tr-md"></div>
-            <div class="absolute bottom-2 left-2 w-6 h-6 border-b-2 border-l-2 border-amber-400/70 rounded-bl-md"></div>
-            <div class="absolute bottom-2 right-2 w-6 h-6 border-b-2 border-r-2 border-amber-400/70 rounded-br-md"></div>
-
-            <div class="w-16 h-16 mx-auto mb-4 rounded-full bg-gradient-to-b from-red-800 to-red-950 border-2 border-amber-400 flex items-center justify-center shadow-lg">
-                <span id="modal-icon" class="text-3xl font-black text-amber-300">帥</span>
+    <!-- Welcome / Victory / Defeat Modal Overlay -->
+    <div id="modal-overlay" class="fixed inset-0 z-40 bg-black/75 backdrop-blur-sm flex items-center justify-center p-4">
+        <div class="temple-panel rounded-3xl max-w-md w-full p-6 sm:p-8 text-center relative overflow-hidden">
+            <div class="w-16 h-16 mx-auto mb-4 rounded-2xl bg-gradient-to-b from-amber-500 to-red-900 border-2 border-amber-300 flex items-center justify-center shadow-lg">
+                <span id="modal-icon" class="text-3xl font-black text-amber-100">帥</span>
             </div>
-
             <h2 id="modal-title" class="text-2xl sm:text-3xl font-black gold-text mb-2">
-                閩南古廟 • 陣頭象棋
+                台灣道壇 • 陣頭象棋
             </h2>
-            <p id="modal-subtitle" class="text-xs sm:text-sm text-amber-300/80 uppercase tracking-widest mb-4">
-                Taiwanese Taoist Temple 3D Xiangqi
-            </p>
             <p id="modal-body" class="text-sm text-amber-100/90 leading-relaxed mb-6">
-                置身於龍柱盤繞、香煙繚繞的台灣閩南廟宇大殿。執掌「朱金神將」對弈「玄石陣頭」，催動雷火符咒與八家將法器，與玄天道長一決高下！
+                閩南大殿龍柱盤繞，香煙氤氳。執掌<strong>朱金神將陣營</strong>（天尊帥、文武判官仕、瑞獸麒麟相、神明鑾駕俥、踏火天馬傌、凌空香爐炮、八家將兵），與玄石陣營展開道法對決！
             </p>
-
-            <div class="grid grid-cols-2 gap-2 text-left text-xs bg-black/40 p-3 rounded-xl border border-amber-500/20 mb-6">
-                <div><span class="text-amber-400 font-bold">帥/將：</span>道教高功天師</div>
-                <div><span class="text-amber-400 font-bold">仕/士：</span>文武判官護法</div>
-                <div><span class="text-amber-400 font-bold">相/象：</span>瑞獸麒麟石獅</div>
-                <div><span class="text-amber-400 font-bold">傌/馬：</span>踏火天馬神駒</div>
-                <div><span class="text-amber-400 font-bold">俥/車：</span>雕花神明鑾轎</div>
-                <div><span class="text-amber-400 font-bold">炮/包：</span>懸浮八卦香爐</div>
-                <div class="col-span-2"><span class="text-amber-400 font-bold">兵/卒：</span>八家將與天兵神將</div>
+            <div class="grid grid-cols-2 gap-2 text-left text-xs bg-black/45 p-3 rounded-2xl border border-amber-500/25 mb-6">
+                <div class="flex items-center gap-2"><span class="text-amber-400">✦</span> 點擊棋子顯示八卦踏星陣</div>
+                <div class="flex items-center gap-2"><span class="text-amber-400">✦</span> 炮擊發射燃燒五雷黃符</div>
+                <div class="flex items-center gap-2"><span class="text-amber-400">✦</span> 錦囊開天眼與擲筊賜福</div>
+                <div class="flex items-center gap-2"><span class="text-amber-400">✦</span> 滾輪縮放、拖曳旋轉大殿</div>
             </div>
-
-            <button id="btn-start-game" class="cinnabar-btn w-full py-3.5 rounded-xl text-base sm:text-lg font-black text-amber-100 tracking-widest">
-                焚香開局 • 恭請聖駕
+            <button id="btn-start-game" class="cinnabar-btn w-full py-3.5 rounded-2xl text-base font-black text-amber-100 tracking-widest">
+                焚香開局 • 恭請神將
             </button>
         </div>
     </div>
 
     <script>
-    /**
-     * ============================================================================
-     * TAIWANESE TAOIST TEMPLE XIANGQI 3D (台灣道壇 • 陣頭象棋)
-     * Complete Single-File 3D Game Engine, Xiangqi Rules, Minimax AI,
-     * Procedural Minnan Temple Architecture, Zhentou Sculpted Pieces,
-     * Talismanic Spell Combat, Rigid-Body Fracture Destruction & Tone.js Audio.
-     * ============================================================================
-     */
-
-    // ----------------------------------------------------------------------------
-    // 1. AUDIO ENGINE (Tone.js Procedural Temple Acoustics & Spell SFX)
-    // ----------------------------------------------------------------------------
+    // ============================================================================
+    // 1. PROCEDURAL TEMPLE ACOUSTICS, BEIGUAN DRUMS, GUQIN BGM & ZH-TW VOICE (Tone.js)
+    // ============================================================================
     class TempleAudioEngine {
         constructor() {
             this.enabled = true;
             this.initialized = false;
             this.bellSynth = null;
+            this.cymbalSynth = null;
             this.woodSynth = null;
             this.spellNoise = null;
+            this.guqinSynth = null;
+            this.padSynth = null;
             this.reverb = null;
+            this.bgmTimer = null;
+            this.bgmStep = 0;
         }
 
         async init() {
             if (this.initialized) return;
             try {
                 await Tone.start();
-                this.reverb = new Tone.Reverb({ decay: 4.5, wet: 0.45 }).toDestination();
+                this.reverb = new Tone.Reverb({ decay: 5.5, wet: 0.55 }).toDestination();
 
                 // Temple Bronze Bell / Chime (法鐘/磬)
                 this.bellSynth = new Tone.MetalSynth({
@@ -266,101 +286,214 @@
                 }).connect(this.reverb);
                 this.bellSynth.volume.value = -12;
 
-                // Wooden Fish / Stone Piece Placement (木魚/落子)
-                this.woodSynth = new Tone.MembraneSynth({
-                    pitchDecay: 0.03,
-                    octaves: 2.5,
-                    oscillator: { type: 'sine' },
-                    envelope: { attack: 0.002, decay: 0.18, sustain: 0, release: 0.08 }
+                // Beiguan Cymbal / Gong Clash (北管鑼鼓鈸)
+                this.cymbalSynth = new Tone.MetalSynth({
+                    frequency: 420,
+                    envelope: { attack: 0.002, decay: 0.65, release: 0.4 },
+                    harmonicity: 7.5,
+                    modulationIndex: 32,
+                    resonance: 4500,
+                    octaves: 1.8
                 }).connect(this.reverb);
-                this.woodSynth.volume.value = -6;
+                this.cymbalSynth.volume.value = -14;
+
+                // Wooden Fish / Temple Big Drum (木魚與陣頭大鼓)
+                this.woodSynth = new Tone.MembraneSynth({
+                    pitchDecay: 0.035,
+                    octaves: 3.0,
+                    oscillator: { type: 'sine' },
+                    envelope: { attack: 0.002, decay: 0.24, sustain: 0, release: 0.1 }
+                }).connect(this.reverb);
+                this.woodSynth.volume.value = -5;
 
                 // Talisman Fire / Shatter Crash (雷火符咒與碎裂聲)
                 this.spellNoise = new Tone.NoiseSynth({
                     noise: { type: 'brown' },
-                    envelope: { attack: 0.01, decay: 0.65, sustain: 0, release: 0.3 }
+                    envelope: { attack: 0.01, decay: 0.75, sustain: 0, release: 0.35 }
                 }).connect(this.reverb);
-                this.spellNoise.volume.value = -8;
+                this.spellNoise.volume.value = -7;
 
+                // Elegant Chinese Guqin / Guzheng Pentatonic Plucked Synth (優雅古琴曲)
+                this.guqinSynth = new Tone.PluckSynth({
+                    attackNoise: 0.8,
+                    dampening: 2600,
+                    resonance: 0.94
+                }).connect(this.reverb);
+                this.guqinSynth.volume.value = -10;
+
+                // Ethereal Temple Ambient Pad (雲霧仙音襯底)
+                this.padSynth = new Tone.PolySynth(Tone.Synth, {
+                    oscillator: { type: 'sine' },
+                    envelope: { attack: 2.2, decay: 1.5, sustain: 0.6, release: 3.5 }
+                }).connect(this.reverb);
+                this.padSynth.volume.value = -22;
+
+                this.startBGM();
                 this.initialized = true;
             } catch (e) {
                 console.warn('Audio init deferred:', e);
             }
         }
 
+        startBGM() {
+            if (this.bgmTimer) return;
+            const melody = [
+                'D4', null, 'F4', 'G4', 'A4', null, 'C5', 'A4',
+                'G4', null, 'F4', 'D4', 'C4', null, 'D4', null,
+                'A4', null, 'C5', 'D5', 'C5', 'A4', 'G4', null,
+                'F4', 'G4', 'A4', 'G4', 'D4', null, null, null
+            ];
+            const chords = [
+                ['D3', 'A3'], ['F3', 'C4'], ['G3', 'D4'], ['D3', 'A3']
+            ];
+
+            this.bgmTimer = setInterval(() => {
+                if (!this.enabled || !this.initialized) return;
+                const note = melody[this.bgmStep % melody.length];
+                if (note && this.guqinSynth) {
+                    this.guqinSynth.triggerAttack(note);
+                }
+                if (this.bgmStep % 8 === 0 && this.padSynth) {
+                    const chord = chords[Math.floor(this.bgmStep / 8) % chords.length];
+                    this.padSynth.triggerAttackRelease(chord, '2m');
+                }
+                this.bgmStep++;
+            }, 680);
+        }
+
         playSelect() {
             if (!this.enabled || !this.initialized) return;
-            this.bellSynth.triggerAttackRelease('C5', '16n', undefined, 0.35);
+            this.woodSynth.triggerAttackRelease('G2', '16n');
         }
 
         playMove() {
             if (!this.enabled || !this.initialized) return;
-            this.woodSynth.triggerAttackRelease('G2', '8n');
+            this.woodSynth.triggerAttackRelease('C2', '8n');
         }
 
         playCapture(isCannon = false) {
             if (!this.enabled || !this.initialized) return;
-            this.spellNoise.triggerAttackRelease(isCannon ? '0.8' : '0.45');
-            this.woodSynth.triggerAttackRelease('C2', '4n');
-            if (isCannon) {
-                setTimeout(() => {
-                    if (this.enabled && this.initialized) {
+            this.spellNoise.triggerAttackRelease(isCannon ? '0.85' : '0.45');
+            // Beiguan Drum & Cymbal Clash (北管大鼓與鈸齊鳴)
+            this.woodSynth.triggerAttackRelease('C1', '4n');
+            this.cymbalSynth.triggerAttackRelease('G4', '8n', undefined, 0.75);
+            setTimeout(() => {
+                if (this.enabled && this.initialized) {
+                    this.woodSynth.triggerAttackRelease('G1', '8n');
+                    if (isCannon) {
                         this.bellSynth.triggerAttackRelease('A3', '4n', undefined, 0.7);
                     }
-                }, 140);
-            }
+                }
+            }, 130);
+        }
+
+        playBeiguanFanfare() {
+            if (!this.enabled || !this.initialized) return;
+            this.woodSynth.triggerAttackRelease('C1', '8n');
+            setTimeout(() => this.woodSynth.triggerAttackRelease('G1', '8n'), 140);
+            setTimeout(() => {
+                this.woodSynth.triggerAttackRelease('C1', '4n');
+                this.cymbalSynth.triggerAttackRelease('A4', '4n', undefined, 0.8);
+            }, 280);
         }
 
         playCheck() {
             if (!this.enabled || !this.initialized) return;
             this.bellSynth.triggerAttackRelease('E4', '2n', undefined, 0.85);
-            setTimeout(() => {
-                if (this.enabled && this.initialized) {
-                    this.bellSynth.triggerAttackRelease('B4', '2n', undefined, 0.75);
-                }
-            }, 180);
         }
 
         playStartGong() {
             if (!this.enabled || !this.initialized) return;
             this.bellSynth.triggerAttackRelease('C3', '1n', undefined, 0.9);
         }
+
+        toggle() {
+            this.enabled = !this.enabled;
+            if (!this.enabled && 'speechSynthesis' in window) {
+                window.speechSynthesis.cancel();
+            }
+            return this.enabled;
+        }
+
+        // Traditional Chinese Voice Synthesis (多聲線區分：神將英氣唱名 vs 玄天道長沉穩法音)
+        speak(text, role = 'master') {
+            if (!this.enabled || !('speechSynthesis' in window)) return;
+            try {
+                window.speechSynthesis.cancel();
+                const cleanText = text.replace(/[「」•()a-zA-Z！。，]/g, ' ').trim();
+                if (!cleanText) return;
+                const utter = new SpeechSynthesisUtterance(cleanText);
+                const voices = window.speechSynthesis.getVoices();
+                const zhVoice =
+                    voices.find(v => v.lang.includes('zh-TW')) ||
+                    voices.find(v => v.lang.includes('zh-HK')) ||
+                    voices.find(v => v.lang.includes('zh'));
+                if (zhVoice) utter.voice = zhVoice;
+                utter.lang = 'zh-TW';
+                if (role === 'hero') {
+                    utter.rate = 1.08;
+                    utter.pitch = 1.12;
+                } else {
+                    utter.rate = 0.92;
+                    utter.pitch = 0.78;
+                }
+                utter.volume = 1.0;
+                window.speechSynthesis.speak(utter);
+            } catch (e) {
+                console.warn('Speech synthesis skipped:', e);
+            }
+        }
     }
 
     const audio = new TempleAudioEngine();
 
-    // ----------------------------------------------------------------------------
-    // 2. XIANGQI ENGINE (Complete Rules, Check Detection, Minimax + Alpha-Beta AI)
-    // ----------------------------------------------------------------------------
-    const SIDE_RED = 'red';     // Vermilion-Gold (Player) - Rows 5..9 (Bottom)
-    const SIDE_BLACK = 'black'; // Obsidian-Stone (Taoist Master AI) - Rows 0..4 (Top)
+    // ============================================================================
+    // 2. COMPLETE XIANGQI RULES ENGINE & TAOIST MASTER MINIMAX AI
+    // ============================================================================
+    const SIDE_RED = 'red';     // Bottom rows 5..9 (Player - Vermilion-Gold)
+    const SIDE_BLACK = 'black'; // Top rows 0..4 (AI - Obsidian-Stone)
 
     const PIECE_META = {
-        'R_K': { side: SIDE_RED,   type: 'K', char: '帥', name: '道教高功天師', desc: '朱金陣營主帥，身披八卦絳衣，執掌五雷令旗，坐鎮九宮大壇。' },
-        'R_A': { side: SIDE_RED,   type: 'A', char: '仕', name: '文武判官護法', desc: '手持生死簿與判官筆，左右護持天師，嚴守九宮天罡陣眼。' },
-        'R_E': { side: SIDE_RED,   type: 'E', char: '相', name: '瑞獸火麒麟',   desc: '踏祥雲走田字，鎮守楚河漢界南岸，驅邪避煞。' },
-        'R_H': { side: SIDE_RED,   type: 'H', char: '傌', name: '踏火天馬神駒', desc: '日行千里走日字，蹄生赤焰，受絆馬腳制約。' },
-        'R_R': { side: SIDE_RED,   type: 'R', char: '俥', name: '雕花朱金神轎', desc: '台灣廟會神明鑾轎，橫衝直撞勢不可擋，威震八方。' },
-        'R_C': { side: SIDE_RED,   type: 'C', char: '炮', name: '懸浮八卦香爐', desc: '凌空飛旋之三足青銅香爐，隔山打牛施放五雷焚天符咒。' },
-        'R_P': { side: SIDE_RED,   type: 'P', char: '兵', name: '八家將神兵',   desc: '臉繪神譜、手持法扇與刑具之陣頭神將，過河後橫行無畏。' },
+        // Red Faction (朱金神將陣營)
+        'R_K': { char: '帥', name: '道壇大天尊 (帥)', faction: '朱金陣營 • 樟木貼金', side: SIDE_RED, value: 10000, desc: '主帥鎮守九宮，頭戴通天冠，執掌五雷令旗。' },
+        'R_A': { char: '仕', name: '文武判官 (仕)', faction: '朱金陣營 • 樟木貼金', side: SIDE_RED, value: 220, desc: '護衛九宮聖駕，左文右武，明察秋毫。' },
+        'R_E': { char: '相', name: '祥瑞麒麟 (相)', faction: '朱金陣營 • 樟木貼金', side: SIDE_RED, value: 230, desc: '踏雲瑞獸鎮守河界，走田字護衛法壇。' },
+        'R_H': { char: '傌', name: '踏火天馬 (傌)', faction: '朱金陣營 • 樟木貼金', side: SIDE_RED, value: 450, desc: '四蹄生烈焰，走日字騰躍陣前（注意蹩馬腿）。' },
+        'R_R': { char: '俥', name: '神明鑾駕 (俥)', faction: '朱金陣營 • 樟木貼金', side: SIDE_RED, value: 950, desc: '雕龍金輿神轎，縱橫直衝所向披靡。' },
+        'R_C': { char: '炮', name: '凌空香爐 (炮)', faction: '朱金陣營 • 樟木貼金', side: SIDE_RED, value: 500, desc: '懸浮八卦三足香爐，隔山施放五雷火符轟擊敵陣！' },
+        'R_P': { char: '兵', name: '八家將 (兵)', faction: '朱金陣營 • 樟木貼金', side: SIDE_RED, value: 110, desc: '手持羽扇刑具之陣頭神將，過楚河後可左右橫掃。' },
 
-        'B_K': { side: SIDE_BLACK, type: 'K', char: '將', name: '玄天北極大帝', desc: '玄石陣營統帥，披髮跣足踏龜蛇，執七星寶劍鎮守北壇。' },
-        'B_A': { side: SIDE_BLACK, type: 'A', char: '士', name: '陰陽司左右使', desc: '黑曜石雕成之冥府判官，步步為營護衛北極大帝。' },
-        'B_E': { side: SIDE_BLACK, type: 'E', char: '象', name: '廟門青石獅',   desc: '閩南古廟鎮殿石獅，威嚴厚重，守護北岸河界。' },
-        'B_H': { side: SIDE_BLACK, type: 'H', char: '馬', name: '玄冥墨玉戰駒', desc: '墨玉雕琢之神駿，躍動如風，馳騁沙場。' },
-        'B_R': { side: SIDE_BLACK, type: 'R', char: '車', name: '玄鐵重簷武轎', desc: '黑曜石與青銅鑄造之武陣神轎，縱橫棋盤所向披靡。' },
-        'B_C': { side: SIDE_BLACK, type: 'C', char: '包', name: '鎮壇玄石雷爐', desc: '聚陰陽二氣之法爐，隔子引動天雷地火轟擊敵陣。' },
-        'B_P': { side: SIDE_BLACK, type: 'P', char: '卒', name: '官將首護衛',   desc: '青面獠牙、手持三叉戟與虎牌之陣頭護法，勇往直前。' }
+        // Black Faction (玄石陣營)
+        'B_K': { char: '將', name: '玄天老祖 (將)', faction: '玄石陣營 • 青石雕玉', side: SIDE_BLACK, value: 10000, desc: '玄石法壇掌教，坐鎮北極九宮，運籌帷幄。' },
+        'B_A': { char: '士', name: '護法陰陽師 (士)', faction: '玄石陣營 • 青石雕玉', side: SIDE_BLACK, value: 220, desc: '青石精雕護法，步踏罡斗守護主將。' },
+        'B_E': { char: '象', name: '鎮殿石獅 (象)', faction: '玄石陣營 • 青石雕玉', side: SIDE_BLACK, value: 230, desc: '閩南廟埕鎮殿石獅，威嚴厚重，不過楚河。' },
+        'B_H': { char: '馬', name: '墨玉神駒 (馬)', faction: '玄石陣營 • 青石雕玉', side: SIDE_BLACK, value: 450, desc: '青石雕琢天馬，疾馳如風，日字奇襲。' },
+        'B_R': { char: '車', name: '玄武戰輦 (車)', faction: '玄石陣營 • 青石雕玉', side: SIDE_BLACK, value: 950, desc: '玄石重裝神輦，長驅直入破陣斬將。' },
+        'B_C': { char: '包', name: '五雷法壇爐 (包)', faction: '玄石陣營 • 青石雕玉', side: SIDE_BLACK, value: 500, desc: '御風玄石鼎爐，借炮架祭出烈焰天雷符。' },
+        'B_P': { char: '卒', name: '官將首 (卒)', faction: '玄石陣營 • 青石雕玉', side: SIDE_BLACK, value: 110, desc: '青面獠牙護法神將，勇往直前絕不後退。' }
     };
 
-    const PIECE_VALUES = {
-        'K': 10000,
-        'R': 900,
-        'C': 450,
-        'H': 400,
-        'E': 200,
-        'A': 200,
-        'P': 100
+    const MASTER_QUOTES = {
+        start: '「香煙裊裊，八卦定乾坤。請施主落子。」',
+        playerMove: [
+            '「步踏七星，頗有章法。」',
+            '「香爐紫煙微動，此著甚妙。」',
+            '「陣頭排兵，氣勢不凡。」',
+            '「施主此步，暗合奇門遁甲。」'
+        ],
+        playerCapture: [
+            '「好一記五雷破陣！貧道小覷施主了。」',
+            '「金光護體，竟破了貧道一尊護法！」',
+            '「陣頭神將果然威猛！」'
+        ],
+        aiCapture: [
+            '「天地無極，乾坤借法！收！」',
+            '「此子已入貧道八卦陣中。」',
+            '「道法自然，承讓了！」'
+        ],
+        check: '「五雷轟頂！將軍！施主小心聖駕！」',
+        winRed: '「施主道行高深，神明護佑，貧道甘拜下風！」',
+        winBlack: '「八卦已定，天意如此。施主再焚香一局如何？」'
     };
 
     class XiangqiEngine {
@@ -369,25 +502,18 @@
         }
 
         reset() {
-            // 10 rows (0..9), 9 cols (0..8)
-            this.board = Array.from({ length: 10 }, () => Array(9).fill(null));
-            const setup = [
-                ['B_R','B_H','B_E','B_A','B_K','B_A','B_E','B_H','B_R'],
-                [null, null, null, null, null, null, null, null, null],
-                [null, 'B_C',null, null, null, null, null, 'B_C',null],
-                ['B_P',null, 'B_P',null, 'B_P',null, 'B_P',null, 'B_P'],
-                [null, null, null, null, null, null, null, null, null],
-                [null, null, null, null, null, null, null, null, null],
-                ['R_P',null, 'R_P',null, 'R_P',null, 'R_P',null, 'R_P'],
-                [null, 'R_C',null, null, null, null, null, 'R_C',null],
-                [null, null, null, null, null, null, null, null, null],
-                ['R_R','R_H','R_E','R_A','R_K','R_A','R_E','R_H','R_R']
+            this.board = [
+                ['B_R', 'B_H', 'B_E', 'B_A', 'B_K', 'B_A', 'B_E', 'B_H', 'B_R'],
+                [null,  null,  null,  null,  null,  null,  null,  null,  null ],
+                [null,  'B_C', null,  null,  null,  null,  null,  'B_C', null ],
+                ['B_P', null,  'B_P', null,  'B_P', null,  'B_P', null,  'B_P'],
+                [null,  null,  null,  null,  null,  null,  null,  null,  null ],
+                [null,  null,  null,  null,  null,  null,  null,  null,  null ],
+                ['R_P', null,  'R_P', null,  'R_P', null,  'R_P', null,  'R_P'],
+                [null,  'R_C', null,  null,  null,  null,  null,  'R_C', null ],
+                [null,  null,  null,  null,  null,  null,  null,  null,  null ],
+                ['R_R', 'R_H', 'R_E', 'R_A', 'R_K', 'R_A', 'R_E', 'R_H', 'R_R']
             ];
-            for (let r = 0; r < 10; r++) {
-                for (let c = 0; c < 9; c++) {
-                    this.board[r][c] = setup[r][c];
-                }
-            }
             this.turn = SIDE_RED;
             this.history = [];
             this.gameOver = false;
@@ -398,68 +524,56 @@
             return b.map(row => row.slice());
         }
 
-        getSide(code) {
-            if (!code) return null;
-            return code.startsWith('R_') ? SIDE_RED : SIDE_BLACK;
-        }
-
-        getType(code) {
-            if (!code) return null;
-            return code.split('_')[1];
-        }
-
         inBounds(r, c) {
             return r >= 0 && r < 10 && c >= 0 && c < 9;
         }
 
-        inPalace(r, c, side) {
-            if (c < 3 || c > 5) return false;
-            if (side === SIDE_RED) return r >= 7 && r <= 9;
-            return r >= 0 && r <= 2;
+        getSide(piece) {
+            if (!piece) return null;
+            return piece.startsWith('R_') ? SIDE_RED : SIDE_BLACK;
         }
 
-        // Pseudo-legal moves for a piece at (r, c)
-        getPseudoMoves(r, c, board = this.board) {
-            const code = board[r][c];
-            if (!code) return [];
-            const side = this.getSide(code);
-            const type = this.getType(code);
+        getType(piece) {
+            if (!piece) return null;
+            return piece.split('_')[1];
+        }
+
+        getPseudoMovesForPiece(r, c, b = this.board) {
+            const piece = b[r][c];
+            if (!piece) return [];
+            const side = this.getSide(piece);
+            const type = this.getType(piece);
             const moves = [];
 
             const addIfValid = (tr, tc) => {
                 if (!this.inBounds(tr, tc)) return false;
-                const target = board[tr][tc];
+                const target = b[tr][tc];
                 if (!target || this.getSide(target) !== side) {
                     moves.push({ fromR: r, fromC: c, toR: tr, toC: tc, captured: target });
-                    return !target; // true if empty (can continue sliding)
+                    return !target;
                 }
                 return false;
             };
 
             if (type === 'K') {
+                const rMin = side === SIDE_RED ? 7 : 0;
+                const rMax = side === SIDE_RED ? 9 : 2;
                 const dirs = [[1,0],[-1,0],[0,1],[0,-1]];
                 for (const [dr, dc] of dirs) {
                     const nr = r + dr, nc = c + dc;
-                    if (this.inPalace(nr, nc, side)) addIfValid(nr, nc);
-                }
-                // Flying General rule (將帥對臉)
-                const step = side === SIDE_RED ? -1 : 1;
-                let nr = r + step;
-                while (this.inBounds(nr, c)) {
-                    const target = board[nr][c];
-                    if (target) {
-                        if (this.getType(target) === 'K' && this.getSide(target) !== side) {
-                            moves.push({ fromR: r, fromC: c, toR: nr, toC: c, captured: target });
-                        }
-                        break;
+                    if (nr >= rMin && nr <= rMax && nc >= 3 && nc <= 5) {
+                        addIfValid(nr, nc);
                     }
-                    nr += step;
                 }
             } else if (type === 'A') {
+                const rMin = side === SIDE_RED ? 7 : 0;
+                const rMax = side === SIDE_RED ? 9 : 2;
                 const dirs = [[1,1],[1,-1],[-1,1],[-1,-1]];
                 for (const [dr, dc] of dirs) {
                     const nr = r + dr, nc = c + dc;
-                    if (this.inPalace(nr, nc, side)) addIfValid(nr, nc);
+                    if (nr >= rMin && nr <= rMax && nc >= 3 && nc <= 5) {
+                        addIfValid(nr, nc);
+                    }
                 }
             } else if (type === 'E') {
                 const dirs = [[2,2],[2,-2],[-2,2],[-2,-2]];
@@ -467,40 +581,30 @@
                     const nr = r + dr, nc = c + dc;
                     const eyeR = r + dr / 2, eyeC = c + dc / 2;
                     if (!this.inBounds(nr, nc)) continue;
-                    // Cannot cross river
                     if (side === SIDE_RED && nr < 5) continue;
                     if (side === SIDE_BLACK && nr > 4) continue;
-                    // Elephant eye blocked check
-                    if (!board[eyeR][eyeC]) {
+                    if (!b[eyeR][eyeC]) {
                         addIfValid(nr, nc);
                     }
                 }
             } else if (type === 'H') {
                 const jumps = [
-                    { dr: -2, dc: -1, legR: -1, legC: 0 },
-                    { dr: -2, dc:  1, legR: -1, legC: 0 },
-                    { dr:  2, dc: -1, legR:  1, legC: 0 },
-                    { dr:  2, dc:  1, legR:  1, legC: 0 },
-                    { dr: -1, dc: -2, legR:  0, legC: -1 },
-                    { dr:  1, dc: -2, legR:  0, legC: -1 },
-                    { dr: -1, dc:  2, legR:  0, legC:  1 },
-                    { dr:  1, dc:  2, legR:  0, legC:  1 }
+                    [-2, -1, -1, 0], [-2, 1, -1, 0],
+                    [2, -1, 1, 0],   [2, 1, 1, 0],
+                    [-1, -2, 0, -1], [1, -2, 0, -1],
+                    [-1, 2, 0, 1],   [1, 2, 0, 1]
                 ];
-                for (const j of jumps) {
-                    const nr = r + j.dr, nc = c + j.dc;
-                    const lr = r + j.legR, lc = c + j.legC;
-                    if (this.inBounds(nr, nc) && !board[lr][lc]) {
-                        addIfValid(nr, nc);
+                for (const [dr, dc, lr, lc] of jumps) {
+                    if (this.inBounds(r + dr, c + dc) && !b[r + lr][c + lc]) {
+                        addIfValid(r + dr, c + dc);
                     }
                 }
             } else if (type === 'R') {
                 const dirs = [[1,0],[-1,0],[0,1],[0,-1]];
                 for (const [dr, dc] of dirs) {
                     let nr = r + dr, nc = c + dc;
-                    while (this.inBounds(nr, nc)) {
-                        if (!addIfValid(nr, nc)) break;
-                        nr += dr;
-                        nc += dc;
+                    while (addIfValid(nr, nc)) {
+                        nr += dr; nc += dc;
                     }
                 }
             } else if (type === 'C') {
@@ -508,26 +612,23 @@
                 for (const [dr, dc] of dirs) {
                     let nr = r + dr, nc = c + dc;
                     let jumped = false;
-                    let screenPos = null;
                     while (this.inBounds(nr, nc)) {
-                        const target = board[nr][nc];
+                        const target = b[nr][nc];
                         if (!jumped) {
                             if (!target) {
                                 moves.push({ fromR: r, fromC: c, toR: nr, toC: nc, captured: null });
                             } else {
                                 jumped = true;
-                                screenPos = { r: nr, c: nc };
                             }
                         } else {
                             if (target) {
                                 if (this.getSide(target) !== side) {
-                                    moves.push({ fromR: r, fromC: c, toR: nr, toC: nc, captured: target, screenPos });
+                                    moves.push({ fromR: r, fromC: c, toR: nr, toC: nc, captured: target });
                                 }
                                 break;
                             }
                         }
-                        nr += dr;
-                        nc += dc;
+                        nr += dr; nc += dc;
                     }
                 }
             } else if (type === 'P') {
@@ -539,30 +640,43 @@
                     addIfValid(r, c + 1);
                 }
             }
+
             return moves;
         }
 
-        isKingInCheck(side, board = this.board) {
-            let kr = -1, kc = -1;
+        kingsFacing(b) {
+            let redK = null, blackK = null;
+            for (let r = 0; r < 10; r++) {
+                for (let c = 3; c <= 5; c++) {
+                    if (b[r][c] === 'R_K') redK = { r, c };
+                    if (b[r][c] === 'B_K') blackK = { r, c };
+                }
+            }
+            if (!redK || !blackK || redK.c !== blackK.c) return false;
+            for (let r = blackK.r + 1; r < redK.r; r++) {
+                if (b[r][redK.c]) return false;
+            }
+            return true;
+        }
+
+        isSideInCheck(side, b = this.board) {
+            if (this.kingsFacing(b)) return true;
             const kingCode = side === SIDE_RED ? 'R_K' : 'B_K';
+            let kr = -1, kc = -1;
             for (let r = 0; r < 10; r++) {
                 for (let c = 0; c < 9; c++) {
-                    if (board[r][c] === kingCode) {
-                        kr = r; kc = c; break;
-                    }
+                    if (b[r][c] === kingCode) { kr = r; kc = c; break; }
                 }
-                if (kr !== -1) break;
             }
             if (kr === -1) return true;
 
-            const oppSide = side === SIDE_RED ? SIDE_BLACK : SIDE_RED;
+            const opp = side === SIDE_RED ? SIDE_BLACK : SIDE_RED;
             for (let r = 0; r < 10; r++) {
                 for (let c = 0; c < 9; c++) {
-                    const code = board[r][c];
-                    if (code && this.getSide(code) === oppSide) {
-                        const moves = this.getPseudoMoves(r, c, board);
-                        for (const m of moves) {
-                            if (m.toR === kr && m.toC === kc) return true;
+                    if (b[r][c] && this.getSide(b[r][c]) === opp) {
+                        const oppMoves = this.getPseudoMovesForPiece(r, c, b);
+                        if (oppMoves.some(m => m.toR === kr && m.toC === kc)) {
+                            return true;
                         }
                     }
                 }
@@ -570,26 +684,25 @@
             return false;
         }
 
-        getLegalMovesForPiece(r, c, board = this.board) {
-            const code = board[r][c];
-            if (!code) return [];
-            const side = this.getSide(code);
-            const pseudo = this.getPseudoMoves(r, c, board);
+        getLegalMovesForPiece(r, c, b = this.board) {
+            const piece = b[r][c];
+            if (!piece) return [];
+            const side = this.getSide(piece);
+            const pseudo = this.getPseudoMovesForPiece(r, c, b);
             return pseudo.filter(m => {
-                const nextBoard = this.cloneBoard(board);
-                nextBoard[m.toR][m.toC] = nextBoard[m.fromR][m.fromC];
-                nextBoard[m.fromR][m.fromC] = null;
-                return !this.isKingInCheck(side, nextBoard);
+                const nextB = this.cloneBoard(b);
+                nextB[m.toR][m.toC] = nextB[m.fromR][m.fromC];
+                nextB[m.fromR][m.fromC] = null;
+                return !this.isSideInCheck(side, nextB);
             });
         }
 
-        getAllLegalMoves(side, board = this.board) {
+        getAllLegalMoves(side, b = this.board) {
             const all = [];
             for (let r = 0; r < 10; r++) {
                 for (let c = 0; c < 9; c++) {
-                    const code = board[r][c];
-                    if (code && this.getSide(code) === side) {
-                        all.push(...this.getLegalMovesForPiece(r, c, board));
+                    if (b[r][c] && this.getSide(b[r][c]) === side) {
+                        all.push(...this.getLegalMovesForPiece(r, c, b));
                     }
                 }
             }
@@ -597,30 +710,45 @@
         }
 
         makeMove(move) {
+            const snapshot = this.cloneBoard();
             const piece = this.board[move.fromR][move.fromC];
             const captured = this.board[move.toR][move.toC];
-            this.history.push({
-                move,
-                piece,
-                captured,
-                boardSnapshot: this.cloneBoard()
-            });
+
             this.board[move.toR][move.toC] = piece;
             this.board[move.fromR][move.fromC] = null;
-            this.turn = this.turn === SIDE_RED ? SIDE_BLACK : SIDE_RED;
 
-            const oppMoves = this.getAllLegalMoves(this.turn);
-            const inCheck = this.isKingInCheck(this.turn);
-            if (oppMoves.length === 0) {
+            this.history.push({ move, boardSnapshot: snapshot, captured });
+
+            const nextTurn = this.turn === SIDE_RED ? SIDE_BLACK : SIDE_RED;
+            this.turn = nextTurn;
+
+            const inCheck = this.isSideInCheck(nextTurn);
+            const legalNext = this.getAllLegalMoves(nextTurn);
+
+            if (captured === 'R_K' || captured === 'B_K' || legalNext.length === 0) {
                 this.gameOver = true;
-                this.winner = this.turn === SIDE_RED ? SIDE_BLACK : SIDE_RED;
+                this.winner = nextTurn === SIDE_RED ? SIDE_BLACK : SIDE_RED;
             }
-            return { piece, captured, inCheck, gameOver: this.gameOver, winner: this.winner };
+
+            return {
+                piece,
+                captured,
+                inCheck,
+                gameOver: this.gameOver,
+                winner: this.winner
+            };
         }
 
-        undoTurnPair() {
-            // Undo AI move + Player move so it returns to Player's turn
+        undoTurnPair(isPvP = false) {
             if (this.history.length === 0) return false;
+            if (isPvP) {
+                const prev = this.history.pop();
+                this.board = prev.boardSnapshot;
+                this.turn = this.turn === SIDE_RED ? SIDE_BLACK : SIDE_RED;
+                this.gameOver = false;
+                this.winner = null;
+                return true;
+            }
             if (this.turn === SIDE_RED && this.history.length >= 2) {
                 this.history.pop();
                 const prev = this.history.pop();
@@ -640,93 +768,48 @@
             return false;
         }
 
-        // Evaluate board from BLACK (AI) perspective
-        evaluateBoard(board) {
+        evaluateBoard(b) {
             let score = 0;
             for (let r = 0; r < 10; r++) {
                 for (let c = 0; c < 9; c++) {
-                    const code = board[r][c];
-                    if (!code) continue;
-                    const side = this.getSide(code);
-                    const type = this.getType(code);
-                    let val = PIECE_VALUES[type] || 0;
+                    const p = b[r][c];
+                    if (!p) continue;
+                    const meta = PIECE_META[p];
+                    let val = meta.value;
 
-                    // Positional bonuses
+                    const type = this.getType(p);
                     if (type === 'P') {
-                        const crossed = side === SIDE_BLACK ? r >= 5 : r <= 4;
-                        if (crossed) val += 110;
-                        // Central pawn bonus
-                        if (c >= 3 && c <= 5) val += 25;
+                        if (meta.side === SIDE_BLACK && r >= 5) val += 75 + (4 - Math.abs(4 - c)) * 12;
+                        if (meta.side === SIDE_RED && r <= 4) val += 75 + (4 - Math.abs(4 - c)) * 12;
                     } else if (type === 'H' || type === 'C') {
-                        // Central control bonus
-                        if (c >= 2 && c <= 6) val += 20;
-                    } else if (type === 'R') {
-                        // Open file / active rank bonus
-                        if (r >= 2 && r <= 7) val += 25;
+                        val += (4 - Math.abs(4 - c)) * 8;
                     }
 
-                    score += (side === SIDE_BLACK ? val : -val);
+                    score += meta.side === SIDE_BLACK ? val : -val;
                 }
             }
             return score;
         }
 
-        chooseAIMove(difficulty = 2) {
-            const moves = this.getAllLegalMoves(SIDE_BLACK);
-            if (moves.length === 0) return null;
-
-            // Difficulty 1: Novice (depth 1 + occasional randomness)
-            // Difficulty 2: Adept (depth 2 alpha-beta)
-            // Difficulty 3: Grandmaster (depth 3 alpha-beta with move ordering)
-            const maxDepth = difficulty === 1 ? 1 : (difficulty === 2 ? 2 : 3);
-
-            // Order captures first for better alpha-beta pruning
-            moves.sort((a, b) => (b.captured ? 10 : 0) - (a.captured ? 10 : 0));
-
-            let bestScore = -Infinity;
-            let bestMoves = [];
-
-            for (const m of moves) {
-                const nextBoard = this.cloneBoard();
-                nextBoard[m.toR][m.toC] = nextBoard[m.fromR][m.fromC];
-                nextBoard[m.fromR][m.fromC] = null;
-
-                let score = this.minimax(nextBoard, maxDepth - 1, -Infinity, Infinity, false);
-                if (difficulty === 1) {
-                    score += (Math.random() - 0.5) * 180;
-                } else {
-                    score += (Math.random() - 0.5) * 12;
-                }
-
-                if (score > bestScore) {
-                    bestScore = score;
-                    bestMoves = [m];
-                } else if (Math.abs(score - bestScore) < 5) {
-                    bestMoves.push(m);
-                }
-            }
-            return bestMoves[Math.floor(Math.random() * bestMoves.length)];
-        }
-
-        minimax(board, depth, alpha, beta, isMaximizing) {
+        minimax(b, depth, alpha, beta, maximizingBlack) {
             if (depth === 0) {
-                return this.evaluateBoard(board);
+                return this.evaluateBoard(b);
             }
-            const side = isMaximizing ? SIDE_BLACK : SIDE_RED;
-            const moves = this.getAllLegalMoves(side, board);
+            const side = maximizingBlack ? SIDE_BLACK : SIDE_RED;
+            const moves = this.getAllLegalMoves(side, b);
             if (moves.length === 0) {
-                return isMaximizing ? -99999 : 99999;
+                return maximizingBlack ? -99999 : 99999;
             }
 
-            moves.sort((a, b) => (b.captured ? 10 : 0) - (a.captured ? 10 : 0));
+            moves.sort((a, m2) => (m2.captured ? 1 : 0) - (a.captured ? 1 : 0));
 
-            if (isMaximizing) {
+            if (maximizingBlack) {
                 let maxEval = -Infinity;
                 for (const m of moves) {
-                    const nextBoard = this.cloneBoard(board);
-                    nextBoard[m.toR][m.toC] = nextBoard[m.fromR][m.fromC];
-                    nextBoard[m.fromR][m.fromC] = null;
-                    const ev = this.minimax(nextBoard, depth - 1, alpha, beta, false);
+                    const nb = this.cloneBoard(b);
+                    nb[m.toR][m.toC] = nb[m.fromR][m.fromC];
+                    nb[m.fromR][m.fromC] = null;
+                    const ev = this.minimax(nb, depth - 1, alpha, beta, false);
                     maxEval = Math.max(maxEval, ev);
                     alpha = Math.max(alpha, ev);
                     if (beta <= alpha) break;
@@ -735,10 +818,10 @@
             } else {
                 let minEval = Infinity;
                 for (const m of moves) {
-                    const nextBoard = this.cloneBoard(board);
-                    nextBoard[m.toR][m.toC] = nextBoard[m.fromR][m.fromC];
-                    nextBoard[m.fromR][m.fromC] = null;
-                    const ev = this.minimax(nextBoard, depth - 1, alpha, beta, true);
+                    const nb = this.cloneBoard(b);
+                    nb[m.toR][m.toC] = nb[m.fromR][m.fromC];
+                    nb[m.fromR][m.fromC] = null;
+                    const ev = this.minimax(nb, depth - 1, alpha, beta, true);
                     minEval = Math.min(minEval, ev);
                     beta = Math.min(beta, ev);
                     if (beta <= alpha) break;
@@ -746,164 +829,181 @@
                 return minEval;
             }
         }
+
+        chooseAIMove(difficulty = 2) {
+            const moves = this.getAllLegalMoves(SIDE_BLACK);
+            if (moves.length === 0) return null;
+
+            const depth = difficulty === 1 ? 1 : (difficulty === 2 ? 2 : 3);
+            let bestScore = -Infinity;
+            let bestMoves = [];
+
+            for (const m of moves) {
+                const nextBoard = this.cloneBoard();
+                nextBoard[m.toR][m.toC] = nextBoard[m.fromR][m.fromC];
+                nextBoard[m.fromR][m.fromC] = null;
+                let sc = this.minimax(nextBoard, depth - 1, -Infinity, Infinity, false);
+                if (difficulty === 1) sc += (Math.random() - 0.5) * 140;
+
+                if (sc > bestScore) {
+                    bestScore = sc;
+                    bestMoves = [m];
+                } else if (Math.abs(sc - bestScore) < 5) {
+                    bestMoves.push(m);
+                }
+            }
+
+            return bestMoves[Math.floor(Math.random() * bestMoves.length)];
+        }
+
+        chooseBestMoveForSide(side, difficulty = 2) {
+            const moves = this.getAllLegalMoves(side);
+            if (moves.length === 0) return null;
+            const isMax = side === SIDE_BLACK;
+            let bestScore = isMax ? -Infinity : Infinity;
+            let bestMove = moves[0];
+
+            for (const m of moves) {
+                const nextBoard = this.cloneBoard();
+                nextBoard[m.toR][m.toC] = nextBoard[m.fromR][m.fromC];
+                nextBoard[m.fromR][m.fromC] = null;
+                const sc = this.minimax(nextBoard, difficulty, -Infinity, Infinity, !isMax);
+                if (isMax ? sc > bestScore : sc < bestScore) {
+                    bestScore = sc;
+                    bestMove = m;
+                }
+            }
+            return bestMove;
+        }
     }
 
-    // ----------------------------------------------------------------------------
-    // 3. PROCEDURAL TEXTURES & SHADER HELPERS (No External Image URLs)
-    // ----------------------------------------------------------------------------
-    function createCalligraphyTexture(char, isRed, bgHex, borderHex, textHex) {
+    // ============================================================================
+    // 3. PROCEDURAL CANVAS TEXTURES (CHU RIVER BAGUA, PIECE GLYPHS, TALISMANS)
+    // ============================================================================
+    function createChuRiverTexture() {
+        const canvas = document.createElement('canvas');
+        canvas.width = 1024;
+        canvas.height = 160;
+        const ctx = canvas.getContext('2d');
+
+        const grad = ctx.createLinearGradient(0, 0, 1024, 0);
+        grad.addColorStop(0, '#0f292e');
+        grad.addColorStop(0.5, '#134e4a');
+        grad.addColorStop(1, '#0f292e');
+        ctx.fillStyle = grad;
+        ctx.fillRect(0, 0, 1024, 160);
+
+        ctx.strokeStyle = 'rgba(245, 158, 11, 0.45)';
+        ctx.lineWidth = 3;
+        ctx.strokeRect(8, 8, 1008, 144);
+
+        ctx.save();
+        ctx.translate(512, 80);
+        ctx.strokeStyle = 'rgba(94, 234, 212, 0.65)';
+        ctx.lineWidth = 3;
+        ctx.beginPath();
+        ctx.arc(0, 0, 56, 0, Math.PI * 2);
+        ctx.stroke();
+
+        ctx.fillStyle = 'rgba(254, 240, 138, 0.25)';
+        ctx.beginPath();
+        ctx.arc(0, 0, 44, -Math.PI / 2, Math.PI / 2);
+        ctx.fill();
+
+        ctx.fillStyle = 'rgba(94, 234, 212, 0.75)';
+        ctx.beginPath();
+        ctx.arc(0, -22, 7, 0, Math.PI * 2);
+        ctx.arc(0, 22, 7, 0, Math.PI * 2);
+        ctx.fill();
+        ctx.restore();
+
+        ctx.font = '900 66px "Noto Serif TC", serif';
+        ctx.textAlign = 'center';
+        ctx.textBaseline = 'middle';
+        ctx.fillStyle = '#fde68a';
+        ctx.shadowColor = '#f59e0b';
+        ctx.shadowBlur = 16;
+        ctx.fillText('楚 河', 240, 82);
+        ctx.fillText('漢 界', 784, 82);
+
+        return new THREE.CanvasTexture(canvas);
+    }
+
+    function createPieceGlyphTexture(char, isRed) {
         const canvas = document.createElement('canvas');
         canvas.width = 256;
         canvas.height = 256;
         const ctx = canvas.getContext('2d');
 
-        // Stone / Camphor wood grain background
-        ctx.fillStyle = bgHex;
-        ctx.fillRect(0, 0, 256, 256);
+        ctx.fillStyle = isRed ? '#7f1d1d' : '#18181b';
+        ctx.beginPath();
+        ctx.arc(128, 128, 120, 0, Math.PI * 2);
+        ctx.fill();
 
-        // Subtle noise speckles for carved stone texture
-        for (let i = 0; i < 1400; i++) {
-            ctx.fillStyle = Math.random() > 0.5 ? 'rgba(255,255,255,0.04)' : 'rgba(0,0,0,0.08)';
-            ctx.fillRect(Math.random() * 256, Math.random() * 256, 2, 2);
-        }
-
-        // Outer concentric carved ring
-        ctx.strokeStyle = borderHex;
+        ctx.strokeStyle = isRed ? '#fbbf24' : '#34d399';
         ctx.lineWidth = 10;
         ctx.beginPath();
-        ctx.arc(128, 128, 112, 0, Math.PI * 2);
+        ctx.arc(128, 128, 108, 0, Math.PI * 2);
         ctx.stroke();
 
-        // Inner auspicious key-fret ring
-        ctx.lineWidth = 3;
-        ctx.setLineDash([8, 4]);
-        ctx.beginPath();
-        ctx.arc(128, 128, 98, 0, Math.PI * 2);
-        ctx.stroke();
-        ctx.setLineDash([]);
-
-        // Engraved Chinese Character
-        ctx.fillStyle = textHex;
-        ctx.font = '900 128px "Noto Serif TC", serif';
+        ctx.font = '900 144px "Noto Serif TC", serif';
         ctx.textAlign = 'center';
         ctx.textBaseline = 'middle';
-        ctx.shadowColor = isRed ? 'rgba(255, 200, 80, 0.6)' : 'rgba(50, 255, 190, 0.5)';
+        ctx.fillStyle = isRed ? '#fef08a' : '#6ee7b7';
+        ctx.shadowColor = isRed ? '#f59e0b' : '#10b981';
         ctx.shadowBlur = 12;
         ctx.fillText(char, 128, 134);
 
-        const tex = new THREE.CanvasTexture(canvas);
-        tex.anisotropy = 4;
-        return tex;
+        return new THREE.CanvasTexture(canvas);
     }
 
     function createFloatingLabelTexture(char, isRed) {
         const canvas = document.createElement('canvas');
-        canvas.width = 128;
-        canvas.height = 128;
-        const ctx = canvas.getContext('2d');
-
-        // Octagonal / Circular Temple Plaque (神將名牌)
-        ctx.save();
-        ctx.translate(64, 64);
-
-        // Outer glowing aura
-        ctx.shadowColor = isRed ? 'rgba(253, 224, 71, 0.9)' : 'rgba(52, 211, 153, 0.9)';
-        ctx.shadowBlur = 14;
-
-        // Plaque background
-        ctx.fillStyle = isRed ? '#7f1d1d' : '#0f172a';
-        ctx.beginPath();
-        ctx.arc(0, 0, 50, 0, Math.PI * 2);
-        ctx.fill();
-
-        // Double gilded / jade border
-        ctx.shadowBlur = 0;
-        ctx.strokeStyle = isRed ? '#facc15' : '#34d399';
-        ctx.lineWidth = 6;
-        ctx.beginPath();
-        ctx.arc(0, 0, 48, 0, Math.PI * 2);
-        ctx.stroke();
-
-        ctx.strokeStyle = isRed ? '#fef08a' : '#a7f3d0';
-        ctx.lineWidth = 2;
-        ctx.beginPath();
-        ctx.arc(0, 0, 40, 0, Math.PI * 2);
-        ctx.stroke();
-
-        // Crisp high-contrast Chinese character
-        ctx.fillStyle = isRed ? '#fef08a' : '#6ee7b7';
-        ctx.font = '900 64px "Noto Serif TC", serif';
-        ctx.textAlign = 'center';
-        ctx.textBaseline = 'middle';
-        ctx.fillText(char, 0, 4);
-        ctx.restore();
-
-        const tex = new THREE.CanvasTexture(canvas);
-        tex.anisotropy = 4;
-        return tex;
-    }
-
-    function createRiverTexture() {
-        const canvas = document.createElement('canvas');
-        canvas.width = 1024;
+        canvas.width = 256;
         canvas.height = 256;
         const ctx = canvas.getContext('2d');
 
-        // Deep jade-indigo mystical water base
-        const grad = ctx.createLinearGradient(0, 0, 1024, 0);
-        grad.addColorStop(0, '#071b1e');
-        grad.addColorStop(0.5, '#0f363b');
-        grad.addColorStop(1, '#071b1e');
-        ctx.fillStyle = grad;
-        ctx.fillRect(0, 0, 1024, 256);
-
-        // Swirling Bagua energy ripples
-        ctx.strokeStyle = 'rgba(80, 235, 200, 0.25)';
-        ctx.lineWidth = 3;
-        for (let y = 24; y < 256; y += 28) {
-            ctx.beginPath();
-            for (let x = 0; x <= 1024; x += 16) {
-                const wave = Math.sin(x * 0.02 + y) * 8;
-                if (x === 0) ctx.moveTo(x, y + wave);
-                else ctx.lineTo(x, y + wave);
-            }
-            ctx.stroke();
-        }
-
-        // Central Bagua Yin-Yang Emblem
-        ctx.save();
-        ctx.translate(512, 128);
-        ctx.strokeStyle = 'rgba(245, 200, 90, 0.7)';
-        ctx.lineWidth = 4;
+        ctx.fillStyle = 'rgba(0, 0, 0, 0.55)';
         ctx.beginPath();
-        ctx.arc(0, 0, 74, 0, Math.PI * 2);
+        ctx.arc(128, 134, 96, 0, Math.PI * 2);
+        ctx.fill();
+
+        const bgGrad = ctx.createRadialGradient(128, 110, 12, 128, 128, 92);
+        if (isRed) {
+            bgGrad.addColorStop(0, '#b91c1c');
+            bgGrad.addColorStop(1, '#450a0a');
+        } else {
+            bgGrad.addColorStop(0, '#064e3b');
+            bgGrad.addColorStop(1, '#090d0c');
+        }
+        ctx.fillStyle = bgGrad;
+        ctx.beginPath();
+        ctx.arc(128, 128, 90, 0, Math.PI * 2);
+        ctx.fill();
+
+        ctx.strokeStyle = isRed ? '#fde047' : '#34d399';
+        ctx.lineWidth = 10;
+        ctx.beginPath();
+        ctx.arc(128, 128, 86, 0, Math.PI * 2);
         ctx.stroke();
 
-        // Eight Trigrams (Bagua) lines around center
-        for (let i = 0; i < 8; i++) {
-            ctx.save();
-            ctx.rotate((i * Math.PI) / 4);
-            ctx.fillStyle = 'rgba(253, 224, 141, 0.65)';
-            ctx.fillRect(-16, -94, 32, 4);
-            ctx.fillRect(-16, -102, 13, 4);
-            ctx.fillRect(3, -102, 13, 4);
-            ctx.restore();
-        }
-        ctx.restore();
+        ctx.strokeStyle = 'rgba(255,255,255,0.4)';
+        ctx.lineWidth = 3;
+        ctx.beginPath();
+        ctx.arc(128, 128, 72, 0, Math.PI * 2);
+        ctx.stroke();
 
-        // Calligraphy: 楚 河  |  漢 界
-        ctx.fillStyle = 'rgba(253, 224, 141, 0.88)';
-        ctx.font = '900 84px "Noto Serif TC", serif';
+        ctx.font = '900 116px "Noto Serif TC", serif';
         ctx.textAlign = 'center';
         ctx.textBaseline = 'middle';
-        ctx.shadowColor = '#2dd4bf';
-        ctx.shadowBlur = 18;
-        ctx.fillText('楚   河', 240, 130);
-        ctx.fillText('漢   界', 784, 130);
+        ctx.lineWidth = 8;
+        ctx.strokeStyle = '#000000';
+        ctx.strokeText(char, 128, 134);
 
-        const tex = new THREE.CanvasTexture(canvas);
-        tex.wrapS = THREE.RepeatWrapping;
-        return tex;
+        ctx.fillStyle = isRed ? '#fef08a' : '#a7f3d0';
+        ctx.fillText(char, 128, 134);
+
+        return new THREE.CanvasTexture(canvas);
     }
 
     function createTalismanTexture() {
@@ -912,26 +1012,26 @@
         canvas.height = 256;
         const ctx = canvas.getContext('2d');
 
-        // Yellow joss paper (黃符紙)
-        ctx.fillStyle = '#f5c842';
+        ctx.fillStyle = '#facc15';
         ctx.fillRect(0, 0, 128, 256);
 
-        // Cinnabar red Taoist talismanic brushwork (硃砂符膽)
-        ctx.strokeStyle = '#b91c1c';
-        ctx.lineWidth = 6;
+        ctx.strokeStyle = '#dc2626';
+        ctx.lineWidth = 8;
         ctx.strokeRect(10, 10, 108, 236);
 
         ctx.beginPath();
         ctx.moveTo(64, 24);
         ctx.lineTo(64, 230);
-        for (let y = 45; y <= 205; y += 32) {
-            ctx.moveTo(30, y);
-            ctx.quadraticCurveTo(64, y - 18, 98, y);
-        }
+        ctx.moveTo(30, 65);
+        ctx.lineTo(98, 65);
+        ctx.moveTo(28, 110);
+        ctx.lineTo(100, 95);
+        ctx.moveTo(34, 155);
+        ctx.lineTo(94, 175);
         ctx.stroke();
 
-        ctx.fillStyle = '#991b1b';
         ctx.font = '900 34px "Noto Serif TC", serif';
+        ctx.fillStyle = '#b91c1c';
         ctx.textAlign = 'center';
         ctx.fillText('敕令', 64, 52);
         ctx.fillText('五雷', 64, 140);
@@ -939,33 +1039,94 @@
         return new THREE.CanvasTexture(canvas);
     }
 
-    // ----------------------------------------------------------------------------
+    function createBaguaCircleTexture() {
+        const canvas = document.createElement('canvas');
+        canvas.width = 256;
+        canvas.height = 256;
+        const ctx = canvas.getContext('2d');
+        ctx.translate(128, 128);
+
+        ctx.strokeStyle = '#fde047';
+        ctx.lineWidth = 5;
+        ctx.beginPath();
+        ctx.arc(0, 0, 114, 0, Math.PI * 2);
+        ctx.stroke();
+
+        ctx.lineWidth = 2.5;
+        ctx.beginPath();
+        ctx.arc(0, 0, 84, 0, Math.PI * 2);
+        ctx.stroke();
+
+        for (let i = 0; i < 8; i++) {
+            ctx.save();
+            ctx.rotate((i * Math.PI) / 4);
+            ctx.fillStyle = '#facc15';
+            ctx.fillRect(-16, -104, 32, 4);
+            ctx.fillRect(-16, -96, 13, 4);
+            ctx.fillRect(3, -96, 13, 4);
+            ctx.restore();
+        }
+
+        const stars = [[-36,-18], [-18,-26], [0,-16], [14,-4], [38,-8], [44,16], [18,22]];
+        ctx.strokeStyle = 'rgba(254, 240, 138, 0.85)';
+        ctx.lineWidth = 2;
+        ctx.beginPath();
+        stars.forEach(([sx, sy], idx) => {
+            if (idx === 0) ctx.moveTo(sx, sy);
+            else ctx.lineTo(sx, sy);
+        });
+        ctx.stroke();
+
+        stars.forEach(([sx, sy]) => {
+            ctx.fillStyle = '#ffffff';
+            ctx.beginPath();
+            ctx.arc(sx, sy, 4, 0, Math.PI * 2);
+            ctx.fill();
+        });
+
+        return new THREE.CanvasTexture(canvas);
+    }
+
+    // ============================================================================
     // 4. 3D TEMPLE SCENE, DRAGON PILLARS, SCULPTED ZHENTOU PIECES & VFX
-    // ----------------------------------------------------------------------------
+    // ============================================================================
     class TempleXiangqi3D {
         constructor(canvas) {
             this.canvas = canvas;
             this.engine = new XiangqiEngine();
-            this.tileSize = 1.35; // World units per grid intersection
-            this.pieceMeshes = new Map(); // key: "r,c" -> THREE.Group
+            this.tileSize = 1.35;
+            this.pieceMeshes = new Map();
             this.selectedPos = null;
             this.validMoves = [];
             this.moveMarkers = [];
             this.selectionRing = null;
+            this.lastMoveMarkers = [];
+            this.hintBeam = null;
+            this.capturedDisplayRed = [];
+            this.capturedDisplayBlack = [];
             this.isAnimating = false;
-            this.cameraPreset = 0; // 0: Dramatic Temple Angle, 1: Top-Down Tactical, 2: Low Altar Eye
+            this.isPvP = false;
+            this.cameraPreset = 0;
 
-            // Particle systems
+            this.killCamTimer = 0;
+            this.killCamFocus = new THREE.Vector3();
+
             this.incenseParticles = [];
             this.debrisParticles = [];
             this.spellProjectiles = [];
             this.floatingEmbers = [];
+            this.shockwaves = [];
+            this.lightningBolts = [];
+            this.screenShake = 0;
+            this.impactFlash = 0;
 
             this.talismanTex = createTalismanTexture();
+            this.baguaCircleTex = createBaguaCircleTexture();
 
             this.initThree();
             this.buildMinnanTempleHall();
             this.buildInlaidStoneBoard();
+            this.buildCapturedShrines();
             this.buildAtmosphereParticles();
             this.syncPiecesFromEngine();
             this.bindEvents();
@@ -973,12 +1134,12 @@
 
         initThree() {
             this.scene = new THREE.Scene();
-            this.scene.background = new THREE.Color(0x0c0604);
-            this.scene.fog = new THREE.FogExp2(0x140906, 0.022);
+            this.scene.background = new THREE.Color(0x140907);
+            this.scene.fog = new THREE.FogExp2(0x1a0c09, 0.022);
 
-            this.camera = new THREE.PerspectiveCamera(44, window.innerWidth / window.innerHeight, 0.1, 140);
-            this.targetCamPos = new THREE.Vector3(0, 14.5, 11.8);
-            this.targetLookAt = new THREE.Vector3(0, 0, 0.6);
+            this.camera = new THREE.PerspectiveCamera(44, window.innerWidth / window.innerHeight, 0.1, 120);
+            this.targetCamPos = new THREE.Vector3(0, 14.8, 12.6);
+            this.targetLookAt = new THREE.Vector3(0, 0.2, 0.4);
             this.camera.position.copy(this.targetCamPos);
             this.camera.lookAt(this.targetLookAt);
 
@@ -987,66 +1148,52 @@
             this.renderer.setPixelRatio(Math.min(window.devicePixelRatio, 2));
             this.renderer.shadowMap.enabled = true;
             this.renderer.shadowMap.type = THREE.PCFSoftShadowMap;
-            // Orbit-like manual spherical offset & zoom scale
-            this.camYaw = 0;
-            this.camPitch = 0;
-            this.camZoom = 1.0;
-            this.isDragging = false;
-            this.prevPointer = { x: 0, y: 0 };
-            this.dragDistance = 0;
-            this.initialPinchDist = null;
-            this.initialPinchZoom = 1.0;
+            this.renderer.toneMapping = THREE.ACESFilmicToneMapping;
+            this.renderer.toneMappingExposure = 1.25;
 
-            // Dramatic Temple Lighting
-            const ambient = new THREE.AmbientLight(0xffd7a8, 0.42);
+            const ambient = new THREE.AmbientLight(0xffe4b5, 0.75);
             this.scene.add(ambient);
 
-            // Overhead Sacred Lantern / Skylight Key Light
-            const mainLight = new THREE.DirectionalLight(0xffe4b5, 1.35);
-            mainLight.position.set(6, 22, 10);
+            const hemi = new THREE.HemisphereLight(0xffb74d, 0x261410, 0.65);
+            this.scene.add(hemi);
+
+            const mainLight = new THREE.DirectionalLight(0xffd580, 1.45);
+            mainLight.position.set(7, 19, 11);
             mainLight.castShadow = true;
             mainLight.shadow.mapSize.width = 2048;
             mainLight.shadow.mapSize.height = 2048;
             mainLight.shadow.camera.near = 2;
-            mainLight.shadow.camera.far = 50;
-            const d = 12;
+            mainLight.shadow.camera.far = 45;
+            const d = 11;
             mainLight.shadow.camera.left = -d;
             mainLight.shadow.camera.right = d;
             mainLight.shadow.camera.top = d;
             mainLight.shadow.camera.bottom = -d;
-            mainLight.shadow.bias = -0.0005;
             this.scene.add(mainLight);
 
-            // Warm Cinnabar Lantern Lights (Left & Right)
-            this.lanternLight1 = new THREE.PointLight(0xff6a1a, 1.8, 26);
-            this.lanternLight1.position.set(-9.5, 7.5, -4);
+            this.lanternLight1 = new THREE.PointLight(0xff4500, 1.8, 22);
+            this.lanternLight1.position.set(-7.5, 7.5, -5.5);
             this.scene.add(this.lanternLight1);
 
-            this.lanternLight2 = new THREE.PointLight(0xff6a1a, 1.8, 26);
-            this.lanternLight2.position.set(9.5, 7.5, -4);
+            this.lanternLight2 = new THREE.PointLight(0xff4500, 1.8, 22);
+            this.lanternLight2.position.set(7.5, 7.5, -5.5);
             this.scene.add(this.lanternLight2);
 
-            // Ethereal Jade Bagua River Glow
-            this.riverLight = new THREE.PointLight(0x2dd4bf, 1.25, 14);
-            this.riverLight.position.set(0, 1.2, 0);
+            this.riverLight = new THREE.PointLight(0x2dd4bf, 1.2, 12);
+            this.riverLight.position.set(0, 1.8, 0);
             this.scene.add(this.riverLight);
 
-            this.raycaster = new THREE.Raycaster();
-            this.pointerNDC = new THREE.Vector2();
-        }
-
-        // Convert board (row 0..9, col 0..8) to 3D World Coordinates
-        boardToWorld(r, c) {
-            const x = (c - 4) * this.tileSize;
-            const z = (r - 4.5) * this.tileSize;
-            return new THREE.Vector3(x, 0.15, z);
+            this.impactLight = new THREE.PointLight(0xfde047, 0, 18);
+            this.impactLight.position.set(0, 3, 0);
+            this.scene.add(this.impactLight);
         }
 
         buildMinnanTempleHall() {
-            // Ornate Stone Temple Floor
-            const floorGeo = new THREE.PlaneGeometry(64, 64);
+            const hallGroup = new THREE.Group();
+
+            const floorGeo = new THREE.PlaneGeometry(54, 54);
             const floorMat = new THREE.MeshStandardMaterial({
-                color: 0x1c1715,
+                color: 0x291a16,
                 roughness: 0.72,
                 metalness: 0.15
             });
@@ -1054,449 +1201,753 @@
             floor.rotation.x = -Math.PI / 2;
             floor.position.y = -0.02;
             floor.receiveShadow = true;
-            this.scene.add(floor);
+            hallGroup.add(floor);
 
-            // Four Carved Minnan Dragon Pillars (盤龍石柱) framing the hall
             const pillarPositions = [
-                [-10.5, -9.5], [10.5, -9.5],
-                [-10.5,  9.5], [10.5,  9.5]
+                [-9.8, -8.5], [9.8, -8.5],
+                [-9.8, 8.5],  [9.8, 8.5]
             ];
-            const stoneMat = new THREE.MeshStandardMaterial({ color: 0x3b3532, roughness: 0.65, metalness: 0.2 });
-            const goldMat = new THREE.MeshStandardMaterial({ color: 0xd4af37, roughness: 0.3, metalness: 0.85 });
-            const cinnabarMat = new THREE.MeshStandardMaterial({ color: 0x8b1a14, roughness: 0.45, metalness: 0.25 });
-
-            pillarPositions.forEach(([px, pz], idx) => {
-                const pillarGroup = new THREE.Group();
-                pillarGroup.position.set(px, 0, pz);
-
-                // Octagonal Drum Base (柱珠)
-                const base = new THREE.Mesh(new THREE.CylinderGeometry(1.15, 1.35, 1.2, 8), stoneMat);
-                base.position.y = 0.6;
-                base.castShadow = true;
-                base.receiveShadow = true;
-                pillarGroup.add(base);
-
-                // Main Cinnabar & Carved Stone Column
-                const shaft = new THREE.Mesh(new THREE.CylinderGeometry(0.78, 0.85, 16, 20), cinnabarMat);
-                shaft.position.y = 8.6;
-                shaft.castShadow = true;
-                pillarGroup.add(shaft);
-
-                // Coiling Carved Stone & Gilded Dragon Spiral around the pillar
-                const dragonPoints = [];
-                for (let t = 0; t <= 48; t++) {
-                    const angle = t * 0.32 + idx;
-                    const y = 1.6 + (t / 48) * 13.5;
-                    const rad = 0.94 + Math.sin(t * 0.5) * 0.06;
-                    dragonPoints.push(new THREE.Vector3(Math.cos(angle) * rad, y, Math.sin(angle) * rad));
-                }
-                const curve = new THREE.CatmullRomCurve3(dragonPoints);
-                const dragonGeo = new THREE.TubeGeometry(curve, 64, 0.19, 10, false);
-                const dragonMesh = new THREE.Mesh(dragonGeo, goldMat);
-                dragonMesh.castShadow = true;
-                pillarGroup.add(dragonMesh);
-
-                // Dragon Head & Pearl near upper middle
-                const head = new THREE.Mesh(new THREE.DodecahedronGeometry(0.38, 1), goldMat);
-                const headPt = dragonPoints[36];
-                head.position.copy(headPt);
-                pillarGroup.add(head);
-
-                this.scene.add(pillarGroup);
+            const redLacquerMat = new THREE.MeshStandardMaterial({
+                color: 0x7f1d1d,
+                roughness: 0.28,
+                metalness: 0.25
+            });
+            const goldCarvingMat = new THREE.MeshStandardMaterial({
+                color: 0xf59e0b,
+                emissive: 0x78350f,
+                emissiveIntensity: 0.35,
+                roughness: 0.25,
+                metalness: 0.85
+            });
+            const stoneBaseMat = new THREE.MeshStandardMaterial({
+                color: 0x44403c,
+                roughness: 0.8
             });
 
-            // Background Altar Incense Burner (天公爐 / 大香爐) at North end
-            const altarGroup = new THREE.Group();
-            altarGroup.position.set(0, 0, -11.5);
+            pillarPositions.forEach(([px, pz]) => {
+                const pGroup = new THREE.Group();
+                pGroup.position.set(px, 0, pz);
 
-            const altarTable = new THREE.Mesh(new THREE.BoxGeometry(9.5, 2.2, 2.6), cinnabarMat);
+                const base = new THREE.Mesh(new THREE.CylinderGeometry(0.95, 1.15, 0.9, 12), stoneBaseMat);
+                base.position.y = 0.45;
+                base.castShadow = true;
+                pGroup.add(base);
+
+                const shaft = new THREE.Mesh(new THREE.CylinderGeometry(0.65, 0.72, 14, 16), redLacquerMat);
+                shaft.position.y = 7.5;
+                shaft.castShadow = true;
+                pGroup.add(shaft);
+
+                const dragonPts = [];
+                for (let t = 0; t <= 48; t++) {
+                    const angle = (t / 48) * Math.PI * 6;
+                    const y = 1.2 + (t / 48) * 11.5;
+                    const rad = 0.76 + Math.sin(t * 0.4) * 0.05;
+                    dragonPts.push(new THREE.Vector3(Math.cos(angle) * rad, y, Math.sin(angle) * rad));
+                }
+                const dragonCurve = new THREE.CatmullRomCurve3(dragonPts);
+                const dragonGeo = new THREE.TubeGeometry(dragonCurve, 64, 0.13, 8, false);
+                const dragonMesh = new THREE.Mesh(dragonGeo, goldCarvingMat);
+                pGroup.add(dragonMesh);
+
+                const lantern = new THREE.Mesh(
+                    new THREE.SphereGeometry(0.65, 16, 12),
+                    new THREE.MeshStandardMaterial({
+                        color: 0xdc2626,
+                        emissive: 0xff4500,
+                        emissiveIntensity: 0.85,
+                        roughness: 0.4
+                    })
+                );
+                lantern.scale.set(1, 1.25, 1);
+                lantern.position.set(px > 0 ? -1.4 : 1.4, 8.2, 0);
+                pGroup.add(lantern);
+
+                hallGroup.add(pGroup);
+            });
+
+            const altarGroup = new THREE.Group();
+            altarGroup.position.set(0, 0, -10.8);
+
+            const altarTable = new THREE.Mesh(
+                new THREE.BoxGeometry(10.5, 2.2, 2.4),
+                new THREE.MeshStandardMaterial({ color: 0x451a03, roughness: 0.35, metalness: 0.3 })
+            );
             altarTable.position.y = 1.1;
             altarTable.castShadow = true;
             altarGroup.add(altarTable);
 
-            const altarTrim = new THREE.Mesh(new THREE.BoxGeometry(9.8, 0.25, 2.8), goldMat);
-            altarTrim.position.y = 2.25;
+            const altarTrim = new THREE.Mesh(new THREE.BoxGeometry(10.7, 0.25, 2.5), goldCarvingMat);
+            altarTrim.position.y = 2.15;
             altarGroup.add(altarTrim);
 
-            // Giant Bronze Incense Censer
-            const censerBowl = new THREE.Mesh(new THREE.CylinderGeometry(1.1, 0.8, 1.1, 16), goldMat);
-            censerBowl.position.y = 2.9;
+            const censerBowl = new THREE.Mesh(new THREE.CylinderGeometry(0.85, 0.65, 0.85, 16), goldCarvingMat);
+            censerBowl.position.set(0, 2.65, 0.2);
             altarGroup.add(censerBowl);
 
-            // Three Glowing Incense Sticks (三柱清香)
-            const stickMat = new THREE.MeshBasicMaterial({ color: 0xd97706 });
-            const emberMat = new THREE.MeshBasicMaterial({ color: 0xff3b00 });
-            [-0.25, 0, 0.25].forEach((ox, i) => {
-                const h = i === 1 ? 1.55 : 1.35;
-                const stick = new THREE.Mesh(new THREE.CylinderGeometry(0.025, 0.025, h, 6), stickMat);
-                stick.position.set(ox, 3.3 + h / 2, 0);
+            const stickMat = new THREE.MeshBasicMaterial({ color: 0xef4444 });
+            const emberMat = new THREE.MeshBasicMaterial({ color: 0xff6b00 });
+            for (let i = -1; i <= 1; i++) {
+                const stick = new THREE.Mesh(new THREE.CylinderGeometry(0.025, 0.025, 1.1, 6), stickMat);
+                stick.position.set(i * 0.16, 3.35, 0.2);
+                stick.rotation.z = i * 0.08;
                 altarGroup.add(stick);
 
-                const tip = new THREE.Mesh(new THREE.SphereGeometry(0.05, 8, 8), emberMat);
-                tip.position.set(ox, 3.3 + h, 0);
+                const tip = new THREE.Mesh(new THREE.SphereGeometry(0.045, 6, 6), emberMat);
+                tip.position.set(i * 0.20, 3.88, 0.2);
                 altarGroup.add(tip);
-            });
+            }
 
-            // Hanging Red Temple Lanterns (大紅燈籠)
-            [-6.5, 6.5].forEach(lx => {
-                const lantern = new THREE.Group();
-                lantern.position.set(lx, 7.8, -8.5);
-                const body = new THREE.Mesh(
-                    new THREE.SphereGeometry(0.95, 16, 16),
-                    new THREE.MeshStandardMaterial({
-                        color: 0xdc2626,
-                        emissive: 0x991b1b,
-                        emissiveIntensity: 0.75,
-                        roughness: 0.4
-                    })
-                );
-                body.scale.set(1, 1.25, 1);
-                lantern.add(body);
-
-                const capTop = new THREE.Mesh(new THREE.CylinderGeometry(0.45, 0.55, 0.22, 12), goldMat);
-                capTop.position.y = 1.15;
-                lantern.add(capTop);
-
-                const capBot = new THREE.Mesh(new THREE.CylinderGeometry(0.55, 0.45, 0.22, 12), goldMat);
-                capBot.position.y = -1.15;
-                lantern.add(capBot);
-
-                this.scene.add(lantern);
-            });
-
-            this.scene.add(altarGroup);
+            hallGroup.add(altarGroup);
+            this.scene.add(hallGroup);
         }
 
         buildInlaidStoneBoard() {
             const boardGroup = new THREE.Group();
-            const boardW = 8 * this.tileSize + 1.8;
-            const boardD = 9 * this.tileSize + 1.8;
+            const width = 8 * this.tileSize + 1.5;
+            const depth = 9 * this.tileSize + 1.5;
 
-            // Massive Carved Granite Slab inlaid in temple floor
-            const slabGeo = new THREE.BoxGeometry(boardW, 0.34, boardD);
+            const slabGeo = new THREE.BoxGeometry(width, 0.35, depth);
             const slabMat = new THREE.MeshStandardMaterial({
-                color: 0x26211e,
+                color: 0x1c1917,
                 roughness: 0.55,
-                metalness: 0.2
+                metalness: 0.25
             });
             const slab = new THREE.Mesh(slabGeo, slabMat);
             slab.position.y = 0.0;
             slab.receiveShadow = true;
             boardGroup.add(slab);
 
-            // Gilded Bronze & Cinnabar Outer Frame
-            const frameMat = new THREE.MeshStandardMaterial({ color: 0xb8860b, roughness: 0.35, metalness: 0.8 });
-            const borderThickness = 0.24;
-            const topBar = new THREE.Mesh(new THREE.BoxGeometry(boardW + 0.3, 0.4, borderThickness), frameMat);
-            topBar.position.set(0, 0.02, -boardD / 2);
-            const botBar = topBar.clone();
-            botBar.position.set(0, 0.02, boardD / 2);
-            const leftBar = new THREE.Mesh(new THREE.BoxGeometry(borderThickness, 0.4, boardD + 0.3), frameMat);
-            leftBar.position.set(-boardW / 2, 0.02, 0);
-            const rightBar = leftBar.clone();
-            rightBar.position.set(boardW / 2, 0.02, 0);
-            boardGroup.add(topBar, botBar, leftBar, rightBar);
+            const borderMat = new THREE.MeshStandardMaterial({
+                color: 0xd97706,
+                emissive: 0x92400e,
+                emissiveIntensity: 0.4,
+                roughness: 0.3,
+                metalness: 0.85
+            });
+            const borderThickness = 0.18;
+            const bTop = new THREE.Mesh(new THREE.BoxGeometry(width + 0.3, 0.4, borderThickness), borderMat);
+            bTop.position.set(0, 0.02, -depth / 2);
+            const bBot = bTop.clone();
+            bBot.position.set(0, 0.02, depth / 2);
+            const bLeft = new THREE.Mesh(new THREE.BoxGeometry(borderThickness, 0.4, depth + 0.3), borderMat);
+            bLeft.position.set(-width / 2, 0.02, 0);
+            const bRight = bLeft.clone();
+            bRight.position.set(width / 2, 0.02, 0);
+            boardGroup.add(bTop, bBot, bLeft, bRight);
 
-            // Glowing Talismanic Grid Lines
-            const lineMat = new THREE.MeshBasicMaterial({ color: 0xeab308 });
-            const lineY = 0.175;
-            const halfW = 4 * this.tileSize;
-            const halfD = 4.5 * this.tileSize;
-
-            // 10 Horizontal Rank Lines
-            for (let r = 0; r < 10; r++) {
-                const z = (r - 4.5) * this.tileSize;
-                const line = new THREE.Mesh(new THREE.PlaneGeometry(8 * this.tileSize + 0.04, 0.045), lineMat);
-                line.rotation.x = -Math.PI / 2;
-                line.position.set(0, lineY, z);
-                boardGroup.add(line);
-            }
-
-            // 9 Vertical File Lines (broken across the Chu River except outer edges)
-            for (let c = 0; c < 9; c++) {
-                const x = (c - 4) * this.tileSize;
-                if (c === 0 || c === 8) {
-                    const line = new THREE.Mesh(new THREE.PlaneGeometry(0.045, 9 * this.tileSize), lineMat);
-                    line.rotation.x = -Math.PI / 2;
-                    line.position.set(x, lineY, 0);
-                    boardGroup.add(line);
-                } else {
-                    // North half (rows 0..4)
-                    const topSeg = new THREE.Mesh(new THREE.PlaneGeometry(0.045, 4 * this.tileSize), lineMat);
-                    topSeg.rotation.x = -Math.PI / 2;
-                    topSeg.position.set(x, lineY, -2.5 * this.tileSize);
-                    boardGroup.add(topSeg);
-
-                    // South half (rows 5..9)
-                    const botSeg = new THREE.Mesh(new THREE.PlaneGeometry(0.045, 4 * this.tileSize), lineMat);
-                    botSeg.rotation.x = -Math.PI / 2;
-                    botSeg.position.set(x, lineY, 2.5 * this.tileSize);
-                    boardGroup.add(botSeg);
-                }
-            }
-
-            // Palace Diagonal Lines (九宮格斜線)
-            const diagLen = Math.sqrt(2) * 2 * this.tileSize;
-            const addDiag = (cx, cz, angle) => {
-                const dLine = new THREE.Mesh(new THREE.PlaneGeometry(diagLen, 0.04), lineMat);
-                dLine.rotation.x = -Math.PI / 2;
-                dLine.rotation.z = angle;
-                dLine.position.set(cx, lineY, cz);
-                boardGroup.add(dLine);
-            };
-            addDiag(0, -3.5 * this.tileSize, Math.PI / 4);
-            addDiag(0, -3.5 * this.tileSize, -Math.PI / 4);
-            addDiag(0, 3.5 * this.tileSize, Math.PI / 4);
-            addDiag(0, 3.5 * this.tileSize, -Math.PI / 4);
-
-            // Chu River & Han Border (楚河漢界) with Ethereal Bagua Energy
-            this.riverTex = createRiverTexture();
-            const riverGeo = new THREE.PlaneGeometry(8 * this.tileSize - 0.06, this.tileSize - 0.06);
+            const riverTex = createChuRiverTexture();
+            this.riverTex = riverTex;
+            const riverGeo = new THREE.PlaneGeometry(8 * this.tileSize, this.tileSize * 0.96);
             const riverMat = new THREE.MeshStandardMaterial({
-                map: this.riverTex,
-                emissive: 0x115e59,
-                emissiveMap: this.riverTex,
-                emissiveIntensity: 0.7,
-                roughness: 0.25,
-                metalness: 0.4
+                map: riverTex,
+                emissive: 0x14b8a6,
+                emissiveMap: riverTex,
+                emissiveIntensity: 0.45,
+                roughness: 0.25
             });
             const riverMesh = new THREE.Mesh(riverGeo, riverMat);
             riverMesh.rotation.x = -Math.PI / 2;
-            riverMesh.position.set(0, 0.178, 0);
+            riverMesh.position.y = 0.182;
             boardGroup.add(riverMesh);
 
-            // Invisible Clickable Intersection Hit-Planes for crisp mobile/desktop picking
-            this.hitPlanes = [];
-            const hitGeo = new THREE.PlaneGeometry(this.tileSize * 0.94, this.tileSize * 0.94);
-            const hitMat = new THREE.MeshBasicMaterial({ visible: false });
+            const lineMat = new THREE.MeshBasicMaterial({ color: 0xfbbf24 });
+            const linePts = [];
+
             for (let r = 0; r < 10; r++) {
-                for (let c = 0; c < 9; c++) {
-                    const pos = this.boardToWorld(r, c);
-                    const hit = new THREE.Mesh(hitGeo, hitMat);
-                    hit.rotation.x = -Math.PI / 2;
-                    hit.position.set(pos.x, 0.22, pos.z);
-                    hit.userData = { r, c };
-                    boardGroup.add(hit);
-                    this.hitPlanes.push(hit);
+                const z = (r - 4.5) * this.tileSize;
+                linePts.push(new THREE.Vector3(-4 * this.tileSize, 0.185, z));
+                linePts.push(new THREE.Vector3(4 * this.tileSize, 0.185, z));
+            }
+            for (let c = 0; c < 9; c++) {
+                const x = (c - 4) * this.tileSize;
+                if (c === 0 || c === 8) {
+                    linePts.push(new THREE.Vector3(x, 0.185, -4.5 * this.tileSize));
+                    linePts.push(new THREE.Vector3(x, 0.185, 4.5 * this.tileSize));
+                } else {
+                    linePts.push(new THREE.Vector3(x, 0.185, -4.5 * this.tileSize));
+                    linePts.push(new THREE.Vector3(x, 0.185, -0.5 * this.tileSize));
+                    linePts.push(new THREE.Vector3(x, 0.185, 0.5 * this.tileSize));
+                    linePts.push(new THREE.Vector3(x, 0.185, 4.5 * this.tileSize));
                 }
             }
+            const palaceDiags = [
+                [[-1, -4.5], [1, -2.5]], [[1, -4.5], [-1, -2.5]],
+                [[-1, 2.5], [1, 4.5]],   [[1, 2.5], [-1, 4.5]]
+            ];
+            palaceDiags.forEach(([[c1, r1], [c2, r2]]) => {
+                linePts.push(new THREE.Vector3(c1 * this.tileSize, 0.185, r1 * this.tileSize));
+                linePts.push(new THREE.Vector3(c2 * this.tileSize, 0.185, r2 * this.tileSize));
+            });
 
-            // Selection Talisman Ring
-            const selGeo = new THREE.RingGeometry(0.46, 0.58, 32);
-            const selMat = new THREE.MeshBasicMaterial({ color: 0xfde047, side: THREE.DoubleSide });
+            const lineGeo = new THREE.BufferGeometry().setFromPoints(linePts);
+            const gridLines = new THREE.LineSegments(lineGeo, lineMat);
+            boardGroup.add(gridLines);
+
+            const hitGeo = new THREE.PlaneGeometry(8 * this.tileSize + 1.2, 9 * this.tileSize + 1.2);
+            const hitMat = new THREE.MeshBasicMaterial({ visible: false });
+            this.boardHitPlane = new THREE.Mesh(hitGeo, hitMat);
+            this.boardHitPlane.rotation.x = -Math.PI / 2;
+            this.boardHitPlane.position.y = 0.19;
+            boardGroup.add(this.boardHitPlane);
+
+            const selGeo = new THREE.PlaneGeometry(1.45, 1.45);
+            const selMat = new THREE.MeshBasicMaterial({
+                map: this.baguaCircleTex,
+                transparent: true,
+                opacity: 0.92,
+                side: THREE.DoubleSide,
+                depthWrite: false
+            });
             this.selectionRing = new THREE.Mesh(selGeo, selMat);
             this.selectionRing.rotation.x = -Math.PI / 2;
-            this.selectionRing.position.y = 0.19;
+            this.selectionRing.position.y = 0.192;
             this.selectionRing.visible = false;
             this.scene.add(this.selectionRing);
+
+            for (let i = 0; i < 2; i++) {
+                const lmGeo = new THREE.RingGeometry(0.32, 0.44, 24);
+                const lmMat = new THREE.MeshBasicMaterial({
+                    color: i === 0 ? 0x38bdf8 : 0xfbbf24,
+                    side: THREE.DoubleSide,
+                    transparent: true,
+                    opacity: 0.78
+                });
+                const lm = new THREE.Mesh(lmGeo, lmMat);
+                lm.rotation.x = -Math.PI / 2;
+                lm.position.y = 0.188;
+                lm.visible = false;
+                this.scene.add(lm);
+                this.lastMoveMarkers.push(lm);
+            }
 
             this.scene.add(boardGroup);
         }
 
-        // Sculpted 3D Taiwanese Taoist Deity / Zhentou Piece Generator
-        createPieceMesh(code, r, c) {
+        buildCapturedShrines() {
+            const stoneMat = new THREE.MeshStandardMaterial({ color: 0x26211e, roughness: 0.6, metalness: 0.25 });
+            const goldTrimMat = new THREE.MeshStandardMaterial({ color: 0xb8860b, roughness: 0.35, metalness: 0.8 });
+
+            [-7.4, 7.4].forEach(sx => {
+                const plinth = new THREE.Mesh(new THREE.BoxGeometry(1.6, 0.36, 11.5), stoneMat);
+                plinth.position.set(sx, 0.16, 0);
+                plinth.receiveShadow = true;
+                this.scene.add(plinth);
+
+                const trim = new THREE.Mesh(new THREE.BoxGeometry(1.68, 0.08, 11.58), goldTrimMat);
+                trim.position.set(sx, 0.35, 0);
+                this.scene.add(trim);
+            });
+        }
+
+        addCapturedToShrine(capturedCode) {
+            const meta = PIECE_META[capturedCode];
+            const isRedPiece = meta.side === SIDE_RED;
+            const list = isRedPiece ? this.capturedDisplayRed : this.capturedDisplayBlack;
+            const idx = list.length;
+
+            const shrineMesh = this.createPieceMesh(capturedCode, 0, 0, true);
+            shrineMesh.scale.setScalar(0.56);
+            const xBase = isRedPiece ? 7.4 : -7.4;
+            const colOffset = (idx % 2 === 0 ? -0.34 : 0.34);
+            const rowOffset = -4.6 + Math.floor(idx / 2) * 1.15;
+            shrineMesh.position.set(xBase + colOffset, 0.39, rowOffset);
+            this.scene.add(shrineMesh);
+            list.push(shrineMesh);
+        }
+
+        clearCapturedShrines() {
+            [...this.capturedDisplayRed, ...this.capturedDisplayBlack].forEach(m => this.scene.remove(m));
+            this.capturedDisplayRed = [];
+            this.capturedDisplayBlack = [];
+        }
+
+        createPieceMesh(code, r, c, isShrineMini = false) {
             const meta = PIECE_META[code];
             const isRed = meta.side === SIDE_RED;
+            const type = code.split('_')[1];
             const group = new THREE.Group();
-            group.userData = { code, r, c };
 
-            // Faction Materials:
-            // Vermilion-Gold (Cinnabar + Gilded Camphor Wood) vs Obsidian-Stone (Green Jade-Stone + Obsidian)
-            const baseMat = new THREE.MeshStandardMaterial({
-                color: isRed ? 0x8f1d14 : 0x1b2421,
-                roughness: isRed ? 0.35 : 0.45,
-                metalness: isRed ? 0.35 : 0.3
-            });
-            const accentMat = new THREE.MeshStandardMaterial({
-                color: isRed ? 0xeab308 : 0x34d399,
-                roughness: 0.25,
-                metalness: 0.85
-            });
-            const secondaryMat = new THREE.MeshStandardMaterial({
-                color: isRed ? 0xd97706 : 0x475569,
-                roughness: 0.4,
-                metalness: 0.5
+            // Artisan Taiwanese Temple Materials (閩南匠師級：朱漆/黑檀、鎏金、白玉/青玉、法瑯彩)
+            const lacquerMat = isRed
+                ? new THREE.MeshStandardMaterial({ color: 0x8b1111, roughness: 0.22, metalness: 0.35 })
+                : new THREE.MeshStandardMaterial({ color: 0x16181d, roughness: 0.28, metalness: 0.45 });
+
+            const goldMat = isRed
+                ? new THREE.MeshStandardMaterial({ color: 0xf59e0b, emissive: 0x78350f, emissiveIntensity: 0.2, roughness: 0.18, metalness: 0.92 })
+                : new THREE.MeshStandardMaterial({ color: 0x10b981, emissive: 0x064e3b, emissiveIntensity: 0.35, roughness: 0.22, metalness: 0.85 });
+
+            const jadeMat = new THREE.MeshStandardMaterial({
+                color: isRed ? 0xfef3c7 : 0xa7f3d0,
+                roughness: 0.18,
+                metalness: 0.25
             });
 
-            // Carved Pedestal Disc with Engraved Calligraphy Top
-            const capTex = createCalligraphyTexture(
-                meta.char,
-                isRed,
-                isRed ? '#5c110b' : '#111917',
-                isRed ? '#facc15' : '#34d399',
-                isRed ? '#fef08a' : '#a7f3d0'
-            );
-            const capMat = new THREE.MeshStandardMaterial({ map: capTex, roughness: 0.3, metalness: 0.25 });
+            const crimsonSilkMat = new THREE.MeshStandardMaterial({
+                color: isRed ? 0xdc2626 : 0x0f766e,
+                roughness: 0.45,
+                metalness: 0.15
+            });
 
-            const pedGeo = new THREE.CylinderGeometry(0.49, 0.54, 0.24, 24);
-            const pedestal = new THREE.Mesh(pedGeo, [baseMat, capMat, baseMat]);
-            pedestal.position.y = 0.12;
+            // Ornate Lotus-Carved Pedestal (蓮花須彌座)
+            const lotusPts = [
+                new THREE.Vector2(0.0, 0.0),
+                new THREE.Vector2(0.56, 0.0),
+                new THREE.Vector2(0.58, 0.05),
+                new THREE.Vector2(0.46, 0.10),
+                new THREE.Vector2(0.53, 0.17),
+                new THREE.Vector2(0.48, 0.21),
+                new THREE.Vector2(0.0, 0.21)
+            ];
+            const pedestal = new THREE.Mesh(new THREE.LatheGeometry(lotusPts, 32), lacquerMat);
             pedestal.castShadow = true;
             pedestal.receiveShadow = true;
             group.add(pedestal);
 
-            // Gilded / Jade Rim Ring around Pedestal
-            const rim = new THREE.Mesh(new THREE.TorusGeometry(0.51, 0.032, 8, 24), accentMat);
-            rim.rotation.x = Math.PI / 2;
-            rim.position.y = 0.23;
-            group.add(rim);
+            const trimRing1 = new THREE.Mesh(new THREE.TorusGeometry(0.53, 0.024, 12, 36), goldMat);
+            trimRing1.rotation.x = Math.PI / 2;
+            trimRing1.position.y = 0.17;
+            const trimRing2 = new THREE.Mesh(new THREE.TorusGeometry(0.47, 0.02, 12, 36), goldMat);
+            trimRing2.rotation.x = Math.PI / 2;
+            trimRing2.position.y = 0.10;
+            group.add(trimRing1, trimRing2);
 
-            // Front-facing Carved Nameplate on Pedestal Skirt (底座正面立體字牌)
-            const frontPlaqueMat = new THREE.MeshBasicMaterial({ map: capTex });
-            const frontPlaque = new THREE.Mesh(new THREE.CircleGeometry(0.2, 20), frontPlaqueMat);
-            frontPlaque.position.set(0, 0.13, isRed ? 0.525 : -0.525);
-            if (!isRed) frontPlaque.rotation.y = Math.PI;
-            group.add(frontPlaque);
+            // Front Engraved Glyph Medallion (正面篆刻徽章)
+            const glyphTex = createPieceGlyphTexture(meta.char, isRed);
+            const badge = new THREE.Mesh(
+                new THREE.CircleGeometry(0.21, 24),
+                new THREE.MeshBasicMaterial({ map: glyphTex })
+            );
+            badge.position.set(0, 0.14, 0.54);
+            badge.rotation.x = -0.25;
+            if (!isRed) {
+                badge.position.set(0, 0.14, -0.54);
+                badge.rotation.y = Math.PI;
+                badge.rotation.x = -0.25;
+            }
+            group.add(badge);
 
-            // Always-Facing Floating Temple Plaque above Deity Head (頭頂清晰陣頭令旗牌)
-            const labelTex = createFloatingLabelTexture(meta.char, isRed);
-            const spriteMat = new THREE.SpriteMaterial({
-                map: labelTex,
-                transparent: true,
-                depthTest: false
-            });
-            const labelSprite = new THREE.Sprite(spriteMat);
-            labelSprite.scale.set(0.68, 0.68, 1);
-            labelSprite.position.set(0, 1.38, 0);
-            labelSprite.renderOrder = 10;
-            group.add(labelSprite);
-            group.userData.labelSprite = labelSprite;
+            const figureGroup = new THREE.Group();
+            figureGroup.position.y = 0.21;
+            figureGroup.scale.setScalar(1.18);
+            const dirZ = isRed ? -1 : 1;
 
-            // Distinct Sculpted 3D Deity / Zhentou Totem Emblem atop the Pedestal
-            const totem = new THREE.Group();
-            totem.position.y = 0.24;
-            const type = meta.type;
+            // Helper: Graceful Flowing Robe via LatheGeometry
+            const createFlowingRobe = (bottomR, topR, height, mat) => {
+                const pts = [
+                    new THREE.Vector2(0, 0),
+                    new THREE.Vector2(bottomR, 0),
+                    new THREE.Vector2(bottomR * 0.85, height * 0.35),
+                    new THREE.Vector2(topR * 1.05, height * 0.75),
+                    new THREE.Vector2(topR, height),
+                    new THREE.Vector2(0, height)
+                ];
+                return new THREE.Mesh(new THREE.LatheGeometry(pts, 24), mat);
+            };
 
             if (type === 'K') {
-                // General: Majestic Taoist High Priest / Chief Deity with Crown & Halo
-                const robe = new THREE.Mesh(new THREE.ConeGeometry(0.32, 0.72, 12), baseMat);
-                robe.position.y = 0.36;
-                totem.add(robe);
+                // 道壇大天尊 / 玄天老祖：流線龍袍、護心寶鏡、通天冕冠、祥雲背光
+                const robe = createFlowingRobe(0.36, 0.19, 0.72, lacquerMat);
+                const innerRobe = createFlowingRobe(0.32, 0.17, 0.73, crimsonSilkMat);
+                const chestMirror = new THREE.Mesh(new THREE.CylinderGeometry(0.11, 0.11, 0.04, 20), goldMat);
+                chestMirror.rotation.x = Math.PI / 2;
+                chestMirror.position.set(0, 0.48, dirZ * 0.21);
 
-                const head = new THREE.Mesh(new THREE.SphereGeometry(0.15, 14, 14), secondaryMat);
-                head.position.y = 0.78;
-                totem.add(head);
+                // Flowing Ribbon Stole (飄逸天衣彩帶)
+                const ribbonCurve = new THREE.CatmullRomCurve3([
+                    new THREE.Vector3(-0.26, 0.25, dirZ * 0.14),
+                    new THREE.Vector3(-0.24, 0.58, 0),
+                    new THREE.Vector3(0, 0.68, -dirZ * 0.16),
+                    new THREE.Vector3(0.24, 0.58, 0),
+                    new THREE.Vector3(0.26, 0.25, dirZ * 0.14)
+                ]);
+                const ribbon = new THREE.Mesh(new THREE.TubeGeometry(ribbonCurve, 32, 0.032, 8, false), goldMat);
 
-                // Taoist Crown (道冠)
-                const crown = new THREE.Mesh(new THREE.CylinderGeometry(0.14, 0.1, 0.18, 8), accentMat);
-                crown.position.y = 0.94;
-                totem.add(crown);
+                const head = new THREE.Mesh(new THREE.SphereGeometry(0.15, 20, 20), jadeMat);
+                head.position.y = 0.80;
 
-                // Sacred Bagua Halo behind Deity
-                const halo = new THREE.Mesh(new THREE.TorusGeometry(0.32, 0.03, 8, 24), accentMat);
-                halo.position.set(0, 0.74, isRed ? 0.12 : -0.12);
-                totem.add(halo);
+                // Imperial Taoist Crown (通天冕冠與流蘇)
+                const crownBase = new THREE.Mesh(new THREE.CylinderGeometry(0.14, 0.15, 0.12, 16), goldMat);
+                crownBase.position.y = 0.93;
+                const crownBoard = new THREE.Mesh(new THREE.BoxGeometry(0.34, 0.03, 0.24), lacquerMat);
+                crownBoard.position.y = 1.00;
+                const crownTrim = new THREE.Mesh(new THREE.BoxGeometry(0.36, 0.035, 0.26), goldMat);
+                crownTrim.position.y = 1.00;
+
+                // Sacred Halo with Flame Beads (火焰背光輪)
+                const halo = new THREE.Mesh(new THREE.TorusGeometry(0.36, 0.024, 12, 36), goldMat);
+                halo.position.set(0, 0.78, -dirZ * 0.16);
+                for (let a = 0; a < 9; a++) {
+                    const ang = (a / 8) * Math.PI - Math.PI * 0.0;
+                    const bead = new THREE.Mesh(new THREE.OctahedronGeometry(0.036, 0), goldMat);
+                    bead.position.set(Math.cos(ang) * 0.39, 0.78 + Math.sin(ang) * 0.39, -dirZ * 0.16);
+                    figureGroup.add(bead);
+                }
+
+                // Dragon Scepter (玉如意)
+                const ruyiCurve = new THREE.CatmullRomCurve3([
+                    new THREE.Vector3(0.12, 0.36, dirZ * 0.22),
+                    new THREE.Vector3(0.02, 0.50, dirZ * 0.25),
+                    new THREE.Vector3(-0.10, 0.56, dirZ * 0.23)
+                ]);
+                const ruyi = new THREE.Mesh(new THREE.TubeGeometry(ruyiCurve, 16, 0.025, 8, false), jadeMat);
+
+                figureGroup.add(robe, innerRobe, chestMirror, ribbon, head, crownBase, crownBoard, crownTrim, halo, ruyi);
             } else if (type === 'A') {
-                // Advisors: Civil & Military Judges (文武判官) with Tall Official Hat & Tablet
-                const body = new THREE.Mesh(new THREE.CylinderGeometry(0.18, 0.26, 0.62, 10), baseMat);
-                body.position.y = 0.31;
-                totem.add(body);
+                // 文武判官 / 護法陰陽師：官袍玉帶、展翅烏紗帽、生死簿與尚方寶劍
+                const robe = createFlowingRobe(0.31, 0.17, 0.65, lacquerMat);
+                const jadeBelt = new THREE.Mesh(new THREE.TorusGeometry(0.22, 0.028, 10, 24), goldMat);
+                jadeBelt.rotation.x = Math.PI / 2;
+                jadeBelt.position.y = 0.38;
 
-                const hat = new THREE.Mesh(new THREE.BoxGeometry(0.28, 0.22, 0.18), accentMat);
-                hat.position.y = 0.72;
-                totem.add(hat);
+                const head = new THREE.Mesh(new THREE.SphereGeometry(0.135, 18, 18), jadeMat);
+                head.position.y = 0.72;
 
-                // Judge's Brush / Tablet
-                const tablet = new THREE.Mesh(new THREE.BoxGeometry(0.08, 0.36, 0.16), accentMat);
-                tablet.position.set(0.18, 0.42, isRed ? -0.15 : 0.15);
-                totem.add(tablet);
-            } else if (type === 'E') {
-                // Elephants: Auspicious Qilin / Temple Guardian Lions (麒麟/石獅)
-                const body = new THREE.Mesh(new THREE.BoxGeometry(0.34, 0.32, 0.46), secondaryMat);
-                body.position.y = 0.22;
-                totem.add(body);
+                const hatCap = new THREE.Mesh(new THREE.CylinderGeometry(0.12, 0.14, 0.13, 16), lacquerMat);
+                hatCap.position.y = 0.84;
+                const hatBand = new THREE.Mesh(new THREE.TorusGeometry(0.135, 0.018, 8, 20), goldMat);
+                hatBand.rotation.x = Math.PI / 2;
+                hatBand.position.y = 0.79;
 
-                const head = new THREE.Mesh(new THREE.DodecahedronGeometry(0.2, 1), accentMat);
-                head.position.set(0, 0.44, isRed ? -0.16 : 0.16);
-                totem.add(head);
-
-                // Horn / Mane
-                const horn = new THREE.Mesh(new THREE.ConeGeometry(0.06, 0.22, 6), accentMat);
-                horn.position.set(0, 0.62, isRed ? -0.18 : 0.18);
-                totem.add(horn);
-            } else if (type === 'H') {
-                // Horses: Fire-Stepping Celestial Steeds (踏火天馬)
-                const torso = new THREE.Mesh(new THREE.BoxGeometry(0.24, 0.28, 0.48), baseMat);
-                torso.position.y = 0.26;
-                totem.add(torso);
-
-                const neck = new THREE.Mesh(new THREE.BoxGeometry(0.18, 0.38, 0.2), accentMat);
-                neck.position.set(0, 0.48, isRed ? -0.18 : 0.18);
-                neck.rotation.x = isRed ? -0.35 : 0.35;
-                totem.add(neck);
-
-                // Flame Crest
-                const flame = new THREE.Mesh(new THREE.ConeGeometry(0.12, 0.26, 6), accentMat);
-                flame.position.set(0, 0.68, isRed ? -0.22 : 0.22);
-                totem.add(flame);
-            } else if (type === 'R') {
-                // Chariots: Ornate Deity Palanquins (神明鑾轎)
-                const cabin = new THREE.Mesh(new THREE.BoxGeometry(0.42, 0.42, 0.42), baseMat);
-                cabin.position.y = 0.28;
-                totem.add(cabin);
-
-                // Minnan Swallowtail Roof (燕尾屋脊)
-                const roof = new THREE.Mesh(new THREE.ConeGeometry(0.38, 0.26, 4), accentMat);
-                roof.rotation.y = Math.PI / 4;
-                roof.position.y = 0.6;
-                totem.add(roof);
-
-                // Carrying Poles (轎槓)
-                [-0.24, 0.24].forEach(px => {
-                    const pole = new THREE.Mesh(new THREE.CylinderGeometry(0.025, 0.025, 0.78, 8), accentMat);
-                    pole.rotation.x = Math.PI / 2;
-                    pole.position.set(px, 0.16, 0);
-                    totem.add(pole);
+                // Graceful Curved Official Hat Wings (流線展翅官帽)
+                [-1, 1].forEach(sideSign => {
+                    const wingCurve = new THREE.CatmullRomCurve3([
+                        new THREE.Vector3(sideSign * 0.12, 0.82, 0),
+                        new THREE.Vector3(sideSign * 0.26, 0.84, -dirZ * 0.03),
+                        new THREE.Vector3(sideSign * 0.34, 0.80, -dirZ * 0.06)
+                    ]);
+                    const wing = new THREE.Mesh(new THREE.TubeGeometry(wingCurve, 12, 0.024, 8, false), goldMat);
+                    figureGroup.add(wing);
                 });
+
+                // Left: Golden Scroll / Ledger (生死簿卷軸)
+                const scroll = new THREE.Mesh(new THREE.CylinderGeometry(0.04, 0.04, 0.24, 12), goldMat);
+                scroll.rotation.z = 0.35;
+                scroll.position.set(-0.22, 0.46, dirZ * 0.16);
+
+                // Right: Sculpted Sword (尚方寶劍)
+                const blade = new THREE.Mesh(new THREE.ConeGeometry(0.032, 0.56, 4), jadeMat);
+                blade.position.set(0.24, 0.56, dirZ * 0.12);
+                const guard = new THREE.Mesh(new THREE.BoxGeometry(0.12, 0.03, 0.05), goldMat);
+                guard.position.set(0.24, 0.28, dirZ * 0.12);
+                const grip = new THREE.Mesh(new THREE.CylinderGeometry(0.018, 0.018, 0.12, 8), lacquerMat);
+                grip.position.set(0.24, 0.21, dirZ * 0.12);
+
+                figureGroup.add(robe, jadeBelt, head, hatCap, hatBand, scroll, blade, guard, grip);
+            } else if (type === 'E') {
+                // 祥瑞麒麟 / 鎮殿石獅：流線神獸身軀、捲雲鬃毛、寶瓶祥鞍與昂首神態
+                const torso = new THREE.Mesh(new THREE.SphereGeometry(0.26, 20, 16), lacquerMat);
+                torso.scale.set(0.95, 0.88, 1.32);
+                torso.position.set(0, 0.32, 0);
+
+                // Sculpted Muscular Legs (流線四足)
+                [[-0.16, -0.22], [0.16, -0.22], [-0.16, 0.22], [0.16, 0.22]].forEach(([lx, lz]) => {
+                    const leg = new THREE.Mesh(new THREE.CylinderGeometry(0.07, 0.085, 0.24, 12), lacquerMat);
+                    leg.position.set(lx, 0.12, lz);
+                    const hoof = new THREE.Mesh(new THREE.TorusGeometry(0.075, 0.022, 8, 16), goldMat);
+                    hoof.rotation.x = Math.PI / 2;
+                    hoof.position.set(lx, 0.02, lz);
+                    figureGroup.add(leg, hoof);
+                });
+
+                // Ornate Brocade Saddle & Sacred Vase (錦繡寶鞍與太平寶瓶)
+                const saddle = new THREE.Mesh(new THREE.CylinderGeometry(0.25, 0.28, 0.14, 16), crimsonSilkMat);
+                saddle.scale.set(1.0, 1, 1.15);
+                saddle.position.y = 0.46;
+                const saddleTrim = new THREE.Mesh(new THREE.TorusGeometry(0.26, 0.022, 8, 24), goldMat);
+                saddleTrim.rotation.x = Math.PI / 2;
+                saddleTrim.position.y = 0.52;
+                const vase = new THREE.Mesh(new THREE.SphereGeometry(0.11, 16, 14), goldMat);
+                vase.scale.set(0.9, 1.35, 0.9);
+                vase.position.y = 0.64;
+
+                // Noble Beast Head, Curved Trunk / Horn & Tusks
+                const head = new THREE.Mesh(new THREE.SphereGeometry(0.20, 18, 18), lacquerMat);
+                head.position.set(0, 0.48, dirZ * 0.32);
+
+                const trunkCurve = new THREE.CatmullRomCurve3([
+                    new THREE.Vector3(0, 0.44, dirZ * 0.48),
+                    new THREE.Vector3(0, 0.30, dirZ * 0.56),
+                    new THREE.Vector3(0, 0.22, dirZ * 0.48),
+                    new THREE.Vector3(0, 0.28, dirZ * 0.42)
+                ]);
+                const trunk = new THREE.Mesh(new THREE.TubeGeometry(trunkCurve, 20, 0.048, 10, false), lacquerMat);
+
+                [-1, 1].forEach(s => {
+                    const tuskCurve = new THREE.CatmullRomCurve3([
+                        new THREE.Vector3(s * 0.09, 0.38, dirZ * 0.45),
+                        new THREE.Vector3(s * 0.13, 0.36, dirZ * 0.56),
+                        new THREE.Vector3(s * 0.10, 0.44, dirZ * 0.62)
+                    ]);
+                    const tusk = new THREE.Mesh(new THREE.TubeGeometry(tuskCurve, 12, 0.022, 8, false), jadeMat);
+                    const ear = new THREE.Mesh(new THREE.SphereGeometry(0.11, 12, 12), goldMat);
+                    ear.scale.set(0.35, 1.1, 0.85);
+                    ear.position.set(s * 0.20, 0.50, dirZ * 0.26);
+                    figureGroup.add(tusk, ear);
+                });
+
+                figureGroup.add(torso, saddle, saddleTrim, vase, head, trunk);
+            } else if (type === 'H') {
+                // 踏火天馬 / 墨玉神駒：流線駿馬體態、高昂馬首、火焰馬鬃與飛揚馬尾
+                const body = new THREE.Mesh(new THREE.SphereGeometry(0.20, 20, 16), lacquerMat);
+                body.scale.set(0.85, 0.92, 1.55);
+                body.position.set(0, 0.36, 0);
+
+                const chest = new THREE.Mesh(new THREE.SphereGeometry(0.18, 16, 16), lacquerMat);
+                chest.position.set(0, 0.40, dirZ * 0.20);
+
+                // Graceful Arched Neck & Sculpted Horse Head (昂首駿馬頸部與馬首)
+                const neckCurve = new THREE.CatmullRomCurve3([
+                    new THREE.Vector3(0, 0.42, dirZ * 0.22),
+                    new THREE.Vector3(0, 0.62, dirZ * 0.28),
+                    new THREE.Vector3(0, 0.78, dirZ * 0.25)
+                ]);
+                const neck = new THREE.Mesh(new THREE.TubeGeometry(neckCurve, 16, 0.11, 12, false), lacquerMat);
+
+                const muzzleCurve = new THREE.CatmullRomCurve3([
+                    new THREE.Vector3(0, 0.79, dirZ * 0.24),
+                    new THREE.Vector3(0, 0.75, dirZ * 0.38),
+                    new THREE.Vector3(0, 0.69, dirZ * 0.46)
+                ]);
+                const muzzle = new THREE.Mesh(new THREE.TubeGeometry(muzzleCurve, 12, 0.075, 10, false), lacquerMat);
+
+                // Flowing Golden Mane & Tail (鎏金飄逸馬鬃與火焰馬尾)
+                const maneCurve = new THREE.CatmullRomCurve3([
+                    new THREE.Vector3(0, 0.85, dirZ * 0.20),
+                    new THREE.Vector3(0, 0.68, dirZ * 0.18),
+                    new THREE.Vector3(0, 0.50, dirZ * 0.12)
+                ]);
+                const mane = new THREE.Mesh(new THREE.TubeGeometry(maneCurve, 16, 0.042, 8, false), goldMat);
+
+                const tailCurve = new THREE.CatmullRomCurve3([
+                    new THREE.Vector3(0, 0.42, -dirZ * 0.28),
+                    new THREE.Vector3(0, 0.46, -dirZ * 0.42),
+                    new THREE.Vector3(0, 0.28, -dirZ * 0.50),
+                    new THREE.Vector3(0, 0.18, -dirZ * 0.44)
+                ]);
+                const tail = new THREE.Mesh(new THREE.TubeGeometry(tailCurve, 20, 0.045, 8, false), goldMat);
+
+                // Brocade Saddle (錦繡戰鞍)
+                const saddle = new THREE.Mesh(new THREE.CylinderGeometry(0.19, 0.21, 0.12, 16), crimsonSilkMat);
+                saddle.position.set(0, 0.48, -dirZ * 0.02);
+                const saddleTrim = new THREE.Mesh(new THREE.TorusGeometry(0.20, 0.02, 8, 20), goldMat);
+                saddleTrim.rotation.x = Math.PI / 2;
+                saddleTrim.position.set(0, 0.53, -dirZ * 0.02);
+
+                // Galloping Legs (騰躍四蹄)
+                [[-0.10, 0.32, dirZ * 0.32, -0.8], [0.10, 0.38, dirZ * 0.28, -0.5]].forEach(([lx, ly, lz, rx]) => {
+                    const fLeg = new THREE.Mesh(new THREE.CylinderGeometry(0.036, 0.028, 0.30, 10), lacquerMat);
+                    fLeg.position.set(lx, ly, lz);
+                    fLeg.rotation.x = dirZ * rx;
+                    figureGroup.add(fLeg);
+                });
+                [-0.10, 0.10].forEach(lx => {
+                    const bLeg = new THREE.Mesh(new THREE.CylinderGeometry(0.042, 0.03, 0.32, 10), lacquerMat);
+                    bLeg.position.set(lx, 0.18, -dirZ * 0.24);
+                    bLeg.rotation.x = dirZ * 0.22;
+                    figureGroup.add(bLeg);
+                });
+
+                [-0.045, 0.045].forEach(ex => {
+                    const ear = new THREE.Mesh(new THREE.ConeGeometry(0.026, 0.11, 8), goldMat);
+                    ear.position.set(ex, 0.89, dirZ * 0.23);
+                    figureGroup.add(ear);
+                });
+
+                figureGroup.add(body, chest, neck, muzzle, mane, tail, saddle, saddleTrim);
+            } else if (type === 'R') {
+                // 神明鑾駕 / 玄武戰輦：雕龍飛簷神轎、精緻輻條車輪、太師椅神座與雙帥旗
+                const chassis = new THREE.Mesh(new THREE.BoxGeometry(0.46, 0.12, 0.52), lacquerMat);
+                chassis.position.y = 0.22;
+
+                // Carved Pillars & Ornate Swallows-Tail Roof (閩南燕尾飛簷神轎頂)
+                [[-0.20, -0.22], [0.20, -0.22], [-0.20, 0.22], [0.20, 0.22]].forEach(([px, pz]) => {
+                    const post = new THREE.Mesh(new THREE.CylinderGeometry(0.025, 0.025, 0.42, 10), goldMat);
+                    post.position.set(px, 0.46, pz);
+                    figureGroup.add(post);
+                });
+
+                const roofBase = new THREE.Mesh(new THREE.ConeGeometry(0.44, 0.22, 4), lacquerMat);
+                roofBase.position.y = 0.74;
+                roofBase.rotation.y = Math.PI / 4;
+
+                const roofGold = new THREE.Mesh(new THREE.ConeGeometry(0.46, 0.08, 4), goldMat);
+                roofGold.position.y = 0.66;
+                roofGold.rotation.y = Math.PI / 4;
+
+                const finial = new THREE.Mesh(new THREE.SphereGeometry(0.06, 12, 12), goldMat);
+                finial.position.y = 0.88;
+
+                // Spoked Chariot Wheels (精緻多輻戰車輪)
+                [-0.31, 0.31].forEach(wx => {
+                    const rim = new THREE.Mesh(new THREE.TorusGeometry(0.21, 0.028, 10, 28), goldMat);
+                    rim.rotation.y = Math.PI / 2;
+                    rim.position.set(wx, 0.21, 0);
+                    const hub = new THREE.Mesh(new THREE.CylinderGeometry(0.055, 0.055, 0.08, 12), lacquerMat);
+                    hub.rotation.z = Math.PI / 2;
+                    hub.position.set(wx, 0.21, 0);
+                    for (let sp = 0; sp < 6; sp++) {
+                        const spoke = new THREE.Mesh(new THREE.CylinderGeometry(0.012, 0.012, 0.40, 6), goldMat);
+                        spoke.position.set(wx, 0.21, 0);
+                        spoke.rotation.x = (sp * Math.PI) / 3;
+                        figureGroup.add(spoke);
+                    }
+                    figureGroup.add(rim, hub);
+                });
+
+                // Twin Rear Battle Banners (雙龍靠旗)
+                [-0.22, 0.22].forEach(fx => {
+                    const mast = new THREE.Mesh(new THREE.CylinderGeometry(0.016, 0.016, 0.78, 8), goldMat);
+                    mast.position.set(fx, 0.58, -dirZ * 0.24);
+                    const banner = new THREE.Mesh(new THREE.BoxGeometry(0.015, 0.26, 0.18), crimsonSilkMat);
+                    banner.position.set(fx, 0.82, -dirZ * 0.32);
+                    figureGroup.add(mast, banner);
+                });
+
+                figureGroup.add(chassis, roofBase, roofGold, finial);
             } else if (type === 'C') {
-                // Cannons: Levitating Taoist Ritual Censers (懸浮八卦香爐)
-                const censer = new THREE.Mesh(new THREE.SphereGeometry(0.24, 16, 12), accentMat);
-                censer.scale.set(1.15, 0.85, 1.15);
-                censer.position.y = 0.38;
-                totem.add(censer);
+                // 凌空三足八卦鼎爐：Lathe 曲線寶鼎、雙龍耳、三足與懸浮三昧真火
+                const censerGroup = new THREE.Group();
+                censerGroup.position.y = 0.26;
 
-                // Floating Talismanic Orbit Ring
-                const orbitRing = new THREE.Mesh(new THREE.TorusGeometry(0.34, 0.025, 8, 24), baseMat);
-                orbitRing.rotation.x = Math.PI / 2.3;
-                orbitRing.position.y = 0.42;
-                totem.add(orbitRing);
+                const urnPts = [
+                    new THREE.Vector2(0.0, -0.14),
+                    new THREE.Vector2(0.18, -0.14),
+                    new THREE.Vector2(0.28, -0.02),
+                    new THREE.Vector2(0.25, 0.10),
+                    new THREE.Vector2(0.20, 0.16),
+                    new THREE.Vector2(0.27, 0.21),
+                    new THREE.Vector2(0.23, 0.22),
+                    new THREE.Vector2(0.18, 0.14),
+                    new THREE.Vector2(0.0, 0.14)
+                ];
+                const urn = new THREE.Mesh(new THREE.LatheGeometry(urnPts, 28), goldMat);
+                const bellyBand = new THREE.Mesh(new THREE.TorusGeometry(0.275, 0.022, 10, 28), lacquerMat);
+                bellyBand.rotation.x = Math.PI / 2;
+                bellyBand.position.y = 0.01;
 
-                // Glowing Thunder Core inside Censer
-                const core = new THREE.Mesh(
-                    new THREE.OctahedronGeometry(0.12, 0),
-                    new THREE.MeshBasicMaterial({ color: isRed ? 0xff5500 : 0x2dd4bf })
+                // Three Tripod Legs (三足鼎立)
+                for (let l = 0; l < 3; l++) {
+                    const ang = (l * Math.PI * 2) / 3 + Math.PI / 6;
+                    const leg = new THREE.Mesh(new THREE.CylinderGeometry(0.036, 0.024, 0.16, 10), lacquerMat);
+                    leg.position.set(Math.cos(ang) * 0.19, -0.18, Math.sin(ang) * 0.19);
+                    censerGroup.add(leg);
+                }
+
+                // Curved Dragon Handles (雙耳)
+                [-1, 1].forEach(s => {
+                    const earCurve = new THREE.CatmullRomCurve3([
+                        new THREE.Vector3(s * 0.22, 0.18, 0),
+                        new THREE.Vector3(s * 0.34, 0.22, 0),
+                        new THREE.Vector3(s * 0.32, 0.06, 0),
+                        new THREE.Vector3(s * 0.25, 0.04, 0)
+                    ]);
+                    const ear = new THREE.Mesh(new THREE.TubeGeometry(earCurve, 16, 0.024, 8, false), goldMat);
+                    censerGroup.add(ear);
+                });
+
+                // Sacred Samadhi Flame (懸浮三昧真火)
+                const flame = new THREE.Mesh(
+                    new THREE.OctahedronGeometry(0.11, 1),
+                    new THREE.MeshBasicMaterial({ color: isRed ? 0xff6b00 : 0x34d399 })
                 );
-                core.position.y = 0.62;
-                totem.add(core);
-                group.userData.floatingCenser = totem;
+                flame.scale.set(0.85, 1.45, 0.85);
+                flame.position.y = 0.34;
+
+                censerGroup.add(urn, bellyBand, flame);
+                figureGroup.add(censerGroup);
+                group.userData.floatingCenser = censerGroup;
             } else if (type === 'P') {
-                // Soldiers: Eight Generals (八家將 / 官將首) wielding Ritual Weapons
-                const body = new THREE.Mesh(new THREE.CylinderGeometry(0.16, 0.22, 0.46, 10), baseMat);
-                body.position.y = 0.23;
-                totem.add(body);
+                // 八家將 / 官將首：修身戰袍、護心金甲、鳳翅戰盔、青龍偃月戟與八卦圓盾
+                const robe = createFlowingRobe(0.27, 0.16, 0.52, lacquerMat);
+                const chestArmor = new THREE.Mesh(new THREE.CylinderGeometry(0.165, 0.19, 0.24, 14), goldMat);
+                chestArmor.position.y = 0.36;
 
-                const head = new THREE.Mesh(new THREE.SphereGeometry(0.13, 12, 12), accentMat);
-                head.position.y = 0.54;
-                totem.add(head);
+                const head = new THREE.Mesh(new THREE.SphereGeometry(0.13, 16, 16), jadeMat);
+                head.position.y = 0.60;
 
-                // Ritual Halberd / Trident (三叉戟/刑具)
-                const staff = new THREE.Mesh(new THREE.CylinderGeometry(0.02, 0.02, 0.72, 6), accentMat);
-                staff.position.set(0.2, 0.38, 0);
-                totem.add(staff);
+                // Sculpted General Helmet with Crest (將軍戰盔與紅纓)
+                const helmet = new THREE.Mesh(new THREE.SphereGeometry(0.145, 16, 12, 0, Math.PI * 2, 0, Math.PI * 0.55), goldMat);
+                helmet.position.y = 0.62;
+                const plume = new THREE.Mesh(new THREE.ConeGeometry(0.045, 0.16, 8), crimsonSilkMat);
+                plume.position.y = 0.80;
+
+                // Ornate Halberd (方天畫戟)
+                const shaft = new THREE.Mesh(new THREE.CylinderGeometry(0.018, 0.018, 0.92, 8), goldMat);
+                shaft.position.set(0.25, 0.46, 0);
+                const spearTip = new THREE.Mesh(new THREE.ConeGeometry(0.036, 0.18, 4), jadeMat);
+                spearTip.position.set(0.25, 0.96, 0);
+                const crescent = new THREE.Mesh(new THREE.TorusGeometry(0.075, 0.014, 6, 16, Math.PI), jadeMat);
+                crescent.position.set(0.28, 0.84, 0);
+                crescent.rotation.z = -Math.PI / 2;
+
+                // Embossed Bagua Shield (八卦鎏金圓盾)
+                const shield = new THREE.Mesh(new THREE.CylinderGeometry(0.18, 0.18, 0.035, 24), lacquerMat);
+                shield.rotation.x = Math.PI / 2;
+                shield.position.set(-0.23, 0.35, dirZ * 0.14);
+                const shieldRim = new THREE.Mesh(new THREE.TorusGeometry(0.18, 0.02, 8, 24), goldMat);
+                shieldRim.position.set(-0.23, 0.35, dirZ * 0.16);
+                const shieldBoss = new THREE.Mesh(new THREE.SphereGeometry(0.05, 12, 12), goldMat);
+                shieldBoss.position.set(-0.23, 0.35, dirZ * 0.17);
+
+                // Back Zhentou Pennant (陣頭三角背旗)
+                const flagMast = new THREE.Mesh(new THREE.CylinderGeometry(0.014, 0.014, 0.56, 6), goldMat);
+                flagMast.position.set(0, 0.56, -dirZ * 0.16);
+                flagMast.rotation.x = -dirZ * 0.25;
+                const flagCloth = new THREE.Mesh(new THREE.BoxGeometry(0.015, 0.24, 0.16), crimsonSilkMat);
+                flagCloth.position.set(0, 0.72, -dirZ * 0.26);
+                flagCloth.rotation.x = -dirZ * 0.25;
+
+                figureGroup.add(robe, chestArmor, head, helmet, plume, shaft, spearTip, crescent, shield, shieldRim, shieldBoss, flagMast, flagCloth);
             }
 
-            totem.traverse(child => {
-                if (child.isMesh) {
-                    child.castShadow = true;
-                    child.receiveShadow = true;
+            figureGroup.traverse(obj => {
+                if (obj.isMesh) {
+                    obj.castShadow = true;
+                    obj.receiveShadow = true;
                 }
             });
+            group.add(figureGroup);
 
-            group.add(totem);
+            if (!isShrineMini) {
+                const labelTex = createFloatingLabelTexture(meta.char, isRed);
+                const spriteMat = new THREE.SpriteMaterial({
+                    map: labelTex,
+                    transparent: true,
+                    depthTest: false
+                });
+                const labelSprite = new THREE.Sprite(spriteMat);
+                labelSprite.scale.set(0.68, 0.68, 1);
+                labelSprite.position.set(0, 1.56, 0);
+                labelSprite.renderOrder = 10;
+                group.add(labelSprite);
+                group.userData.labelSprite = labelSprite;
+            }
+
             const worldPos = this.boardToWorld(r, c);
             group.position.copy(worldPos);
-            this.scene.add(group);
+            group.userData.r = r;
+            group.userData.c = c;
+            group.userData.code = code;
+
             return group;
+        }
+
+        boardToWorld(r, c) {
+            return new THREE.Vector3(
+                (c - 4) * this.tileSize,
+                0.18,
+                (r - 4.5) * this.tileSize
+            );
+        }
+
+        worldToBoard(vec3) {
+            const c = Math.round(vec3.x / this.tileSize + 4);
+            const r = Math.round(vec3.z / this.tileSize + 4.5);
+            if (r >= 0 && r < 10 && c >= 0 && c < 9) {
+                return { r, c };
+            }
+            return null;
         }
 
         syncPiecesFromEngine() {
@@ -1510,6 +1961,7 @@
                     const code = this.engine.board[r][c];
                     if (code) {
                         const mesh = this.createPieceMesh(code, r, c);
+                        this.scene.add(mesh);
                         this.pieceMeshes.set(`${r},${c}`, mesh);
                     }
                 }
@@ -1517,192 +1969,64 @@
         }
 
         buildAtmosphereParticles() {
-            // Swirling Incense Smoke & Glowing Joss Paper Embers
             const smokeGeo = new THREE.SphereGeometry(0.14, 6, 6);
-            for (let i = 0; i < 65; i++) {
-                const mat = new THREE.MeshBasicMaterial({
+            for (let i = 0; i < 45; i++) {
+                const smokeMat = new THREE.MeshBasicMaterial({
                     color: 0xd6d3d1,
                     transparent: true,
-                    opacity: 0.14
+                    opacity: 0.16
                 });
-                const p = new THREE.Mesh(smokeGeo, mat);
+                const p = new THREE.Mesh(smokeGeo, smokeMat);
                 p.position.set(
-                    (Math.random() - 0.5) * 14,
-                    Math.random() * 9,
-                    -11.5 + (Math.random() - 0.5) * 3
+                    (Math.random() - 0.5) * 1.2,
+                    3.9 + Math.random() * 6,
+                    -10.6 + (Math.random() - 0.5) * 0.8
                 );
                 p.userData = {
-                    vy: 0.012 + Math.random() * 0.015,
-                    phase: Math.random() * Math.PI * 2,
-                    baseX: p.position.x
+                    speedY: 0.012 + Math.random() * 0.015,
+                    driftX: (Math.random() - 0.5) * 0.01,
+                    phase: Math.random() * Math.PI * 2
                 };
                 this.scene.add(p);
                 this.incenseParticles.push(p);
             }
-
-            // Ambient Floating Embers
-            const emberGeo = new THREE.PlaneGeometry(0.09, 0.14);
-            for (let i = 0; i < 40; i++) {
-                const mat = new THREE.MeshBasicMaterial({
-                    color: Math.random() > 0.3 ? 0xf97316 : 0xfacc15,
-                    side: THREE.DoubleSide,
-                    transparent: true,
-                    opacity: 0.75
-                });
-                const e = new THREE.Mesh(emberGeo, mat);
-                e.position.set(
-                    (Math.random() - 0.5) * 18,
-                    0.5 + Math.random() * 8,
-                    (Math.random() - 0.5) * 18
-                );
-                e.userData = {
-                    vy: 0.008 + Math.random() * 0.012,
-                    rotSpeed: (Math.random() - 0.5) * 0.08,
-                    phase: Math.random() * Math.PI * 2
-                };
-                this.scene.add(e);
-                this.floatingEmbers.push(e);
-            }
-        }
-
-        // Physics-Based Stone & Gilded Wood Shatter Destruction + Burning Joss Paper
-        spawnCaptureDestruction(worldPos, capturedCode) {
-            const isRed = PIECE_META[capturedCode].side === SIDE_RED;
-            const shardColors = isRed
-                ? [0x8f1d14, 0xeab308, 0x5c110b]
-                : [0x1b2421, 0x34d399, 0x334155];
-
-            // 1. Fractured Stone & Gilded Wood Chunks
-            for (let i = 0; i < 26; i++) {
-                const size = 0.09 + Math.random() * 0.14;
-                const geo = new THREE.DodecahedronGeometry(size, 0);
-                const mat = new THREE.MeshStandardMaterial({
-                    color: shardColors[i % shardColors.length],
-                    roughness: 0.5,
-                    metalness: 0.4
-                });
-                const shard = new THREE.Mesh(geo, mat);
-                shard.position.set(
-                    worldPos.x + (Math.random() - 0.5) * 0.5,
-                    worldPos.y + 0.25 + Math.random() * 0.5,
-                    worldPos.z + (Math.random() - 0.5) * 0.5
-                );
-                const angle = Math.random() * Math.PI * 2;
-                const speed = 0.06 + Math.random() * 0.14;
-                shard.userData = {
-                    vx: Math.cos(angle) * speed,
-                    vy: 0.14 + Math.random() * 0.18,
-                    vz: Math.sin(angle) * speed,
-                    rx: (Math.random() - 0.5) * 0.3,
-                    ry: (Math.random() - 0.5) * 0.3,
-                    life: 1.0,
-                    isPaper: false
-                };
-                this.scene.add(shard);
-                this.debrisParticles.push(shard);
-            }
-
-            // 2. Burning Joss Paper Talismans & Glowing Ash
-            const paperGeo = new THREE.PlaneGeometry(0.18, 0.32);
-            for (let i = 0; i < 14; i++) {
-                const mat = new THREE.MeshBasicMaterial({
-                    map: this.talismanTex,
-                    color: 0xffb703,
-                    side: THREE.DoubleSide,
-                    transparent: true,
-                    opacity: 0.95
-                });
-                const paper = new THREE.Mesh(paperGeo, mat);
-                paper.position.set(
-                    worldPos.x + (Math.random() - 0.5) * 0.4,
-                    worldPos.y + 0.4 + Math.random() * 0.4,
-                    worldPos.z + (Math.random() - 0.5) * 0.4
-                );
-                const angle = Math.random() * Math.PI * 2;
-                const speed = 0.03 + Math.random() * 0.06;
-                paper.userData = {
-                    vx: Math.cos(angle) * speed,
-                    vy: 0.05 + Math.random() * 0.07,
-                    vz: Math.sin(angle) * speed,
-                    rx: (Math.random() - 0.5) * 0.18,
-                    ry: (Math.random() - 0.5) * 0.18,
-                    life: 1.3,
-                    isPaper: true
-                };
-                this.scene.add(paper);
-                this.debrisParticles.push(paper);
-            }
-        }
-
-        // Launch Burning Talismanic Fireball Spell (used by Cannons & Martial Captures)
-        launchTalismanSpell(fromPos, toPos, isCannon, onImpact) {
-            const spellGroup = new THREE.Group();
-            spellGroup.position.copy(fromPos).add(new THREE.Vector3(0, 0.85, 0));
-
-            // Glowing Talismanic Core
-            const orb = new THREE.Mesh(
-                new THREE.SphereGeometry(isCannon ? 0.26 : 0.18, 12, 12),
-                new THREE.MeshBasicMaterial({ color: isCannon ? 0xff4500 : 0xfacc15 })
-            );
-            spellGroup.add(orb);
-
-            // Orbiting Burning Joss Talismans
-            for (let i = 0; i < 3; i++) {
-                const tal = new THREE.Mesh(
-                    new THREE.PlaneGeometry(0.24, 0.46),
-                    new THREE.MeshBasicMaterial({ map: this.talismanTex, side: THREE.DoubleSide })
-                );
-                const a = (i * Math.PI * 2) / 3;
-                tal.position.set(Math.cos(a) * 0.35, 0, Math.sin(a) * 0.35);
-                tal.rotation.y = a;
-                spellGroup.add(tal);
-            }
-
-            this.scene.add(spellGroup);
-            this.spellProjectiles.push({
-                mesh: spellGroup,
-                start: spellGroup.position.clone(),
-                end: toPos.clone().add(new THREE.Vector3(0, 0.5, 0)),
-                progress: 0,
-                arcHeight: isCannon ? 2.4 : 1.1,
-                onImpact
-            });
         }
 
         clearMoveMarkers() {
-            for (const m of this.moveMarkers) {
-                this.scene.remove(m);
-            }
+            this.moveMarkers.forEach(m => this.scene.remove(m));
             this.moveMarkers = [];
         }
 
         showValidMoves(moves) {
             this.clearMoveMarkers();
-            for (const m of moves) {
+            const dotGeo = new THREE.CylinderGeometry(0.24, 0.24, 0.04, 16);
+            const captureRingGeo = new THREE.RingGeometry(0.42, 0.58, 24);
+
+            moves.forEach(m => {
                 const pos = this.boardToWorld(m.toR, m.toC);
-                const isCapture = Boolean(m.captured);
-                const geo = isCapture
-                    ? new THREE.RingGeometry(0.42, 0.56, 24)
-                    : new THREE.CircleGeometry(0.22, 20);
-                const mat = new THREE.MeshBasicMaterial({
-                    color: isCapture ? 0xef4444 : 0x34d399,
-                    side: THREE.DoubleSide,
-                    transparent: true,
-                    opacity: 0.85
-                });
-                const marker = new THREE.Mesh(geo, mat);
-                marker.rotation.x = -Math.PI / 2;
-                marker.position.set(pos.x, 0.195, pos.z);
-                marker.userData = { move: m };
-                this.scene.add(marker);
-                this.moveMarkers.push(marker);
-            }
+                if (m.captured) {
+                    const mat = new THREE.MeshBasicMaterial({ color: 0xef4444, side: THREE.DoubleSide, transparent: true, opacity: 0.9 });
+                    const ring = new THREE.Mesh(captureRingGeo, mat);
+                    ring.rotation.x = -Math.PI / 2;
+                    ring.position.set(pos.x, 0.21, pos.z);
+                    ring.userData = { move: m };
+                    this.scene.add(ring);
+                    this.moveMarkers.push(ring);
+                } else {
+                    const mat = new THREE.MeshBasicMaterial({ color: 0x34d399, transparent: true, opacity: 0.82 });
+                    const dot = new THREE.Mesh(dotGeo, mat);
+                    dot.position.set(pos.x, 0.21, pos.z);
+                    dot.userData = { move: m };
+                    this.scene.add(dot);
+                    this.moveMarkers.push(dot);
+                }
+            });
         }
 
         selectCell(r, c) {
-            if (this.isAnimating || this.engine.gameOver || this.engine.turn !== SIDE_RED) return;
+            if (this.isAnimating || this.engine.gameOver) return;
+            if (!this.isPvP && this.engine.turn !== SIDE_RED) return;
 
-            // Check if clicking one of the valid destination markers
             if (this.selectedPos) {
                 const chosenMove = this.validMoves.find(m => m.toR === r && m.toC === c);
                 if (chosenMove) {
@@ -1716,8 +2040,9 @@
                 const meta = PIECE_META[code];
                 this.updateInspector(meta);
 
-                if (meta.side === SIDE_RED) {
+                if (meta.side === this.engine.turn) {
                     audio.playSelect();
+                    audio.speak(meta.char, 'hero');
                     this.selectedPos = { r, c };
                     const pos = this.boardToWorld(r, c);
                     this.selectionRing.position.set(pos.x, 0.195, pos.z);
@@ -1728,7 +2053,6 @@
                 }
             }
 
-            // Deselect
             this.selectedPos = null;
             this.validMoves = [];
             this.selectionRing.visible = false;
@@ -1736,13 +2060,10 @@
         }
 
         updateInspector(meta) {
-            const titleEl = document.getElementById('insp-title');
-            const facEl = document.getElementById('insp-faction');
-            const descEl = document.getElementById('insp-desc');
-            if (!titleEl) return;
-            titleEl.textContent = `${meta.char} • ${meta.name}`;
-            facEl.textContent = meta.side === SIDE_RED ? '朱金陣營' : '玄石陣營';
-            descEl.textContent = meta.desc;
+            document.getElementById('inspector-char').textContent = meta.char;
+            document.getElementById('inspector-name').textContent = meta.name;
+            document.getElementById('inspector-faction').textContent = meta.faction;
+            document.getElementById('inspector-desc').textContent = meta.desc;
         }
 
         executeAnimatedMove(move) {
@@ -1751,6 +2072,7 @@
             this.validMoves = [];
             this.selectionRing.visible = false;
             this.clearMoveMarkers();
+            this.clearSkyEyeHint();
 
             const fromKey = `${move.fromR},${move.fromC}`;
             const toKey = `${move.toR},${move.toC}`;
@@ -1759,13 +2081,25 @@
             const startPos = this.boardToWorld(move.fromR, move.fromC);
             const endPos = this.boardToWorld(move.toR, move.toC);
 
+            this.lastMoveMarkers[0].position.set(startPos.x, 0.19, startPos.z);
+            this.lastMoveMarkers[0].visible = true;
+            this.lastMoveMarkers[1].position.set(endPos.x, 0.19, endPos.z);
+            this.lastMoveMarkers[1].visible = true;
+
             const movingCode = this.engine.board[move.fromR][move.fromC];
             const isCannonCapture = this.engine.getType(movingCode) === 'C' && Boolean(move.captured);
+            const dist = Math.hypot(move.toR - move.fromR, move.toC - move.fromC);
+
+            if (move.captured && (dist >= 3 || isCannonCapture || this.engine.getType(move.captured) === 'R')) {
+                this.killCamTimer = 1.15;
+                this.killCamFocus.copy(endPos);
+            }
 
             const finalizeBoardState = () => {
                 if (targetMesh) {
                     this.scene.remove(targetMesh);
                     this.spawnCaptureDestruction(endPos, move.captured);
+                    this.addCapturedToShrine(move.captured);
                     audio.playCapture(isCannonCapture);
                 } else {
                     audio.playMove();
@@ -1782,46 +2116,217 @@
                 this.onPostMove(result, move);
             };
 
-            // If Cannon capture: fire burning talisman spell over screen piece first!
             if (isCannonCapture) {
-                this.launchTalismanSpell(startPos, endPos, true, () => {
-                    // Cannon then glides to target square
-                    this.tweenPieceArc(movingMesh, startPos, endPos, 0.35, 0.4, finalizeBoardState);
+                this.launchTalismanFireball(startPos, endPos, () => {
+                    this.animatePieceArc(movingMesh, startPos, endPos, 0.35, 0.6, finalizeBoardState);
                 });
-            } else if (move.captured) {
-                // Martial arts leap & talisman clash
-                this.launchTalismanSpell(startPos, endPos, false, null);
-                this.tweenPieceArc(movingMesh, startPos, endPos, 0.42, 1.35, finalizeBoardState);
             } else {
-                // Standard smooth martial step
-                this.tweenPieceArc(movingMesh, startPos, endPos, 0.32, 0.45, finalizeBoardState);
+                const arcHeight = move.captured ? 1.45 : 0.65;
+                const duration = move.captured ? 0.45 : 0.30;
+                this.animatePieceArc(movingMesh, startPos, endPos, duration, arcHeight, finalizeBoardState);
             }
         }
 
-        tweenPieceArc(mesh, start, end, durationSec, jumpHeight, onComplete) {
+        launchTalismanFireball(startPos, endPos, onImpact) {
+            const spellGroup = new THREE.Group();
+            const talisman = new THREE.Mesh(
+                new THREE.PlaneGeometry(0.45, 0.85),
+                new THREE.MeshBasicMaterial({ map: this.talismanTex, side: THREE.DoubleSide })
+            );
+            const fireOrb = new THREE.Mesh(
+                new THREE.SphereGeometry(0.32, 12, 12),
+                new THREE.MeshBasicMaterial({ color: 0xff5500, transparent: true, opacity: 0.9 })
+            );
+            const haloOrb = new THREE.Mesh(
+                new THREE.SphereGeometry(0.48, 12, 12),
+                new THREE.MeshBasicMaterial({ color: 0xfde047, transparent: true, opacity: 0.45 })
+            );
+            spellGroup.add(talisman, fireOrb, haloOrb);
+            spellGroup.position.copy(startPos).add(new THREE.Vector3(0, 0.9, 0));
+            this.scene.add(spellGroup);
+
             const startTime = performance.now();
+            const durMs = 460;
+            const sparkGeo = new THREE.OctahedronGeometry(0.11, 0);
+
+            const stepSpell = (now) => {
+                const t = Math.min(1, (now - startTime) / durMs);
+                spellGroup.position.lerpVectors(
+                    startPos.clone().add(new THREE.Vector3(0, 0.9, 0)),
+                    endPos.clone().add(new THREE.Vector3(0, 0.7, 0)),
+                    t
+                );
+                spellGroup.position.y += Math.sin(t * Math.PI) * 2.2;
+                spellGroup.rotation.z += 0.38;
+                spellGroup.rotation.y += 0.28;
+
+                const spark = new THREE.Mesh(
+                    sparkGeo,
+                    new THREE.MeshBasicMaterial({ color: Math.random() > 0.4 ? 0xfbbf24 : 0xff4500, transparent: true, opacity: 0.95 })
+                );
+                spark.position.copy(spellGroup.position).add(new THREE.Vector3(
+                    (Math.random() - 0.5) * 0.25,
+                    (Math.random() - 0.5) * 0.25,
+                    (Math.random() - 0.5) * 0.25
+                ));
+                spark.userData = {
+                    vel: new THREE.Vector3((Math.random() - 0.5) * 0.04, 0.03 + Math.random() * 0.04, (Math.random() - 0.5) * 0.04),
+                    rot: new THREE.Vector3(0.2, 0.2, 0.2),
+                    life: 0.55
+                };
+                this.scene.add(spark);
+                this.floatingEmbers.push(spark);
+
+                if (t < 1) {
+                    requestAnimationFrame(stepSpell);
+                } else {
+                    this.scene.remove(spellGroup);
+                    onImpact();
+                }
+            };
+            requestAnimationFrame(stepSpell);
+        }
+
+        animatePieceArc(mesh, startPos, endPos, durationSec, arcHeight, onComplete) {
+            const startTime = performance.now();
+            const durMs = durationSec * 1000;
+            const trailGeo = new THREE.SphereGeometry(0.08, 6, 6);
+
             const step = (now) => {
-                const t = Math.min((now - startTime) / (durationSec * 1000), 1);
-                // Ease-in-out cubic
-                const ease = t < 0.5 ? 4 * t * t * t : 1 - Math.pow(-2 * t + 2, 3) / 2;
-                mesh.position.lerpVectors(start, end, ease);
-                mesh.position.y = start.y + Math.sin(t * Math.PI) * jumpHeight;
+                const t = Math.min(1, (now - startTime) / durMs);
+                const ease = t < 0.5 ? 2 * t * t : 1 - Math.pow(-2 * t + 2, 2) / 2;
+
+                mesh.position.lerpVectors(startPos, endPos, ease);
+                mesh.position.y += Math.sin(t * Math.PI) * arcHeight;
+
+                if (arcHeight > 1.0 && Math.random() < 0.65) {
+                    const trail = new THREE.Mesh(
+                        trailGeo,
+                        new THREE.MeshBasicMaterial({ color: 0xfde047, transparent: true, opacity: 0.85 })
+                    );
+                    trail.position.copy(mesh.position).add(new THREE.Vector3(0, 0.25, 0));
+                    trail.userData = {
+                        vel: new THREE.Vector3((Math.random() - 0.5) * 0.03, 0.02, (Math.random() - 0.5) * 0.03),
+                        rot: new THREE.Vector3(0.1, 0.1, 0.1),
+                        life: 0.45
+                    };
+                    this.scene.add(trail);
+                    this.floatingEmbers.push(trail);
+                }
 
                 if (t < 1) {
                     requestAnimationFrame(step);
                 } else {
-                    mesh.position.copy(end);
+                    mesh.position.copy(endPos);
                     onComplete();
                 }
             };
             requestAnimationFrame(step);
         }
 
+        spawnCaptureDestruction(pos, capturedCode) {
+            const isRed = PIECE_META[capturedCode]?.side === SIDE_RED;
+            const shardMat = new THREE.MeshStandardMaterial({
+                color: isRed ? 0xb91c1c : 0x1c1917,
+                roughness: 0.4,
+                metalness: 0.5
+            });
+            const goldShardMat = new THREE.MeshStandardMaterial({
+                color: isRed ? 0xfbbf24 : 0x10b981,
+                roughness: 0.3,
+                metalness: 0.8
+            });
+
+            this.screenShake = 0.42;
+            this.impactFlash = 1.0;
+            this.impactLight.position.set(pos.x, 2.5, pos.z);
+            this.impactLight.color.setHex(isRed ? 0xffaa00 : 0x34d399);
+            this.impactLight.intensity = 5.5;
+
+            const boltPts = [
+                new THREE.Vector3(pos.x + (Math.random() - 0.5) * 1.2, 14, pos.z + (Math.random() - 0.5) * 1.2),
+                new THREE.Vector3(pos.x + (Math.random() - 0.5) * 0.9, 9.5, pos.z + (Math.random() - 0.5) * 0.9),
+                new THREE.Vector3(pos.x + (Math.random() - 0.5) * 0.7, 5.2, pos.z + (Math.random() - 0.5) * 0.7),
+                new THREE.Vector3(pos.x, 0.3, pos.z)
+            ];
+            const boltCurve = new THREE.CatmullRomCurve3(boltPts);
+            const boltGeo = new THREE.TubeGeometry(boltCurve, 16, 0.11, 6, false);
+            const boltMat = new THREE.MeshBasicMaterial({ color: 0xfef08a, transparent: true, opacity: 1.0 });
+            const boltMesh = new THREE.Mesh(boltGeo, boltMat);
+            boltMesh.userData = { life: 0.45 };
+            this.scene.add(boltMesh);
+            this.lightningBolts.push(boltMesh);
+
+            for (let w = 0; w < 2; w++) {
+                const swGeo = new THREE.RingGeometry(0.25, 0.52, 32);
+                const swMat = new THREE.MeshBasicMaterial({
+                    color: w === 0 ? 0xfbbf24 : 0x34d399,
+                    side: THREE.DoubleSide,
+                    transparent: true,
+                    opacity: 0.95
+                });
+                const sw = new THREE.Mesh(swGeo, swMat);
+                sw.rotation.x = -Math.PI / 2;
+                sw.position.set(pos.x, 0.24 + w * 0.04, pos.z);
+                sw.userData = { scaleSpeed: 0.22 + w * 0.08, life: 0.75 };
+                this.scene.add(sw);
+                this.shockwaves.push(sw);
+            }
+
+            const shardGeo = new THREE.DodecahedronGeometry(0.14, 0);
+            for (let i = 0; i < 34; i++) {
+                const shard = new THREE.Mesh(shardGeo, i % 3 === 0 ? goldShardMat : shardMat);
+                shard.position.copy(pos).add(new THREE.Vector3(
+                    (Math.random() - 0.5) * 0.4,
+                    0.2 + Math.random() * 0.5,
+                    (Math.random() - 0.5) * 0.4
+                ));
+                shard.scale.set(0.7 + Math.random(), 0.5 + Math.random(), 0.7 + Math.random());
+                const angle = Math.random() * Math.PI * 2;
+                const speed = 0.07 + Math.random() * 0.14;
+                shard.userData = {
+                    vel: new THREE.Vector3(Math.cos(angle) * speed, 0.14 + Math.random() * 0.16, Math.sin(angle) * speed),
+                    rotVel: new THREE.Vector3(Math.random() * 0.25, Math.random() * 0.25, Math.random() * 0.25),
+                    life: 1.5 + Math.random() * 0.6
+                };
+                this.scene.add(shard);
+                this.debrisParticles.push(shard);
+            }
+
+            const emberGeo = new THREE.PlaneGeometry(0.22, 0.34);
+            for (let i = 0; i < 24; i++) {
+                const emberMat = new THREE.MeshBasicMaterial({
+                    color: i % 2 === 0 ? 0xff7b00 : 0xfef08a,
+                    side: THREE.DoubleSide,
+                    transparent: true,
+                    opacity: 0.98
+                });
+                const ember = new THREE.Mesh(emberGeo, emberMat);
+                ember.position.copy(pos).add(new THREE.Vector3(
+                    (Math.random() - 0.5) * 0.7,
+                    0.3 + Math.random() * 0.7,
+                    (Math.random() - 0.5) * 0.7
+                ));
+                ember.userData = {
+                    vel: new THREE.Vector3((Math.random() - 0.5) * 0.04, 0.04 + Math.random() * 0.05, (Math.random() - 0.5) * 0.04),
+                    rot: new THREE.Vector3(0.08, 0.12, 0.06),
+                    life: 2.0 + Math.random() * 0.8
+                };
+                this.scene.add(ember);
+                this.floatingEmbers.push(ember);
+            }
+        }
+
         onPostMove(result, move) {
-            updateHUD(this.engine, result, move);
+            updateHUD(this.engine, result, move, this.isPvP);
 
             if (result.gameOver) {
-                showEndModal(result.winner);
+                showEndModal(result.winner, this.isPvP);
+                return;
+            }
+
+            if (this.isPvP) {
+                this.camYaw = this.engine.turn === SIDE_BLACK ? Math.PI : 0;
                 return;
             }
 
@@ -1838,149 +2343,213 @@
             }
         }
 
+        showSkyEyeHint(move) {
+            this.clearSkyEyeHint();
+            const p1 = this.boardToWorld(move.fromR, move.fromC).add(new THREE.Vector3(0, 0.3, 0));
+            const p2 = this.boardToWorld(move.toR, move.toC).add(new THREE.Vector3(0, 0.3, 0));
+            const mid = p1.clone().lerp(p2, 0.5).add(new THREE.Vector3(0, 2.2, 0));
+            const curve = new THREE.QuadraticBezierCurve3(p1, mid, p2);
+            const geo = new THREE.TubeGeometry(curve, 24, 0.08, 8, false);
+            const mat = new THREE.MeshBasicMaterial({ color: 0x38bdf8, transparent: true, opacity: 0.9 });
+            this.hintBeam = new THREE.Mesh(geo, mat);
+            this.scene.add(this.hintBeam);
+            this.selectCell(move.fromR, move.fromC);
+        }
+
+        clearSkyEyeHint() {
+            if (this.hintBeam) {
+                this.scene.remove(this.hintBeam);
+                this.hintBeam = null;
+            }
+        }
+
+        spawnGoldenDragonBlessing() {
+            const dragonPts = [];
+            for (let t = 0; t <= 60; t++) {
+                const a = t * 0.25;
+                const r = 4.8 - (t / 60) * 3.5;
+                const y = 0.5 + (t / 60) * 8.5;
+                dragonPts.push(new THREE.Vector3(Math.cos(a) * r, y, Math.sin(a) * r));
+            }
+            const curve = new THREE.CatmullRomCurve3(dragonPts);
+            const geo = new THREE.TubeGeometry(curve, 64, 0.16, 8, false);
+            const mat = new THREE.MeshBasicMaterial({ color: 0xfde047, transparent: true, opacity: 0.95 });
+            const dragon = new THREE.Mesh(geo, mat);
+            dragon.userData = { life: 1.5 };
+            this.scene.add(dragon);
+            this.lightningBolts.push(dragon);
+        }
+
         cycleCameraPreset() {
-            this.cameraPreset = (this.cameraPreset + 1) % 3;
+            this.cameraPreset = (this.cameraPreset + 1) % 4;
+            this.camZoom = 1.0;
             this.camYaw = 0;
             this.camPitch = 0;
-            this.camZoom = 1.0;
-            const labels = ['俯瞰法壇', '天眼全景', '平視陣頭'];
-            document.getElementById('cam-label').textContent = labels[this.cameraPreset];
-
+            const label = document.getElementById('cam-label');
             if (this.cameraPreset === 0) {
-                this.targetCamPos.set(0, 14.5, 11.8);
-                this.targetLookAt.set(0, 0, 0.6);
+                this.targetCamPos.set(0, 14.8, 12.6);
+                this.targetLookAt.set(0, 0.2, 0.4);
+                label.textContent = '俯瞰法壇';
             } else if (this.cameraPreset === 1) {
-                this.targetCamPos.set(0, 19.5, 2.2);
+                this.targetCamPos.set(0, 7.6, 11.2);
+                this.targetLookAt.set(0, 0.6, 1.2);
+                label.textContent = '陣頭英姿';
+            } else if (this.cameraPreset === 2) {
+                this.targetCamPos.set(0, 20.5, 2.2);
                 this.targetLookAt.set(0, 0, 0);
+                label.textContent = '天眼正視';
             } else {
-                this.targetCamPos.set(0, 7.8, 14.5);
+                this.targetCamPos.set(6.5, 9.5, 13.5);
                 this.targetLookAt.set(0, 0.5, -0.5);
+                label.textContent = '龍柱側影';
             }
         }
 
         bindEvents() {
-            window.addEventListener('resize', () => {
-                this.camera.aspect = window.innerWidth / window.innerHeight;
-                this.camera.updateProjectionMatrix();
-                this.renderer.setSize(window.innerWidth, window.innerHeight);
-            });
+            this.raycaster = new THREE.Raycaster();
+            this.pointer = new THREE.Vector2();
+            this.isDragging = false;
+            this.dragMoved = false;
+            this.prevPointer = { x: 0, y: 0 };
+            this.camYaw = 0;
+            this.camPitch = 0;
+            this.camZoom = 1.0;
+            this.initialPinchDist = null;
 
-            const getPointerXY = (e) => {
-                if (e.touches && e.touches.length > 0) {
-                    return { x: e.touches[0].clientX, y: e.touches[0].clientY };
-                }
-                return { x: e.clientX, y: e.clientY };
+            const getPinchDist = (touches) => {
+                const dx = touches[0].clientX - touches[1].clientX;
+                const dy = touches[0].clientY - touches[1].clientY;
+                return Math.hypot(dx, dy);
             };
 
-            const onDown = (e) => {
-                if (e.target !== this.canvas) return;
+            const onPointerDown = (e) => {
                 audio.init();
                 if (e.touches && e.touches.length === 2) {
                     this.isDragging = false;
-                    this.initialPinchDist = Math.hypot(
-                        e.touches[0].clientX - e.touches[1].clientX,
-                        e.touches[0].clientY - e.touches[1].clientY
-                    );
-                    this.initialPinchZoom = this.camZoom;
+                    this.initialPinchDist = getPinchDist(e.touches);
                     return;
                 }
+                const clientX = e.touches ? e.touches[0].clientX : e.clientX;
+                const clientY = e.touches ? e.touches[0].clientY : e.clientY;
                 this.isDragging = true;
-                this.dragDistance = 0;
-                this.prevPointer = getPointerXY(e);
+                this.dragMoved = false;
+                this.prevPointer = { x: clientX, y: clientY };
             };
 
-            const onMove = (e) => {
+            const onPointerMove = (e) => {
                 if (e.touches && e.touches.length === 2 && this.initialPinchDist) {
-                    const dist = Math.hypot(
-                        e.touches[0].clientX - e.touches[1].clientX,
-                        e.touches[0].clientY - e.touches[1].clientY
-                    );
+                    const dist = getPinchDist(e.touches);
                     const scale = this.initialPinchDist / dist;
-                    this.camZoom = Math.max(0.55, Math.min(1.65, this.initialPinchZoom * scale));
+                    this.camZoom = Math.max(0.45, Math.min(1.85, this.camZoom * scale));
+                    this.initialPinchDist = dist;
                     return;
                 }
                 if (!this.isDragging) return;
-                const pt = getPointerXY(e);
-                const dx = pt.x - this.prevPointer.x;
-                const dy = pt.y - this.prevPointer.y;
-                this.dragDistance += Math.hypot(dx, dy);
-                this.prevPointer = pt;
-
-                // Subtle orbital inspection around the altar board
-                this.camYaw = Math.max(-0.65, Math.min(0.65, this.camYaw - dx * 0.004));
-                this.camPitch = Math.max(-0.25, Math.min(0.35, this.camPitch + dy * 0.003));
+                const clientX = e.touches ? e.touches[0].clientX : e.clientX;
+                const clientY = e.touches ? e.touches[0].clientY : e.clientY;
+                const dx = clientX - this.prevPointer.x;
+                const dy = clientY - this.prevPointer.y;
+                if (Math.abs(dx) > 4 || Math.abs(dy) > 4) {
+                    this.dragMoved = true;
+                    this.camYaw -= dx * 0.006;
+                    this.camPitch = Math.max(-0.35, Math.min(0.45, this.camPitch + dy * 0.004));
+                }
+                this.prevPointer = { x: clientX, y: clientY };
             };
 
-            const onUp = (e) => {
-                if (e.touches && e.touches.length < 2) {
+            const onPointerUp = (e) => {
+                if (this.initialPinchDist && (!e.touches || e.touches.length < 2)) {
                     this.initialPinchDist = null;
                 }
                 if (!this.isDragging) return;
                 this.isDragging = false;
-                if (this.dragDistance < 10) {
-                    const pt = e.changedTouches && e.changedTouches.length > 0
-                        ? { x: e.changedTouches[0].clientX, y: e.changedTouches[0].clientY }
-                        : { x: e.clientX, y: e.clientY };
-                    this.handleBoardTap(pt.x, pt.y);
+                if (this.dragMoved) return;
+
+                const clientX = e.changedTouches ? e.changedTouches[0].clientX : e.clientX;
+                const clientY = e.changedTouches ? e.changedTouches[0].clientY : e.clientY;
+
+                this.pointer.x = (clientX / window.innerWidth) * 2 - 1;
+                this.pointer.y = -(clientY / window.innerHeight) * 2 + 1;
+
+                this.raycaster.setFromCamera(this.pointer, this.camera);
+
+                const pieceList = Array.from(this.pieceMeshes.values());
+                const pieceHits = this.raycaster.intersectObjects(pieceList, true);
+                if (pieceHits.length > 0) {
+                    let obj = pieceHits[0].object;
+                    while (obj && obj.userData.r === undefined) {
+                        obj = obj.parent;
+                    }
+                    if (obj && obj.userData.r !== undefined) {
+                        this.selectCell(obj.userData.r, obj.userData.c);
+                        return;
+                    }
+                }
+
+                const boardHits = this.raycaster.intersectObject(this.boardHitPlane);
+                if (boardHits.length > 0) {
+                    const cell = this.worldToBoard(boardHits[0].point);
+                    if (cell) {
+                        this.selectCell(cell.r, cell.c);
+                    }
                 }
             };
 
             const onWheel = (e) => {
                 e.preventDefault();
-                const zoomSpeed = 0.0012;
-                this.camZoom = Math.max(0.55, Math.min(1.65, this.camZoom + e.deltaY * zoomSpeed));
+                const zoomStep = e.deltaY * 0.001;
+                this.camZoom = Math.max(0.45, Math.min(1.85, this.camZoom + zoomStep));
             };
 
-            this.canvas.addEventListener('mousedown', onDown);
-            window.addEventListener('mousemove', onMove);
-            window.addEventListener('mouseup', onUp);
+            this.canvas.addEventListener('mousedown', onPointerDown);
+            window.addEventListener('mousemove', onPointerMove);
+            window.addEventListener('mouseup', onPointerUp);
             this.canvas.addEventListener('wheel', onWheel, { passive: false });
 
-            this.canvas.addEventListener('touchstart', onDown, { passive: true });
-            window.addEventListener('touchmove', onMove, { passive: true });
-            window.addEventListener('touchend', onUp);
-        }
+            this.canvas.addEventListener('touchstart', onPointerDown, { passive: true });
+            window.addEventListener('touchmove', onPointerMove, { passive: true });
+            window.addEventListener('touchend', onPointerUp);
 
-        handleBoardTap(clientX, clientY) {
-            this.pointerNDC.x = (clientX / window.innerWidth) * 2 - 1;
-            this.pointerNDC.y = -(clientY / window.innerHeight) * 2 + 1;
-            this.raycaster.setFromCamera(this.pointerNDC, this.camera);
-
-            // First check piece meshes
-            const pieceObjects = Array.from(this.pieceMeshes.values());
-            const pieceHits = this.raycaster.intersectObjects(pieceObjects, true);
-            if (pieceHits.length > 0) {
-                let obj = pieceHits[0].object;
-                while (obj && obj.userData.r === undefined) {
-                    obj = obj.parent;
-                }
-                if (obj && obj.userData.r !== undefined) {
-                    this.selectCell(obj.userData.r, obj.userData.c);
-                    return;
-                }
-            }
-
-            // Otherwise check board intersection hit-planes
-            const boardHits = this.raycaster.intersectObjects(this.hitPlanes, false);
-            if (boardHits.length > 0) {
-                const { r, c } = boardHits[0].object.userData;
-                this.selectCell(r, c);
-            }
+            window.addEventListener('resize', () => {
+                this.camera.aspect = window.innerWidth / window.innerHeight;
+                this.camera.updateProjectionMatrix();
+                this.renderer.setSize(window.innerWidth, window.innerHeight);
+            });
         }
 
         update(timeSec) {
-            // Smooth camera interpolation with user orbital offset & zoom
-            const radius = Math.hypot(this.targetCamPos.x, this.targetCamPos.z) * this.camZoom;
-            const desiredX = Math.sin(this.camYaw) * radius;
-            const desiredZ = Math.cos(this.camYaw) * radius;
-            const desiredY = Math.max(3.5, (this.targetCamPos.y + this.camPitch * 10) * this.camZoom);
+            let radius = Math.hypot(this.targetCamPos.x, this.targetCamPos.z) * this.camZoom;
+            let desiredX = Math.sin(this.camYaw) * radius;
+            let desiredZ = Math.cos(this.camYaw) * radius;
+            let desiredY = Math.max(3.5, (this.targetCamPos.y + this.camPitch * 10) * this.camZoom);
+            let lookTarget = this.targetLookAt;
+
+            if (this.killCamTimer > 0) {
+                this.killCamTimer -= 0.016;
+                desiredX = this.killCamFocus.x * 0.65;
+                desiredY = 7.2;
+                desiredZ = this.killCamFocus.z + 6.2;
+                lookTarget = this.killCamFocus;
+            }
+
+            if (this.screenShake > 0) {
+                desiredX += (Math.random() - 0.5) * this.screenShake;
+                desiredY += (Math.random() - 0.5) * this.screenShake;
+                desiredZ += (Math.random() - 0.5) * this.screenShake;
+                this.screenShake *= 0.88;
+                if (this.screenShake < 0.01) this.screenShake = 0;
+            }
+
+            if (this.impactFlash > 0) {
+                this.impactFlash -= 0.04;
+                this.impactLight.intensity = Math.max(0, this.impactFlash * 5.5);
+            }
 
             this.camera.position.x += (desiredX - this.camera.position.x) * 0.08;
             this.camera.position.y += (desiredY - this.camera.position.y) * 0.08;
             this.camera.position.z += (desiredZ - this.camera.position.z) * 0.08;
-            this.camera.lookAt(this.targetLookAt);
+            this.camera.lookAt(lookTarget);
 
-            // Flickering Temple Lanterns & Bagua River Pulse
             this.lanternLight1.intensity = 1.7 + Math.sin(timeSec * 6.5) * 0.18;
             this.lanternLight2.intensity = 1.7 + Math.cos(timeSec * 5.8) * 0.18;
             this.riverLight.intensity = 1.15 + Math.sin(timeSec * 2.4) * 0.25;
@@ -1988,121 +2557,100 @@
                 this.riverTex.offset.x = Math.sin(timeSec * 0.25) * 0.02;
             }
 
-            // Levitate & Spin Cannon Ritual Censers
             for (const mesh of this.pieceMeshes.values()) {
                 if (mesh.userData.floatingCenser) {
                     mesh.userData.floatingCenser.position.y = 0.28 + Math.sin(timeSec * 3.5 + mesh.position.x) * 0.05;
                     mesh.userData.floatingCenser.rotation.y = timeSec * 1.4;
                 }
                 if (mesh.userData.labelSprite) {
-                    mesh.userData.labelSprite.position.y = 1.38 + Math.sin(timeSec * 2.5 + mesh.position.x + mesh.position.z) * 0.04;
+                    mesh.userData.labelSprite.position.y = 1.56 + Math.sin(timeSec * 2.5 + mesh.position.x + mesh.position.z) * 0.04;
                 }
             }
 
-            // Selection Ring Pulse
             if (this.selectionRing && this.selectionRing.visible) {
-                const s = 1 + Math.sin(timeSec * 6) * 0.08;
+                const s = 1 + Math.sin(timeSec * 5) * 0.06;
                 this.selectionRing.scale.set(s, s, 1);
+                this.selectionRing.rotation.z = timeSec * 1.2;
             }
 
-            // Swirling Incense Smoke
+            for (let i = this.shockwaves.length - 1; i >= 0; i--) {
+                const sw = this.shockwaves[i];
+                sw.scale.x += sw.userData.scaleSpeed;
+                sw.scale.y += sw.userData.scaleSpeed;
+                sw.userData.life -= 0.024;
+                sw.material.opacity = Math.max(0, sw.userData.life);
+                if (sw.userData.life <= 0) {
+                    this.scene.remove(sw);
+                    this.shockwaves.splice(i, 1);
+                }
+            }
+
+            for (let i = this.lightningBolts.length - 1; i >= 0; i--) {
+                const bolt = this.lightningBolts[i];
+                bolt.userData.life -= 0.03;
+                bolt.material.opacity = Math.max(0, bolt.userData.life * 2);
+                if (bolt.userData.life <= 0) {
+                    this.scene.remove(bolt);
+                    this.lightningBolts.splice(i, 1);
+                }
+            }
+
             for (const p of this.incenseParticles) {
-                p.position.y += p.userData.vy;
-                p.position.x = p.userData.baseX + Math.sin(timeSec * 1.2 + p.userData.phase) * 0.85;
-                if (p.position.y > 10.5) {
-                    p.position.y = 3.2;
+                p.position.y += p.userData.speedY;
+                p.position.x += Math.sin(timeSec * 1.5 + p.userData.phase) * 0.008 + p.userData.driftX;
+                const progress = (p.position.y - 3.9) / 6.5;
+                p.scale.setScalar(1 + progress * 1.6);
+                p.material.opacity = Math.max(0, 0.18 * (1 - progress));
+                if (p.position.y > 10.4) {
+                    p.position.set((Math.random() - 0.5) * 0.8, 3.9, -10.6 + (Math.random() - 0.5) * 0.5);
                 }
             }
 
-            // Ambient Floating Embers
-            for (const e of this.floatingEmbers) {
-                e.position.y += e.userData.vy;
-                e.position.x += Math.sin(timeSec + e.userData.phase) * 0.006;
-                e.rotation.x += e.userData.rotSpeed;
-                e.rotation.y += e.userData.rotSpeed;
-                if (e.position.y > 9.5) {
-                    e.position.y = 0.4;
-                }
-            }
-
-            // Update Physics Debris & Burning Joss Paper
             for (let i = this.debrisParticles.length - 1; i >= 0; i--) {
                 const d = this.debrisParticles[i];
-                d.position.x += d.userData.vx;
-                d.position.y += d.userData.vy;
-                d.position.z += d.userData.vz;
-                d.rotation.x += d.userData.rx;
-                d.rotation.y += d.userData.ry;
+                d.position.add(d.userData.vel);
+                d.userData.vel.y -= 0.008;
+                d.rotation.x += d.userData.rotVel.x;
+                d.rotation.y += d.userData.rotVel.y;
+                d.rotation.z += d.userData.rotVel.z;
 
-                if (d.userData.isPaper) {
-                    // Burning joss paper floats upward & flutters
-                    d.userData.vy *= 0.985;
-                    d.position.x += Math.sin(timeSec * 8 + i) * 0.012;
-                    d.userData.life -= 0.014;
-                    d.material.opacity = Math.max(0, d.userData.life);
-                } else {
-                    // Stone/wood shards fall with gravity and bounce on temple floor
-                    d.userData.vy -= 0.011;
-                    if (d.position.y <= 0.22) {
-                        d.position.y = 0.22;
-                        d.userData.vy = Math.abs(d.userData.vy) * 0.38;
-                        d.userData.vx *= 0.72;
-                        d.userData.vz *= 0.72;
-                    }
-                    d.userData.life -= 0.012;
+                if (d.position.y < 0.22) {
+                    d.position.y = 0.22;
+                    d.userData.vel.y *= -0.45;
+                    d.userData.vel.x *= 0.72;
+                    d.userData.vel.z *= 0.72;
                 }
 
+                d.userData.life -= 0.016;
                 if (d.userData.life <= 0) {
                     this.scene.remove(d);
                     this.debrisParticles.splice(i, 1);
                 }
             }
 
-            // Update Talismanic Fireball Projectiles
-            for (let i = this.spellProjectiles.length - 1; i >= 0; i--) {
-                const sp = this.spellProjectiles[i];
-                sp.progress += 0.045;
-                sp.mesh.rotation.y += 0.25;
-                const t = Math.min(sp.progress, 1);
-                sp.mesh.position.lerpVectors(sp.start, sp.end, t);
-                sp.mesh.position.y += Math.sin(t * Math.PI) * sp.arcHeight;
-
-                if (t >= 1) {
-                    this.scene.remove(sp.mesh);
-                    this.spellProjectiles.splice(i, 1);
-                    if (sp.onImpact) sp.onImpact();
+            for (let i = this.floatingEmbers.length - 1; i >= 0; i--) {
+                const e = this.floatingEmbers[i];
+                e.position.add(e.userData.vel);
+                e.position.x += Math.sin(timeSec * 4 + i) * 0.006;
+                e.rotation.x += e.userData.rot.x;
+                e.rotation.y += e.userData.rot.y;
+                e.userData.life -= 0.014;
+                e.material.opacity = Math.max(0, e.userData.life * 0.5);
+                if (e.userData.life <= 0) {
+                    this.scene.remove(e);
+                    this.floatingEmbers.splice(i, 1);
                 }
             }
+        }
 
+        render() {
             this.renderer.render(this.scene, this.camera);
         }
     }
 
-    // ----------------------------------------------------------------------------
-    // 5. UI CONTROLLER & TAOIST MASTER ATMOSPHERIC REACTIONS
-    // ----------------------------------------------------------------------------
-    const MASTER_QUOTES = {
-        start: '「香煙裊裊，八卦定乾坤。請施主落子。」',
-        playerMove: [
-            '「步罡踏斗，頗有章法。」',
-            '「施主此著暗合天罡之數。」',
-            '「香火鼎盛，且看貧道如何拆解。」'
-        ],
-        playerCapture: [
-            '「好一記五雷正法！貧道折損一員神將。」',
-            '「陣頭威武，竟破了貧道護法！」',
-            '「金紙焚天，施主好凌厲的殺氣！」'
-        ],
-        aiCapture: [
-            '「天師敕令，收妖伏魔！」',
-            '「玄石鎮壇，施主此子貧道便收下了。」',
-            '「八卦輪轉，施主防線已露破綻。」'
-        ],
-        check: '「五雷轟頂——將軍！施主小心聖駕！」',
-        winRed: '「施主道法高深，貧道甘拜下風！」',
-        winBlack: '「天命所歸，施主承讓了。再焚一柱香吧！」'
-    };
-
+    // ============================================================================
+    // 5. UI CONTROLLER & GAME LOOP INITIALIZATION
+    // ============================================================================
     function triggerDramaticBanner(text) {
         const banner = document.getElementById('dramatic-banner');
         const label = document.getElementById('dramatic-text');
@@ -2110,22 +2658,22 @@
         banner.classList.remove('opacity-0', '-translate-y-4');
         banner.classList.add('opacity-100', 'translate-y-0');
         setTimeout(() => {
-            banner.classList.remove('opacity-100', 'translate-y-0');
             banner.classList.add('opacity-0', '-translate-y-4');
-        }, 1700);
+            banner.classList.remove('opacity-100', 'translate-y-0');
+        }, 1850);
     }
 
-    function updateHUD(engine, result, move) {
+    function updateHUD(engine, result, move, isPvP = false) {
         const badge = document.getElementById('turn-badge');
         const dialogue = document.getElementById('master-dialogue');
         const panel = document.getElementById('master-panel');
 
         if (engine.turn === SIDE_RED) {
-            badge.textContent = '紅方行棋 (Your Turn)';
+            badge.textContent = isPvP ? '朱金紅方行棋' : '紅方行棋 (Your Turn)';
             badge.className = 'text-[11px] px-2 py-0.5 rounded-full bg-red-900/90 border border-amber-400/60 text-amber-200 font-bold';
             panel.classList.remove('active-turn-glow');
         } else {
-            badge.textContent = '道長推演 (AI Turn)';
+            badge.textContent = isPvP ? '玄石黑方行棋' : '道長推演 (AI Turn)';
             badge.className = 'text-[11px] px-2 py-0.5 rounded-full bg-emerald-950/90 border border-emerald-400/60 text-emerald-200 font-bold';
             panel.classList.add('active-turn-glow');
         }
@@ -2134,20 +2682,33 @@
             audio.playCheck();
             triggerDramaticBanner('將 軍 ！');
             dialogue.textContent = MASTER_QUOTES.check;
+            audio.speak('將軍！小心聖駕！', 'master');
         } else if (result.captured) {
             const isPlayerMove = engine.turn === SIDE_BLACK;
             const pool = isPlayerMove ? MASTER_QUOTES.playerCapture : MASTER_QUOTES.aiCapture;
-            dialogue.textContent = pool[Math.floor(Math.random() * pool.length)];
+            const line = pool[Math.floor(Math.random() * pool.length)];
+            dialogue.textContent = line;
             if (engine.getType(result.piece) === 'C') {
                 triggerDramaticBanner('五雷轟頂！');
+                audio.speak('五雷轟頂！' + line, 'master');
+            } else {
+                audio.speak(line, 'master');
             }
-        } else if (engine.turn === SIDE_BLACK) {
+        } else if (engine.turn === SIDE_BLACK && !isPvP) {
             const pool = MASTER_QUOTES.playerMove;
-            dialogue.textContent = pool[Math.floor(Math.random() * pool.length)];
+            const line = pool[Math.floor(Math.random() * pool.length)];
+            dialogue.textContent = line;
+            if (Math.random() < 0.45) {
+                audio.speak(line, 'master');
+            }
+        } else if (isPvP) {
+            dialogue.textContent = engine.turn === SIDE_RED
+                ? '「輪到朱金陣營執子，請施主落子。」'
+                : '「輪到玄石陣營執子，請道友落子。」';
         }
     }
 
-    function showEndModal(winner) {
+    function showEndModal(winner, isPvP = false) {
         const overlay = document.getElementById('modal-overlay');
         const icon = document.getElementById('modal-icon');
         const title = document.getElementById('modal-title');
@@ -2156,77 +2717,174 @@
 
         const redWon = winner === SIDE_RED;
         icon.textContent = redWon ? '帥' : '將';
-        title.textContent = redWon ? '大獲全勝 • 威震道壇' : '道高一尺 • 棋差一著';
+        title.textContent = redWon
+            ? (isPvP ? '朱金紅方勝出 • 威震道壇' : '大獲全勝 • 威震道壇')
+            : (isPvP ? '玄石黑方勝出 • 道法無邊' : '道高一尺 • 棋差一著');
         body.textContent = redWon ? MASTER_QUOTES.winRed : MASTER_QUOTES.winBlack;
+        audio.speak(body.textContent, 'master');
         btn.textContent = '再戰一局 • 重擺陣法';
         overlay.classList.remove('hidden');
     }
 
-    // Boot Application on Window Load
     window.onload = function () {
         const canvas = document.getElementById('game-canvas');
         const app = new TempleXiangqi3D(canvas);
 
-        // Start Game Modal Button
+        let skyEyeCharges = 2;
+        let jiaobeiCharges = 2;
+        let undoCharges = 2;
+
+        const refreshTreasureBadges = () => {
+            document.getElementById('sky-eye-count').textContent = `剩 ${skyEyeCharges} 柱香`;
+            document.getElementById('jiaobei-count').textContent = `剩 ${jiaobeiCharges} 次`;
+            document.getElementById('undo-count').textContent = undoCharges;
+            document.getElementById('btn-sky-eye').disabled = skyEyeCharges <= 0;
+            document.getElementById('btn-jiaobei').disabled = jiaobeiCharges <= 0;
+            document.getElementById('btn-undo').disabled = undoCharges <= 0;
+        };
+
         document.getElementById('btn-start-game').addEventListener('click', async () => {
             await audio.init();
             audio.playStartGong();
+            audio.playBeiguanFanfare();
             document.getElementById('modal-overlay').classList.add('hidden');
             if (app.engine.gameOver) {
                 app.engine.reset();
+                app.clearCapturedShrines();
+                app.lastMoveMarkers.forEach(m => m.visible = false);
                 app.syncPiecesFromEngine();
+                skyEyeCharges = 2;
+                jiaobeiCharges = 2;
+                undoCharges = 2;
+                refreshTreasureBadges();
                 document.getElementById('master-dialogue').textContent = MASTER_QUOTES.start;
+            }
+            audio.speak(MASTER_QUOTES.start, 'master');
+        });
+
+        document.getElementById('btn-sky-eye').addEventListener('click', async () => {
+            await audio.init();
+            if (skyEyeCharges <= 0 || app.isAnimating || app.engine.gameOver) return;
+            if (!app.isPvP && app.engine.turn !== SIDE_RED) return;
+            const hintMove = app.engine.chooseBestMoveForSide(app.engine.turn, 2);
+            if (hintMove) {
+                skyEyeCharges--;
+                refreshTreasureBadges();
+                audio.playCheck();
+                app.showSkyEyeHint(hintMove);
+                const meta = PIECE_META[app.engine.board[hintMove.fromR][hintMove.fromC]];
+                const msg = `「天眼已開！神明指引施主調動【${meta.char}】！」`;
+                document.getElementById('master-dialogue').textContent = msg;
+                audio.speak(msg, 'master');
             }
         });
 
-        // Reset Button
+        document.getElementById('btn-jiaobei').addEventListener('click', async () => {
+            await audio.init();
+            if (jiaobeiCharges <= 0 || app.isAnimating || app.engine.gameOver) return;
+            jiaobeiCharges--;
+            audio.playBeiguanFanfare();
+            const roll = Math.random();
+            if (roll < 0.65) {
+                undoCharges++;
+                skyEyeCharges++;
+                app.spawnGoldenDragonBlessing();
+                triggerDramaticBanner('聖 筊 ！ 神 明 賜 福');
+                const msg = '「一正一反，乃大吉聖筊！賜施主悔棋與天眼各一次！」';
+                document.getElementById('master-dialogue').textContent = msg;
+                audio.speak('聖筊！神明賜福！', 'master');
+            } else if (roll < 0.85) {
+                triggerDramaticBanner('笑 筊 ！ 神 明 笑 而不語');
+                const msg = '「兩面皆平，神明笑而不語，示意施主自行定奪！」';
+                document.getElementById('master-dialogue').textContent = msg;
+                audio.speak('笑筊！神明笑而不語，施主自行定奪！', 'master');
+            } else {
+                triggerDramaticBanner('陰 筊 ！ 步 步 為 營');
+                const msg = '「兩面皆凸，神明示警殺機暗藏，切莫輕敵！」';
+                document.getElementById('master-dialogue').textContent = msg;
+                audio.speak('陰筊！殺機暗藏，切莫輕敵！', 'master');
+            }
+            refreshTreasureBadges();
+        });
+
+        document.getElementById('game-mode').addEventListener('change', (e) => {
+            app.isPvP = e.target.value === 'pvp';
+            document.getElementById('difficulty-box').style.display = app.isPvP ? 'none' : 'flex';
+            document.getElementById('opponent-title').textContent = app.isPvP
+                ? '雙人面對面鬥法 (2P Local)'
+                : '玄天道長 (Taoist Master)';
+            app.camYaw = (app.isPvP && app.engine.turn === SIDE_BLACK) ? Math.PI : 0;
+            audio.playSelect();
+        });
+
         document.getElementById('btn-reset').addEventListener('click', () => {
             audio.init();
             audio.playStartGong();
+            audio.playBeiguanFanfare();
             app.engine.reset();
             app.selectedPos = null;
             app.validMoves = [];
             app.selectionRing.visible = false;
+            app.lastMoveMarkers.forEach(m => m.visible = false);
             app.clearMoveMarkers();
+            app.clearSkyEyeHint();
+            app.clearCapturedShrines();
+            app.camYaw = 0;
             app.syncPiecesFromEngine();
+            skyEyeCharges = 2;
+            jiaobeiCharges = 2;
+            undoCharges = 2;
+            refreshTreasureBadges();
             document.getElementById('master-dialogue').textContent = MASTER_QUOTES.start;
-            document.getElementById('turn-badge').textContent = '紅方行棋 (Your Turn)';
+            document.getElementById('turn-badge').textContent = app.isPvP ? '朱金紅方行棋' : '紅方行棋 (Your Turn)';
+            audio.speak(MASTER_QUOTES.start, 'master');
         });
 
-        // Undo Button
         document.getElementById('btn-undo').addEventListener('click', () => {
-            if (app.isAnimating) return;
-            if (app.engine.undoTurnPair()) {
+            if (app.isAnimating || undoCharges <= 0) return;
+            if (app.engine.undoTurnPair(app.isPvP)) {
+                undoCharges--;
+                refreshTreasureBadges();
                 audio.playSelect();
                 app.selectedPos = null;
                 app.validMoves = [];
                 app.selectionRing.visible = false;
+                app.lastMoveMarkers.forEach(m => m.visible = false);
                 app.clearMoveMarkers();
+                app.clearSkyEyeHint();
+                app.clearCapturedShrines();
                 app.syncPiecesFromEngine();
+                if (app.isPvP) {
+                    app.camYaw = app.engine.turn === SIDE_BLACK ? Math.PI : 0;
+                }
                 document.getElementById('master-dialogue').textContent = '「時光倒流，請施主重新布陣。」';
-                document.getElementById('turn-badge').textContent = '紅方行棋 (Your Turn)';
+                document.getElementById('turn-badge').textContent = app.isPvP
+                    ? (app.engine.turn === SIDE_RED ? '朱金紅方行棋' : '玄石黑方行棋')
+                    : '紅方行棋 (Your Turn)';
+                audio.speak('時光倒流，請施主重新布陣。', 'master');
             }
         });
 
-        // Camera View Cycle Button
         document.getElementById('btn-camera').addEventListener('click', () => {
+            audio.init();
             audio.playSelect();
             app.cycleCameraPreset();
         });
 
-        // Audio Toggle Button
-        document.getElementById('btn-audio').addEventListener('click', async () => {
-            await audio.init();
-            audio.enabled = !audio.enabled;
-            document.getElementById('audio-icon').textContent = audio.enabled ? '🔔' : '🔕';
+        document.getElementById('btn-audio').addEventListener('click', () => {
+            audio.init();
+            const on = audio.toggle();
+            document.getElementById('audio-icon').textContent = on ? '🔔' : '🔕';
         });
 
-        // Main Animation Loop
-        function animate(now) {
-            requestAnimationFrame(animate);
-            app.update(now * 0.001);
+        const clock = new THREE.Clock();
+        function animateLoop() {
+            requestAnimationFrame(animateLoop);
+            const elapsed = clock.getElapsedTime();
+            app.update(elapsed);
+            app.render();
         }
-        animate(0);
+        animateLoop();
     };
     </script>
 </body>
