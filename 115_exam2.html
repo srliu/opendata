@@ -4742,25 +4742,25 @@ function renderQuestionSimulator(qid) {
       <div class="sim-controls">
         <label style="display:flex;align-items:center;gap:6px;font-size:0.8125rem;font-weight:700;color:var(--secondary);cursor:pointer;">
           <input type="checkbox" id="sim-q34-sync-chk" ${simState.q34_sync ? 'checked' : ''} onchange="toggleSimQ34Sync(this.checked)" style="accent-color:var(--secondary);width:16px;height:16px;">
-          鎖定水平同步比例（vB = 4/3 vA）｜取消勾選可獨立調整 vB 觀察「有交點卻撞不到」
+          <span>鎖定水平同步比例（<i>v</i><sub>B</sub> = 4/3 <i>v</i><sub>A</sub>）｜取消勾選可獨立調整 <i>v</i><sub>B</sub> 觀察「有交點卻撞不到」</span>
         </label>
         <div class="sim-slider-group">
           <div class="sim-slider-label">
-            <span>噴頭 A 初速 vA（仰角 37°）</span>
+            <span>噴頭 A 初速 <i>v</i><sub>A</sub>（仰角 37°）</span>
             <span id="sim-q34-va-val">${simState.q34_vA.toFixed(1)} m/s</span>
           </div>
           <input type="range" id="sim-q34-va-slider" min="5.0" max="20.0" step="0.5" value="${simState.q34_vA}" oninput="updateSimQ34('vA', this.value)">
         </div>
         <div class="sim-slider-group">
           <div class="sim-slider-label">
-            <span>噴頭 B 初速 vB（仰角 53°）</span>
+            <span>噴頭 B 初速 <i>v</i><sub>B</sub>（仰角 53°）</span>
             <span id="sim-q34-vb-val">${simState.q34_vB.toFixed(1)} m/s</span>
           </div>
           <input type="range" id="sim-q34-vb-slider" min="5.0" max="26.0" step="0.5" value="${simState.q34_vB}" oninput="updateSimQ34('vB', this.value)">
         </div>
         <div class="sim-slider-group">
           <div class="sim-slider-label">
-            <span>經過時間 t</span>
+            <span>經過時間 <i>t</i></span>
             <span id="sim-q34-t-val">${simState.q34_t.toFixed(2)} s</span>
           </div>
           <input type="range" id="sim-q34-t-slider" min="0" max="2.20" step="0.02" value="${simState.q34_t}" oninput="updateSimQ34('t', this.value)">
@@ -4804,7 +4804,7 @@ function renderQuestionSimulator(qid) {
       <div class="sim-controls">
         <div class="sim-slider-group">
           <div class="sim-slider-label">
-            <span>人站立位置 x（距木板左端）</span>
+            <span>人站立位置 <i>x</i>（距木板左端）</span>
             <span id="sim-q19-x-val">${simState.q19_personX.toFixed(2)} m</span>
           </div>
           <input type="range" min="0.10" max="3.90" step="0.025" value="${simState.q19_personX}" oninput="updateSimQ19(this.value)">
@@ -4825,7 +4825,7 @@ function renderQuestionSimulator(qid) {
       <div class="sim-controls">
         <div class="sim-slider-group">
           <div class="sim-slider-label">
-            <span>王同學距梯腳攀爬距離 x（總梯長 10 m）</span>
+            <span>王同學距梯腳攀爬距離 <i>x</i>（總梯長 10 m）</span>
             <span id="sim-q21-x-val">${simState.q21_climbX.toFixed(1)} m</span>
           </div>
           <input type="range" min="1.0" max="9.5" step="0.2" value="${simState.q21_climbX}" oninput="updateSimQ21(this.value)">
@@ -5071,19 +5071,19 @@ function updateSimQ34Svg() {
 
   let statusLine = '';
   if (!isHorizSynced) {
-    statusLine = `× 水平分速不同步（vAx=${vxA.toFixed(1)} ≠ vBx=${vxB.toFixed(1)} m/s），即使軌跡相交，水滴仍水平錯開 Δx = ${deltaX.toFixed(2)} m，無法相撞！`;
+    statusLine = `× 水平分速不同步（<i>v</i><sub>Ax</sub> = ${vxA.toFixed(1)} ≠ <i>v</i><sub>Bx</sub> = ${vxB.toFixed(1)} m/s），即使軌跡相交，水滴仍水平錯開 Δ<i>x</i> = ${deltaX.toFixed(2)} m，無法相撞！`;
   } else if (!canCollideInAir) {
     statusLine = `× 交會高度 ${yMeet.toFixed(2)} m ≤ 0，水滴未相撞前已先落地！`;
   } else if (isCollidingNow) {
     statusLine = `★ 水平同步且抵達交會點，兩水滴在空中精準相撞！`;
   } else {
-    statusLine = `✓ 水平分速同步（vAx = vBx = ${vxA.toFixed(1)} m/s），將於 t = ${tMeet.toFixed(2)} s（高 ${yMeet.toFixed(2)} m）空中相撞`;
+    statusLine = `✓ 水平分速同步（<i>v</i><sub>Ax</sub> = <i>v</i><sub>Bx</sub> = ${vxA.toFixed(1)} m/s），將於 <i>t</i> = ${tMeet.toFixed(2)} s（高 ${yMeet.toFixed(2)} m）空中相撞`;
   }
 
   readout.className = 'sim-readout ' + (canCollideInAir ? 'is-ok' : 'is-alert');
   readout.innerHTML = `
-    水平分速：vAx = ${vxA.toFixed(1)} m/s，vBx = ${vxB.toFixed(1)} m/s（水平差 Δx = ${deltaX.toFixed(2)} m）<br>
-    當前高度：y_a = ${yA.toFixed(2)} m，y_b = ${yB.toFixed(2)} m（高度差 Δy = ${deltaY.toFixed(2)} m）<br>
+    水平分速：<i>v</i><sub>Ax</sub> = ${vxA.toFixed(1)} m/s，<i>v</i><sub>Bx</sub> = ${vxB.toFixed(1)} m/s（水平差 Δ<i>x</i> = ${deltaX.toFixed(2)} m）<br>
+    當前高度：<i>y</i><sub>a</sub> = ${yA.toFixed(2)} m，<i>y</i><sub>b</sub> = ${yB.toFixed(2)} m（高度差 Δ<i>y</i> = ${deltaY.toFixed(2)} m）<br>
     <strong>${statusLine}</strong>
   `;
 }
@@ -5146,18 +5146,18 @@ function updateSimQ16Svg() {
 
     <line x1="${ax}" y1="${ay}" x2="${ax + 145 * Math.sin(theta)}" y2="${ay + 145 * Math.cos(theta)}" stroke="#2b6e52" stroke-width="1.1" stroke-dasharray="3 2"/>
     <line x1="${cxTri}" y1="${cyTri}" x2="${ax}" y2="${ay}" stroke="#2b6e52" stroke-width="2.3"/>
-    <text x="${(ax + cxTri) / 2 + 6}" y="${(ay + cyTri) / 2 - 4}" fill="#2b6e52" font-family="var(--font-label)" font-size="11.5" font-weight="700">N₁</text>
+    <text x="${(ax + cxTri) / 2 + 6}" y="${(ay + cyTri) / 2 - 4}" fill="#2b6e52" font-family="var(--font-label)" font-size="11.5" font-weight="700">N<tspan baseline-shift="sub" font-size="9">1</tspan></text>
 
     <line x1="${bx}" y1="${by}" x2="${cxTri}" y2="${cyTri}" stroke="#b42318" stroke-width="2.6"/>
     <circle cx="${cxTri}" cy="${cyTri}" r="3.5" fill="#b42318"/>
-    <text x="190" y="178" fill="#b42318" font-family="var(--font-label)" font-size="11.5" font-weight="700">N₂ = ${ratio.toFixed(3)} W</text>
+    <text x="190" y="178" fill="#b42318" font-family="var(--font-label)" font-size="11.5" font-weight="700">N<tspan baseline-shift="sub" font-size="9">2</tspan> = ${ratio.toFixed(3)} W</text>
   </svg>`;
 
   readout.className = 'sim-readout ' + (isMin ? 'is-ok' : '');
   readout.innerHTML = `
     擋板與斜面夾角 φ = ${phiDeg}°（設斜面 θ = 30°）<br>
-    擋板正向力 N_P = ${ratio.toFixed(3)} W<br>
-    <strong>${isMin ? '★ 已達最小值 N_P = W sinθ = 0.500 W（擋板垂直斜面）！' : '提示：調整角度使 φ = 90°（垂直斜面）可讓紅色向量最短。'}</strong>
+    擋板正向力 <i>N</i><sub>P</sub> = ${ratio.toFixed(3)} <i>W</i><br>
+    <strong>${isMin ? '★ 已達最小值 <i>N</i><sub>P</sub> = <i>W</i> sinθ = 0.500 <i>W</i>（擋板垂直斜面）！' : '提示：調整角度使 φ = 90°（垂直斜面）可讓紅色向量最短。'}</strong>
   `;
 }
 
@@ -5210,8 +5210,8 @@ function updateSimQ19Svg() {
 
   readout.className = 'sim-readout ' + (isSafe ? 'is-ok' : 'is-alert');
   readout.innerHTML = `
-    人站立位置 x = ${px.toFixed(2)} m｜系統總重心 x_C = ${xCom.toFixed(3)} m<br>
-    牆壁支撐安全範圍：1.20 m ≤ x_C ≤ 2.20 m<br>
+    人站立位置 <i>x</i> = ${px.toFixed(2)} m｜系統總重心 <i>x</i><sub>C</sub> = ${xCom.toFixed(3)} m<br>
+    牆壁支撐安全範圍：1.20 m ≤ <i>x</i><sub>C</sub> ≤ 2.20 m<br>
     <strong>${isSafe ? '✓ 總重心落在牆頂內，木板維持水平平衡！' : '× 總重心超出牆壁支撐面，木板傾斜翻覆！'}</strong>
   `;
 }
@@ -5294,7 +5294,7 @@ function updateSimQ21Svg() {
     <!-- Ground Normal Force N_地 = 600 N (Upward arrow) -->
     <line x1="${footX}" y1="166" x2="${footX}" y2="114" stroke="#1f4e5f" stroke-width="2.4"/>
     <polygon points="${footX},111 ${footX - 3.8},118 ${footX + 3.8},118" fill="#1f4e5f"/>
-    <text x="${footX + 6}" y="124" fill="#1f4e5f" font-family="var(--font-label)" font-size="10.5" font-weight="700">N地=600N</text>
+    <text x="${footX + 6}" y="124" fill="#1f4e5f" font-family="var(--font-label)" font-size="10.5" font-weight="700">N<tspan baseline-shift="sub" font-size="8.5">地</tspan>=600N</text>
 
     <!-- Max Friction Limit Tick (270 N) -->
     <line x1="${maxTickX}" y1="161" x2="${maxTickX}" y2="171" stroke="#b42318" stroke-width="1.5"/>
@@ -5303,7 +5303,7 @@ function updateSimQ21Svg() {
     <!-- Ground Static Friction fs (Leftward arrow) -->
     <line x1="${footX}" y1="166" x2="${footX - fsLen}" y2="166" stroke="#b42318" stroke-width="2.6"/>
     <polygon points="${footX - fsLen - 2},166 ${footX - fsLen + 5},162.2 ${footX - fsLen + 5},169.8" fill="#b42318"/>
-    <text x="${Math.max(48, footX - fsLen - 12)}" y="182" fill="#b42318" font-family="var(--font-label)" font-size="11" font-weight="700">${isSlipping ? `打滑! 需${fs_req.toFixed(0)}N > 270N` : `fs = ${fs_req.toFixed(0)} N`}</text>
+    <text x="${Math.max(48, footX - fsLen - 12)}" y="182" fill="#b42318" font-family="var(--font-label)" font-size="11" font-weight="700">${isSlipping ? `打滑! 需${fs_req.toFixed(0)}N > 270N` : `f<tspan baseline-shift="sub" font-size="8.5">s</tspan> = ${fs_req.toFixed(0)} N`}</text>
 
     <!-- Slipping Motion Sparks & Alert Badge -->
     ${isSlipping ? `
@@ -5317,14 +5317,14 @@ function updateSimQ21Svg() {
   readout.className = 'sim-readout ' + (isSlipping ? 'is-alert' : 'is-ok');
   readout.innerHTML = `
     <div style="display:flex;justify-content:space-between;margin-bottom:4px;">
-      <span>攀爬距離 x = ${x.toFixed(1)} m（力臂 ${leverArmMeters.toFixed(1)} m）</span>
+      <span>攀爬距離 <i>x</i> = ${x.toFixed(1)} m（力臂 ${leverArmMeters.toFixed(1)} m）</span>
       <span>摩擦力負荷：${Math.round((fs_req / fs_max) * 100)}%</span>
     </div>
     <div style="width:100%;height:8px;background:#dedad0;border-radius:4px;overflow:hidden;margin-bottom:6px;">
       <div style="width:${loadPct}%;height:100%;background:${isSlipping ? '#b42318' : (loadPct > 85 ? '#d99000' : '#2b6e52')};transition:width 120ms;"></div>
     </div>
-    牆面正向力 N = ${N_wall.toFixed(0)} N｜所需靜摩擦力 f_s = ${fs_req.toFixed(0)} N / 上限 270 N<br>
-    <strong>${isSlipping ? '× 所需摩擦力超過 270 N，梯腳向右滑出、梯子倒下！' : '✓ f_s ≤ 270 N，梯子保持靜止平衡！'}</strong>
+    牆面正向力 <i>N</i> = ${N_wall.toFixed(0)} N｜所需靜摩擦力 <i>f</i><sub>s</sub> = ${fs_req.toFixed(0)} N / 上限 270 N<br>
+    <strong>${isSlipping ? '× 所需摩擦力超過 270 N，梯腳向右滑出、梯子倒下！' : '✓ <i>f</i><sub>s</sub> ≤ 270 N，梯子保持靜止平衡！'}</strong>
   `;
 }
 
